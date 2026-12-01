@@ -117,6 +117,66 @@ kubectl -n argocd get application prolearning -w
 (dans `values.yaml`) : il reçoit le rôle d'administrateur et attribue ensuite les
 autres rôles depuis « Comptes et rôles ».
 
+## Identifiants dynamiques Vault (prêt côté application, pas encore activé)
+
+Aujourd'hui, les trois adresses de bases sont dans `prolearning-api-secrets`, avec des
+mots de passe statiques. L'API sait déjà lire des identifiants **dynamiques** rendus par
+l'agent Vault : pour chaque base, la variable `DATABASE_URL_<BASE>_FILE` désigne un
+fichier (l'adresse seule, ou une ligne `DATABASE_URL=…`). Le fichier l'emporte sur la
+variable ; il est relu toutes les 5 secondes et, quand les identifiants changent, l'API
+ouvre de nouvelles connexions et ferme les anciennes une fois rendues, sans redémarrer.
+
+Bascule, une fois les prérequis du socle réunis
+([homelab-platform#48](https://github.com/hseb72/homelab-platform/issues/48)) :
+
+1. **Vault** (administrateur du socle) : `VAULT_ADDR=… VAULT_TOKEN=… ./deploy/vault-setup.sh`.
+   Trois rôles `database/roles/prolearning{,-demo,-eval}` ; chaque utilisateur
+   dynamique hérite du rôle propriétaire de sa base et le prend à la connexion, pour
+   que les tables gardent leur propriétaire.
+2. **values.yaml** : ajouter, puis promouvoir comme d'habitude.
+
+   ```yaml
+   api:
+     env:
+       DATABASE_URL_PRODUCTION_FILE: /vault/secrets/db
+       DATABASE_URL_DEMO_FILE: /vault/secrets/demo
+       DATABASE_URL_EVALUATION_FILE: /vault/secrets/eval
+   shared:
+     clients:
+       vault: true
+     vault:
+       enabled: true
+       role: prolearning
+       serviceAccountName: prolearning-api
+       secretPath: database/creds/prolearning
+       injectTemplate: |
+         {{- with secret "VAULT_SECRET_PATH" -}}
+         DATABASE_URL=postgresql://{{ .Data.username }}:{{ .Data.password }}@PG_HOST:PG_PORT/APP_DB?sslmode=disable
+         {{- end -}}
+       annotations:
+         vault.hashicorp.com/agent-inject-secret-demo: database/creds/prolearning-demo
+         vault.hashicorp.com/agent-inject-template-demo: |
+           {{- with secret "database/creds/prolearning-demo" -}}
+           DATABASE_URL=postgresql://{{ .Data.username }}:{{ .Data.password }}@postgres-rw.postgres.svc.cluster.local:5432/prolearning_demo?sslmode=disable
+           {{- end -}}
+         vault.hashicorp.com/agent-inject-secret-eval: database/creds/prolearning-eval
+         vault.hashicorp.com/agent-inject-template-eval: |
+           {{- with secret "database/creds/prolearning-eval" -}}
+           DATABASE_URL=postgresql://{{ .Data.username }}:{{ .Data.password }}@postgres-rw.postgres.svc.cluster.local:5432/prolearning_eval?sslmode=disable
+           {{- end -}}
+   ```
+
+   Les `DATABASE_URL_*` du Secret restent en place : elles servent de repli si l'on
+   retire les `_FILE`.
+
+3. **Vérifier** `/api/health` (trois bases `ok`) et, dans PostgreSQL, que les
+   connexions `prolearning-*` viennent d'utilisateurs `v-kubernetes-…`.
+4. **Fermer les mots de passe statiques** : `ALTER ROLE "prolearning" NOLOGIN;` (et
+   `-demo`, `-eval`). Retour arrière : `LOGIN`, puis retirer les `_FILE` de values.yaml.
+
+Un Vault scellé empêche les pods de l'API de démarrer : la procédure de descellement
+fait partie de la reprise (RTO).
+
 ## Vérifier
 
 ```bash
