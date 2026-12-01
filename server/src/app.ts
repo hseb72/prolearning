@@ -8,6 +8,7 @@ import { registerCatalogRoutes } from './catalog-routes.js';
 import { registerDelegationRoutes } from './delegation-routes.js';
 import { resolveContext, sessionToken } from './context.js';
 import type { Databases } from './databases.js';
+import { registerFeedbackRoutes } from './feedback-routes.js';
 import { registerFormationRoutes } from './formation-routes.js';
 import { registerJournalRoutes } from './journal-routes.js';
 import { registerLearningRoutes } from './learning-routes.js';
@@ -93,6 +94,7 @@ export function buildApp({ databases, auth, logLevel = 'info' }: AppOptions): Fa
   registerJournalRoutes(app);
   registerPrivacyRoutes(app);
   registerShareRoutes(app);
+  registerFeedbackRoutes(app);
 
   app.setNotFoundHandler((_request, reply) =>
     reply.code(404).send({ error: 'not_found', message: 'Ressource introuvable.' }),

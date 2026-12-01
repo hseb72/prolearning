@@ -360,5 +360,82 @@
         }
       ]
     }
+  ],
+  "avis": [
+    {
+      "compte": "admin",
+      "formation": "togaf10",
+      "etoiles": 5,
+      "commentaire": "Les cas pratiques de la phase B sont très parlants. On aimerait un module sur l'adaptation de l'ADM à l'agilité."
+    },
+    {
+      "compte": "formation",
+      "formation": "togaf10",
+      "etoiles": 4,
+      "commentaire": ""
+    },
+    {
+      "compte": "manager",
+      "formation": "togaf10",
+      "etoiles": 4,
+      "commentaire": "Bon rythme. Le glossaire aide beaucoup."
+    },
+    {
+      "compte": "collab1",
+      "formation": "togaf10",
+      "etoiles": 3,
+      "commentaire": "Le module 2 est dense : un schéma de synthèse en fin de leçon serait bienvenu."
+    },
+    {
+      "compte": "collab2",
+      "formation": "togaf10",
+      "etoiles": 5,
+      "commentaire": ""
+    },
+    {
+      "compte": "collab2",
+      "formation": "kubernetes-fondamentaux",
+      "etoiles": 4,
+      "commentaire": "Les travaux pratiques marchent du premier coup avec kind."
+    }
+  ],
+  "signalements": [
+    {
+      "compte": "collab1",
+      "formation": "togaf10",
+      "module": "m2-concepts-cles",
+      "activite": "artefacts",
+      "categorie": "erreur",
+      "description": "Le texte parle de « catalogue des principes » alors que le schéma montre une matrice : l'un des deux est faux ?",
+      "etapes": []
+    },
+    {
+      "compte": "collab2",
+      "formation": "kubernetes-fondamentaux",
+      "module": "k2-architecture",
+      "activite": "plan-de-controle",
+      "categorie": "lien_mort",
+      "description": "Le lien vers la documentation d'etcd renvoie une page introuvable.",
+      "etapes": [
+        {
+          "statut": "en_cours",
+          "par": "formation",
+          "reponse": "Merci, nous vérifions la nouvelle adresse avec l'auteur du parcours."
+        }
+      ]
+    },
+    {
+      "compte": "manager",
+      "formation": "togaf10",
+      "categorie": "affichage",
+      "description": "Sur téléphone, le tableau de la phase A dépasse de l'écran.",
+      "etapes": [
+        {
+          "statut": "corrige",
+          "par": "formation",
+          "reponse": "Le tableau défile maintenant horizontalement sur petit écran."
+        }
+      ]
+    }
   ]
 }

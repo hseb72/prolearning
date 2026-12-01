@@ -135,6 +135,18 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/formations/formations').then((m) => m.FormationsPage),
   },
   {
+    path: 'administration/signalements',
+    title: title(LABELS.feedback.admin.reportsTitle),
+    canActivate: [roleGuard('training')],
+    loadComponent: () => import('./pages/feedback/reports').then((m) => m.ReportsPage),
+  },
+  {
+    path: 'administration/avis',
+    title: title(LABELS.feedback.admin.ratingsTitle),
+    canActivate: [roleGuard('training')],
+    loadComponent: () => import('./pages/feedback/ratings').then((m) => m.RatingsPage),
+  },
+  {
     path: 'administration/comptes',
     title: title(LABELS.users.title),
     canActivate: [roleGuard('admin')],

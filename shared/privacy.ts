@@ -26,6 +26,7 @@ export const RETENTION_BOUNDS: Record<keyof RetentionSettings, { min: number; ma
 export interface PurgeSummary {
   inscriptions: number;
   surMesure: number;
+  signalements: number;
   journal: number;
 }
 

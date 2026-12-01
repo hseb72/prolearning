@@ -50,6 +50,14 @@ import { LearnerProfileCard } from './profile';
               @if (card.niveau) {
                 <app-tag>{{ labels.levels[card.niveau] }}</app-tag>
               }
+              @if (card.avis; as a) {
+                <span class="small avg"
+                  ><span aria-hidden="true">★ {{ rating.average(a.moyenne, a.nombre) }}</span
+                  ><span class="visually-hidden">{{
+                    rating.averageLabel(a.moyenne, a.nombre)
+                  }}</span></span
+                >
+              }
               <a
                 class="btn small"
                 [routerLink]="['/parcours', card.id]"
@@ -67,6 +75,7 @@ export class LearningListPage {
   private readonly auth = inject(AuthService);
   protected readonly labels = LABELS.learning;
   protected readonly shares = LABELS.shares;
+  protected readonly rating = LABELS.feedback.rating;
   protected readonly cards = httpResource<FormationCard[]>(() => {
     const me = this.auth.me();
     return me

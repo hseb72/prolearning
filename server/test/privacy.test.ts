@@ -252,7 +252,12 @@ describe.skipIf(!databasesAvailable)('données personnelles', () => {
       (await db().query(sql, params)).rows[0].n as number;
 
     // La session de l'inscription confirmée est à venir : elle reste, avec sa place.
-    expect(await purgeExpiredData(db())).toEqual({ inscriptions: 1, surMesure: 1, journal: 1 });
+    expect(await purgeExpiredData(db())).toEqual({
+      inscriptions: 1,
+      surMesure: 1,
+      signalements: 0,
+      journal: 1,
+    });
     expect(
       await count("SELECT count(*)::int AS n FROM pl_request_events WHERE kind = 'sur_mesure'"),
     ).toBe(0);

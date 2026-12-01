@@ -32,7 +32,8 @@ type Family = 'all' | (typeof AUDIT_FAMILIES)[number];
     } @else if (!entries().length) {
       <app-empty class="card">{{ labels.empty }}</app-empty>
     } @else {
-      <div class="card bo-wrap">
+      <!-- Défilant sur petit écran : atteignable au clavier (WCAG 2.1.1). -->
+      <div class="card bo-wrap" tabindex="0" role="region" [attr.aria-label]="labels.title">
         <table class="bo journal">
           <caption class="visually-hidden">
             {{

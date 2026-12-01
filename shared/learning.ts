@@ -149,6 +149,8 @@ export interface FormationCard {
   modulesTotal: number;
   modulesTermines: number;
   points: number;
+  /** Avis des apprenants, montré à partir de MIN_RATINGS_SHOWN avis (shared/feedback.ts). */
+  avis?: { moyenne: number; nombre: number };
 }
 
 /** Points, niveau et badges de l'apprenant, tous parcours confondus (dans l'espace actif). */

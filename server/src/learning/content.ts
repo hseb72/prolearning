@@ -11,7 +11,10 @@ export type RawFormation = Record<string, any> & {
 };
 
 /** Version courante d'une formation dans la base donnée (celle de l'espace actif). */
-export async function currentFormation(db: pg.Pool, id: string): Promise<RawFormation | null> {
+export async function currentFormation(
+  db: pg.Pool | pg.PoolClient,
+  id: string,
+): Promise<RawFormation | null> {
   const res = await db.query<{ content: RawFormation }>(
     `SELECT v.content FROM pl_formations f
      JOIN pl_formation_versions v ON v.formation_id = f.id AND v.version = f.current_version

@@ -117,6 +117,16 @@
           >
         }
       </nav>
+      @if (!mode.preview) {
+        <p class="report">
+          <app-report-problem
+            [formationId]="c.formation.id"
+            [moduleId]="c.module.id"
+            [activiteId]="c.ctx.activity.id"
+            [where]="labels.moduleNumber(c.moduleIndex + 1) + ' › ' + c.ctx.activity.titre"
+          />
+        </p>
+      }
     </article>
   </div>
 }

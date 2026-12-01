@@ -76,7 +76,8 @@ export async function isLastAdmin(db: pg.Pool, userId: number): Promise<boolean>
 
 /**
  * Supprime ce qui a dépassé sa durée de conservation : demandes clôturées (avec leur
- * historique et, pour une inscription confirmée, la place occupée), et lignes du journal.
+ * historique et, pour une inscription confirmée, la place occupée), signalements traités
+ * et lignes du journal.
  * Une demande est clôturée quand elle est refusée ou annulée (date de la dernière mise à
  * jour), ou, pour une inscription confirmée, quand la session est terminée.
  */
@@ -128,6 +129,13 @@ export async function purgeExpiredData(db: pg.Pool, now = new Date()): Promise<P
       'sur_mesure',
       surMesure.rows.map((r) => r.id),
     );
+    // Signalements traités (corrigés ou rejetés) : même durée que les demandes clôturées.
+    const signalements = await client.query(
+      `DELETE FROM pl_issue_reports
+        WHERE status IN ('corrige', 'rejete')
+          AND updated_at < $1::timestamptz - make_interval(months => $2)`,
+      [now, requestsMonths],
+    );
     await purgeEndedDelegations(client);
     const journal = await client.query(
       `DELETE FROM pl_audit_log WHERE occurred_at < $1::timestamptz - make_interval(months => $2)`,
@@ -137,6 +145,7 @@ export async function purgeExpiredData(db: pg.Pool, now = new Date()): Promise<P
     return {
       inscriptions: inscriptions.rowCount ?? 0,
       surMesure: surMesure.rowCount ?? 0,
+      signalements: signalements.rowCount ?? 0,
       journal: journal.rowCount ?? 0,
     };
   } catch (error) {
@@ -228,6 +237,18 @@ export async function exportUserData(
          JOIN pl_users s ON s.id = d.delegate_id
         WHERE d.manager_id = $1 OR d.delegate_id = $1 ORDER BY d.debut`,
     ),
+    avis: await q(
+      `SELECT formation_id AS "formation", formation_version AS "version", stars AS "etoiles",
+              comment AS "commentaire", created_at AS "donneLe", updated_at AS "misAJourLe"
+         FROM pl_formation_ratings WHERE user_id = $1 ORDER BY formation_id`,
+    ),
+    signalements: await q(
+      `SELECT formation_title AS "formation", formation_version AS "version",
+              module_title AS "module", activite_title AS "activite", category AS "categorie",
+              description, context AS "contexte", status AS "statut", response AS "reponse",
+              created_at AS "envoyeLe", updated_at AS "misAJourLe"
+         FROM pl_issue_reports WHERE reporter_id = $1 ORDER BY created_at`,
+    ),
     actionsSurLesDemandesDesAutres: await q(
       `SELECT kind AS "type", statut, commentaire, created_at AS "le"
          FROM pl_request_events WHERE actor_id = $1 ORDER BY id`,
@@ -240,7 +261,8 @@ export const DELETED_ACTOR = 'Compte supprimé';
 
 /**
  * Supprime une personne et ses données de cet espace : compte, connexions, progression,
- * demandes et leur historique, places occupées (libérées). Son nom disparaît de
+ * avis, demandes et leur historique, places occupées (libérées). Ses signalements restent,
+ * sans auteur : ils décrivent un défaut du contenu, pas la personne. Son nom disparaît de
  * l'historique des demandes des autres, et le journal d'audit comme les formations qu'elle
  * a importées ou publiées ne gardent plus que « Compte supprimé » (anonymisation, décidée
  * le 16 octobre 2026) : les actions restent tracées, plus la personne.
