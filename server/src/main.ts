@@ -60,7 +60,7 @@ async function purgePersonalData(): Promise<void> {
   ] as const) {
     try {
       const done = await purgeExpiredData(db);
-      if (done.inscriptions || done.surMesure || done.journal) {
+      if (done.inscriptions || done.surMesure || done.signalements || done.journal) {
         await audit(db, {
           actorId: null,
           actorLabel: null,

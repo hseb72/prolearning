@@ -21,6 +21,7 @@ export const AUDIT_FAMILIES = [
   'session',
   'user',
   'delegation',
+  'report',
   'space',
   'demo',
   'settings',

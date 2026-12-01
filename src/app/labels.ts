@@ -33,6 +33,8 @@ export const LABELS = {
     users: 'Comptes et rôles',
     privacy: 'Données personnelles',
     journal: 'Journal',
+    ratings: 'Avis',
+    reports: 'Signalements',
   },
   /** Administration › Journal : actions journalisées de l'espace actif. */
   journal: {
@@ -47,6 +49,7 @@ export const LABELS = {
       session: 'Sessions',
       user: 'Comptes',
       delegation: 'Suppléances',
+      report: 'Signalements',
       space: 'Espaces',
       demo: 'Démonstration',
       settings: 'Paramétrage',
@@ -86,6 +89,7 @@ export const LABELS = {
       'session.create': 'Création d’une session',
       'session.update': 'Modification d’une session',
       'session.cancel': 'Annulation d’une session',
+      'report.update': 'Traitement d’un signalement',
     } as Record<string, string>,
     /** Noms lisibles des champs de détail ; les autres gardent leur nom technique. */
     keys: {
@@ -111,6 +115,10 @@ export const LABELS = {
       delegateId: 'suppléant',
       debut: 'du',
       fin: 'au',
+      signalement: 'signalement',
+      formation: 'parcours',
+      statut: 'statut',
+      signalements: 'signalements',
     } as Record<string, string>,
   },
   /** Composants communs de l'interface (SPEC-UI § 4), libellés du prototype. */
@@ -1072,6 +1080,112 @@ export const LABELS = {
       `Publier « ${titre} », version ${version}, en production ? Les collaborateurs y auront accès, et la version quittera l’espace d’évaluation.`,
     published: (version: string) => `Version ${version} publiée en production.`,
     publishRefused: (reason: string) => `Publication refusée : ${reason}`,
+  },
+  /** Avis (0 à 5 étoiles) et signalements sur les parcours en ligne. */
+  feedback: {
+    rating: {
+      title: 'Votre avis sur ce parcours',
+      intro:
+        'Une note de 0 à 5 étoiles et, si vous le souhaitez, un commentaire. L’équipe formation les lit sans votre nom.',
+      notYet: 'Vous pourrez donner votre avis une fois le parcours terminé.',
+      starsLegend: 'Votre note',
+      star: (n: number) => (n === 0 ? 'Aucune étoile' : `${n} étoile${n > 1 ? 's' : ''} sur 5`),
+      comment: 'Commentaire (facultatif)',
+      commentHint: 'Ce qui vous a aidé, ce qui manque, ce qui serait à revoir.',
+      save: 'Enregistrer mon avis',
+      update: 'Modifier mon avis',
+      remove: 'Retirer mon avis',
+      saved: 'Merci, **votre avis est enregistré**.',
+      removed: 'Votre avis est retiré.',
+      failed: 'Votre avis n’a pas été enregistré.',
+      chooseFirst: 'Choisissez une note.',
+      yours: (n: number, date: string) =>
+        `Vous avez donné ${n} étoile${n > 1 ? 's' : ''} le ${date}.`,
+      average: (moyenne: number, nombre: number) =>
+        `${moyenne.toLocaleString('fr-FR')} sur 5 · ${nombre} avis`,
+      averageLabel: (moyenne: number, nombre: number) =>
+        `Note moyenne : ${moyenne.toLocaleString('fr-FR')} étoiles sur 5, ${nombre} avis`,
+      loadFailed: 'Votre avis n’a pas pu être chargé.',
+    },
+    report: {
+      open: 'Signaler un problème',
+      title: 'Signaler un problème',
+      intro: (where: string) =>
+        `Sur : ${where}. L’équipe formation reçoit votre signalement avec votre nom, et vous répond dans « Mes demandes ».`,
+      category: 'Nature du problème',
+      categories: {
+        inaccessible: 'Contenu inaccessible (page, schéma, document)',
+        erreur: 'Information erronée',
+        lien_mort: 'Lien qui ne fonctionne pas',
+        affichage: 'Problème d’affichage ou d’accessibilité',
+        autre: 'Autre',
+      } as Record<string, string>,
+      categoriesShort: {
+        inaccessible: 'Contenu inaccessible',
+        erreur: 'Information erronée',
+        lien_mort: 'Lien mort',
+        affichage: 'Affichage ou accessibilité',
+        autre: 'Autre',
+      } as Record<string, string>,
+      description: 'Description',
+      descriptionHint:
+        'Ce que vous avez vu, à quel endroit de l’activité, et ce qui était attendu.',
+      technical:
+        'Sont joints automatiquement : le parcours, le module, l’activité, votre navigateur, la taille de l’écran et le thème.',
+      send: 'Envoyer',
+      cancel: 'Annuler',
+      sent: 'Signalement envoyé. **Merci !**',
+      failed: 'Le signalement n’a pas été envoyé.',
+      required: 'Décrivez le problème.',
+    },
+    statuses: {
+      nouveau: 'Nouveau',
+      en_cours: 'En cours',
+      corrige: 'Corrigé',
+      rejete: 'Rejeté',
+    } as Record<string, string>,
+    mine: {
+      title: 'Mes signalements',
+      intro:
+        'Les problèmes que vous avez signalés dans les parcours en ligne, et la réponse de l’équipe formation.',
+      empty: 'Vous n’avez rien signalé.',
+      answer: 'Réponse de l’équipe formation',
+    },
+    admin: {
+      eyebrow: 'Parcours en ligne',
+      reportsTitle: 'Signalements',
+      reportsIntro:
+        'Les problèmes signalés par les apprenants. Prenez-les en charge, puis indiquez la correction ou la raison du rejet : l’auteur voit votre réponse dans « Mes demandes ».',
+      filter: 'Statut',
+      all: 'Tous',
+      empty: 'Aucun signalement.',
+      where: 'Où',
+      reporter: 'Signalé par',
+      context: 'Contexte',
+      handledBy: (name: string) => `Traité par ${name}`,
+      response: 'Réponse à l’auteur',
+      responseHint: 'Obligatoire pour clore : correction faite, ou raison du rejet.',
+      setStatus: 'Nouveau statut',
+      apply: 'Enregistrer',
+      updated: (statut: string) => `Signalement : **${statut.toLowerCase()}**.`,
+      updateFailed: 'Le signalement n’a pas été mis à jour.',
+      ratingsTitle: 'Avis',
+      ratingsIntro:
+        'Les notes et commentaires des apprenants, par parcours. Les avis sont anonymes : ni nom ni compte. La moyenne n’est montrée aux apprenants qu’à partir de 5 avis.',
+      ratingsEmpty: 'Aucun parcours en ligne dans cet espace.',
+      noRating: 'Pas encore d’avis',
+      count: (n: number) => `${n} avis`,
+      distribution: 'Répartition des notes',
+      distributionRow: (stars: number, n: number) =>
+        `${stars} étoile${stars > 1 ? 's' : ''} : ${n}`,
+      comments: 'Commentaires',
+      noComment: 'Aucun commentaire.',
+      show: 'Voir les avis',
+      hide: 'Masquer les avis',
+      version: (v: string) => `version ${v}`,
+      loading: 'Chargement…',
+      loadFailed: 'Le chargement a échoué.',
+    },
   },
   notFound: {
     title: 'Page introuvable',

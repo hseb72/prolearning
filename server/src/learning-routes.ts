@@ -14,7 +14,9 @@ import type {
   QuizCorrection,
   ScenarioStep,
 } from '../../shared/learning.js';
+import { MIN_RATINGS_SHOWN } from '../../shared/feedback.js';
 import { requireAuth, type RequestContext } from './context.js';
+import { ratingSummaries } from './feedback-routes.js';
 import {
   allCurrentFormations,
   currentFormation,
@@ -59,9 +61,13 @@ export function registerLearningRoutes(app: FastifyInstance): void {
   app.get('/api/parcours', auth, async (request): Promise<FormationCard[]> => {
     const ctx = request.auth!;
     const formations = await allCurrentFormations(ctx.db);
+    const ratings = new Map(
+      (await ratingSummaries(ctx.db, formations)).map((r) => [r.formationId, r]),
+    );
     return Promise.all(
       formations.map(async (f) => {
         const progress = await formationProgress(ctx.db, ctx.actor.id, f);
+        const rating = ratings.get(f.id);
         return {
           id: f.id,
           titre: f['titre'],
@@ -73,6 +79,9 @@ export function registerLearningRoutes(app: FastifyInstance): void {
           modulesTotal: f.modules.length,
           modulesTermines: Object.values(progress.modules).filter((m) => m.termine).length,
           points: progress.points,
+          ...(rating && rating.moyenne !== null && rating.nombre >= MIN_RATINGS_SHOWN
+            ? { avis: { moyenne: rating.moyenne, nombre: rating.nombre } }
+            : {}),
         };
       }),
     );

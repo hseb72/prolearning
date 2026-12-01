@@ -90,7 +90,15 @@ test.describe('accessibilité (axe, WCAG 2.1 AA)', () => {
   test('administration', async ({ page }) => {
     test.slow();
     await demoAs(page, 'Alice Martin');
-    for (const section of ['demandes', 'formations', 'comptes', 'donnees', 'journal']) {
+    for (const section of [
+      'demandes',
+      'signalements',
+      'avis',
+      'formations',
+      'comptes',
+      'donnees',
+      'journal',
+    ]) {
       await audit(page, `/administration/${section}`, h1);
     }
   });

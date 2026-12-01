@@ -192,6 +192,20 @@ test.describe('parcours en ligne', () => {
     await expect(
       page.locator('app-achievement-card').filter({ hasText: formation.titre }),
     ).toHaveCount(0);
+
+    // Parcours terminé : l'apprenant donne son avis, au clavier, puis le modifie.
+    await page.goBack();
+    const rating = page.getByRole('region', { name: 'Votre avis sur ce parcours' });
+    await rating.getByRole('radio', { name: '4 étoiles sur 5' }).check();
+    await rating.getByRole('radio', { name: '4 étoiles sur 5' }).press('ArrowRight');
+    await expect(rating.getByRole('radio', { name: '5 étoiles sur 5' })).toBeChecked();
+    await rating.getByLabel('Commentaire (facultatif)').fill('Concret et bien rythmé.');
+    await rating.getByRole('button', { name: 'Enregistrer mon avis' }).click();
+    await expect(page.locator('.toast')).toContainText('votre avis est enregistré');
+    await expect(rating).toContainText('Vous avez donné 5 étoiles');
+    await rating.getByRole('radio', { name: '3 étoiles sur 5' }).check();
+    await rating.getByRole('button', { name: 'Modifier mon avis' }).click();
+    await expect(rating).toContainText('Vous avez donné 3 étoiles');
     await expectNoHorizontalOverflow(page);
   });
 });

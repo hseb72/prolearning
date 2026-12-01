@@ -5,10 +5,12 @@ import type pg from 'pg';
 import { z } from 'zod';
 import { COURSE_ID_PATTERN, MODALITES } from '../../shared/catalog.js';
 import { parisLocalToIso } from '../../shared/paris-time.js';
+import { REPORT_CATEGORIES, REPORT_STATUSES } from '../../shared/feedback.js';
 import { CUSTOM_STATUSES, REGISTRATION_STATUSES } from '../../shared/requests.js';
 import { ROLES } from '../../shared/roles.js';
 import { storeFormation } from './format/store.js';
 import { validateFormation } from './format/validate.js';
+import { currentFormation } from './learning/content.js';
 import type { UserRecord } from './users.js';
 
 /**
@@ -80,6 +82,39 @@ const dataFile = z.object({
         suppleant: z.string(),
         debut: z.number().int(),
         fin: z.number().int(),
+      }),
+    )
+    .default([]),
+  /** Avis sur les parcours en ligne (le jeu les pose sans exiger un parcours terminé). */
+  avis: z
+    .array(
+      z.object({
+        compte: z.string(),
+        formation: z.string(),
+        etoiles: z.number().int().min(0).max(5),
+        commentaire: z.string().default(''),
+      }),
+    )
+    .default([]),
+  /** Signalements, avec leur traitement éventuel par l'équipe formation. */
+  signalements: z
+    .array(
+      z.object({
+        compte: z.string(),
+        formation: z.string(),
+        module: z.string().optional(),
+        activite: z.string().optional(),
+        categorie: z.enum(REPORT_CATEGORIES),
+        description: z.string().min(1),
+        etapes: z
+          .array(
+            z.object({
+              statut: z.enum(REPORT_STATUSES),
+              par: z.string(),
+              reponse: z.string().default(''),
+            }),
+          )
+          .default([]),
       }),
     )
     .default([]),
@@ -344,6 +379,47 @@ export async function loadDemo(
           await client.query(
             `INSERT INTO pl_delegations (manager_id, delegate_id, debut, fin) VALUES ($1, $2, $3, $4)`,
             [account(d.manager).id, account(d.suppleant).id, day(d.debut), day(d.fin)],
+          );
+        }
+        for (const a of data.avis) {
+          const formation = await currentFormation(client, a.formation);
+          if (!formation) throw new Error(`Avis : parcours inconnu ${a.formation}`);
+          await client.query(
+            `INSERT INTO pl_formation_ratings (user_id, formation_id, formation_version, stars, comment)
+             VALUES ($1, $2, $3, $4, $5)`,
+            [account(a.compte).id, formation.id, formation.version, a.etoiles, a.commentaire],
+          );
+        }
+        for (const r of data.signalements) {
+          const formation = await currentFormation(client, r.formation);
+          const module = formation?.modules.find((m) => m.id === r.module);
+          const activity = module?.activites.find((x) => x.id === r.activite);
+          if (!formation || (r.module && !module) || (r.activite && !activity)) {
+            throw new Error(
+              `Signalement : activité inconnue ${r.formation}/${r.module}/${r.activite}`,
+            );
+          }
+          const last = r.etapes.at(-1);
+          await client.query(
+            `INSERT INTO pl_issue_reports (reporter_id, formation_id, formation_version,
+                formation_title, module_id, module_title, activite_id, activite_title, category,
+                description, status, response, handled_by)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+            [
+              account(r.compte).id,
+              formation.id,
+              formation.version,
+              formation['titre'],
+              module?.id ?? null,
+              module?.['titre'] ?? '',
+              activity?.id ?? null,
+              activity?.['titre'] ?? '',
+              r.categorie,
+              r.description,
+              last?.statut ?? 'nouveau',
+              last?.reponse ?? '',
+              last ? account(last.par).id : null,
+            ],
           );
         }
       });

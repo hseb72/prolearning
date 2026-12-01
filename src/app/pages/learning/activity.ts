@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth';
 import { LABELS } from '../../labels';
 import { ActivityIcon, activityKind } from '../../learning/activity-kind';
 import { READER_MODE } from '../../learning/reader-mode';
+import { ReportProblem } from '../../learning/report-problem';
 import type { ActivityContext, ActivityProgress } from '../../learning/activities/activity-context';
 import { Cards } from '../../learning/activities/cards';
 import { Lesson } from '../../learning/activities/lesson';
@@ -30,6 +31,7 @@ import { Slides } from '../../learning/activities/slides';
     Scenario,
     Cards,
     Practice,
+    ReportProblem,
   ],
   templateUrl: './activity.html',
   styles: `
@@ -48,6 +50,10 @@ import { Slides } from '../../learning/activities/slides';
       margin-top: 24px;
       padding-top: 16px;
       border-top: 1px solid var(--line);
+    }
+    .report {
+      margin: 12px 0 0;
+      text-align: right;
     }
     .ck.ko {
       border-color: var(--bad);

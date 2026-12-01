@@ -5,6 +5,7 @@ import type { CustomRequestView, MyRequests, RegistrationRequestView } from '@sh
 import { AuthService } from '../../core/auth';
 import { apiMessage, RequestsService } from '../../core/requests';
 import { LABELS } from '../../labels';
+import { MyReports } from '../../learning/my-reports';
 import { RequestCard, type AnyRequest } from '../../requests/request-card';
 import { ConfirmService } from '../../ui/confirm';
 import { EmptyState } from '../../ui/empty';
@@ -13,7 +14,7 @@ import { ToastService } from '../../ui/toast';
 /** « Mes demandes » (SPEC-UI, capture 06) : inscriptions et sessions sur mesure. */
 @Component({
   selector: 'app-my-requests',
-  imports: [RouterLink, EmptyState, RequestCard],
+  imports: [RouterLink, EmptyState, RequestCard, MyReports],
   template: `
     <p class="eyebrow">{{ labels.mineEyebrow }}</p>
     <h1>{{ labels.mineHeading }}</h1>
@@ -68,6 +69,7 @@ import { ToastService } from '../../ui/toast';
         }
       </div>
     }
+    <app-my-reports />
   `,
 })
 export class MyRequestsPage {

@@ -89,6 +89,10 @@
     </div>
   </section>
 
+  @if (!mode.preview) {
+    <app-rating [formationId]="d.formation.id" [finished]="d.progression.terminee" />
+  }
+
   <details class="card about">
     <summary>{{ labels.about }}</summary>
     <h2>{{ labels.objectives }}</h2>
