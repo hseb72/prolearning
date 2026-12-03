@@ -14,6 +14,8 @@ export interface AuthSettings {
   sessionDays: number;
   devLogin: boolean;
   bootstrapAdmins: readonly string[];
+  /** Domaines autorisés à créer un compte en s'inscrivant ; vide : tous. */
+  allowedEmailDomains?: readonly string[];
   oidc: OidcLogin | null;
 }
 
@@ -69,9 +71,15 @@ export function registerAuthRoutes(
     reply: FastifyReply,
     user: UserRecord,
     method: 'sso' | 'dev',
+    emailVerified = true,
   ): Promise<void> {
     let current = user;
-    if (settings.bootstrapAdmins.includes(user.email.toLowerCase()) && user.role !== 'admin') {
+    // L'amorçage se fait par l'adresse : seulement si Keycloak l'a vérifiée.
+    if (
+      emailVerified &&
+      settings.bootstrapAdmins.includes(user.email.toLowerCase()) &&
+      user.role !== 'admin'
+    ) {
       await setRole(production, user.id, 'admin');
       current = { ...user, role: 'admin' };
       await audit(production, {
@@ -119,17 +127,42 @@ export function registerAuthRoutes(
     }
   });
 
+  /**
+   * Inscription autonome : Keycloak affiche son formulaire de création de compte (domaine,
+   * vérification de l'adresse), puis revient comme pour une connexion.
+   */
+  app.get('/api/auth/inscription', async (request, reply) => {
+    if (!settings.oidc) return reply.redirect(`${LOGIN_PAGE}?erreur=sso-indisponible`);
+    try {
+      const url = await settings.oidc.start(production, '/parcours', { register: true });
+      return reply.redirect(url.href);
+    } catch (err) {
+      request.log.error({ err }, 'Keycloak injoignable');
+      return reply.redirect(`${LOGIN_PAGE}?erreur=sso-indisponible`);
+    }
+  });
+
   app.get('/api/auth/callback', async (request, reply) => {
     if (!settings.oidc) return reply.redirect(`${LOGIN_PAGE}?erreur=sso-indisponible`);
     // L'adresse de retour enregistrée chez Keycloak est celle du front (qui relaie /api).
     const callbackUrl = new URL(request.url, settings.appUrl);
     try {
       const { identity, returnTo } = await settings.oidc.finish(production, callbackUrl);
-      const user = await upsertSsoUser(production, identity);
+      const outcome = await upsertSsoUser(production, identity, {
+        allowedDomains: settings.allowedEmailDomains ?? [],
+        alwaysAllowed: settings.bootstrapAdmins,
+      });
+      if ('refus' in outcome) {
+        request.log.info({ refus: outcome.refus }, 'Connexion SSO refusée');
+        return reply.redirect(`${LOGIN_PAGE}?erreur=${outcome.refus}`);
+      }
+      const user = outcome.user;
       if (!user.active) return reply.redirect(`${LOGIN_PAGE}?erreur=compte-desactive`);
       // Retour d'une action Keycloak (mot de passe) : la session en cours de la même
       // personne est gardée, avec son espace et son compte joué.
-      if (request.auth?.user.id !== user.id) await openSession(request, reply, user, 'sso');
+      if (request.auth?.user.id !== user.id) {
+        await openSession(request, reply, user, 'sso', identity.emailVerified);
+      }
       return reply.redirect(
         withPasswordStatus(returnTo, callbackUrl.searchParams.get('kc_action_status')),
       );

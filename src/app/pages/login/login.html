@@ -10,6 +10,11 @@
   @if (config(); as cfg) {
     @if (cfg.sso) {
       <a class="btn" [href]="ssoHref()">{{ labels.sso }}</a>
+      <section class="signup" aria-labelledby="signup-title">
+        <h2 id="signup-title">{{ labels.signupTitle }}</h2>
+        <p class="small muted">{{ labels.signupText }}</p>
+        <a class="btn ghost" href="/api/auth/inscription">{{ labels.signup }}</a>
+      </section>
     } @else if (!cfg.devLogin) {
       <p class="fb">{{ labels.ssoUnavailable }}</p>
     }
