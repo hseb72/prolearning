@@ -15,6 +15,8 @@ describe.skipIf(!databasesAvailable)('connexion SSO', () => {
   let databases: Databases;
   let server: OAuth2Server;
   let oidc: OidcLogin;
+  /** Ce que le faux Keycloak met dans le jeton d'identité ; chaque test peut le changer. */
+  let claims: Record<string, unknown>;
 
   beforeAll(async () => {
     databases = openTestDatabases();
@@ -27,16 +29,22 @@ describe.skipIf(!databasesAvailable)('connexion SSO', () => {
       { allowInsecureIssuer: true },
     );
     server.service.on('beforeTokenSigning', (token) => {
-      token.payload.sub = 'kc-123';
-      token.payload.email = 'lea.dupont@soredi.example';
-      token.payload.name = 'Léa Dupont';
+      Object.assign(token.payload, claims);
     });
   });
   afterAll(async () => {
     await server.stop();
     await closeTestDatabases(databases);
   });
-  beforeEach(() => resetDatabases(databases));
+  beforeEach(async () => {
+    claims = {
+      sub: 'kc-123',
+      email: 'lea.dupont@soredi.example',
+      email_verified: true,
+      name: 'Léa Dupont',
+    };
+    await resetDatabases(databases);
+  });
 
   /** Suit la redirection vers le faux Keycloak, qui approuve d'office et renvoie le code. */
   async function authorize(location: string): Promise<string> {
@@ -175,5 +183,64 @@ describe.skipIf(!databasesAvailable)('connexion SSO', () => {
     const url = await oidc.logoutUrl(`${APP_URL}/connexion`);
     expect(url?.searchParams.get('client_id')).toBe('prolearning');
     expect(url?.searchParams.get('post_logout_redirect_uri')).toBe(`${APP_URL}/connexion`);
+  });
+
+  /** Connexion complète ; renvoie la redirection finale. */
+  async function signIn(app: ReturnType<typeof testApp>, url = '/api/auth/login') {
+    const start = await app.inject({ method: 'GET', url });
+    return app.inject({ method: 'GET', url: await authorize(start.headers.location as string) });
+  }
+
+  describe('inscription autonome', () => {
+    const policy = { oidc: () => oidc, allowedEmailDomains: ['soredi.example'] };
+    const app = () =>
+      testApp(databases, { oidc: policy.oidc(), allowedEmailDomains: policy.allowedEmailDomains });
+    const users = async () =>
+      (await databases.production.query('SELECT email, role FROM pl_users ORDER BY id')).rows;
+
+    it('ouvre le formulaire d’inscription de Keycloak et revient sur les parcours', async () => {
+      const start = await app().inject({ method: 'GET', url: '/api/auth/inscription' });
+      const location = new URL(start.headers.location as string);
+      expect(location.searchParams.get('prompt')).toBe('create');
+      const back = await signIn(app(), '/api/auth/inscription');
+      expect(back.headers.location).toBe('/parcours');
+      expect(await users()).toEqual([{ email: 'lea.dupont@soredi.example', role: 'employee' }]);
+    });
+
+    it('refuse une adresse non vérifiée, sans rien créer ni rattacher', async () => {
+      await databases.production.query(
+        "INSERT INTO pl_users (email, display_name, role) VALUES ('lea.dupont@soredi.example', 'Léa', 'manager')",
+      );
+      claims['email_verified'] = false;
+      const back = await signIn(app());
+      expect(back.headers.location).toBe('/connexion?erreur=adresse-non-verifiee');
+      expect(back.cookies.find((c) => c.name === 'pl_session')).toBeUndefined();
+      const linked = await databases.production.query('SELECT oidc_subject FROM pl_users');
+      expect(linked.rows).toEqual([{ oidc_subject: null }]);
+    });
+
+    it('réserve la création aux domaines autorisés, sauf aux administrateurs d’amorçage', async () => {
+      claims['email'] = 'intrus@ailleurs.example';
+      expect((await signIn(app())).headers.location).toBe('/connexion?erreur=domaine-refuse');
+      expect(await users()).toEqual([]);
+
+      claims['sub'] = 'kc-admin';
+      claims['email'] = 'admin@soredi.example';
+      const admin = await signIn(
+        testApp(databases, { oidc, allowedEmailDomains: ['autre.example'] }),
+      );
+      expect(admin.headers.location).toBe('/');
+      expect(await users()).toEqual([{ email: 'admin@soredi.example', role: 'admin' }]);
+    });
+
+    it('garde l’accès d’un compte relié, sans accepter une nouvelle adresse non vérifiée', async () => {
+      await signIn(app());
+      claims['email'] = 'admin@soredi.example';
+      claims['email_verified'] = false;
+      const back = await signIn(app());
+      expect(back.headers.location).toBe('/');
+      // Ni l'adresse d'un administrateur d'amorçage, ni ses droits.
+      expect(await users()).toEqual([{ email: 'lea.dupont@soredi.example', role: 'employee' }]);
+    });
   });
 });

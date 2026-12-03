@@ -8,6 +8,8 @@ const REQUEST_MINUTES = 10;
 export interface OidcIdentity {
   subject: string;
   email: string;
+  /** Adresse vérifiée par Keycloak (lien envoyé à la personne, ou posée par un administrateur). */
+  emailVerified: boolean;
   displayName: string;
 }
 
@@ -45,11 +47,12 @@ export class OidcLogin {
    * Prépare une connexion et renvoie l'adresse Keycloak vers laquelle rediriger. Avec
    * `action`, Keycloak fait d'abord faire cette action à la personne (« application
    * initiated action », par exemple UPDATE_PASSWORD), puis revient comme pour une connexion.
+   * Avec `register`, Keycloak ouvre son formulaire d'inscription (`prompt=create`).
    */
   async start(
     production: pg.Pool,
     returnTo: string,
-    options: { action?: 'UPDATE_PASSWORD' } = {},
+    options: { action?: 'UPDATE_PASSWORD'; register?: boolean } = {},
   ): Promise<URL> {
     const config = await this.config();
     const codeVerifier = client.randomPKCECodeVerifier();
@@ -68,6 +71,7 @@ export class OidcLogin {
       state,
       nonce,
       ...(options.action ? { kc_action: options.action } : {}),
+      ...(options.register ? { prompt: 'create' } : {}),
     });
   }
 
@@ -111,7 +115,12 @@ export class OidcLogin {
         .join(' ') ||
       email;
     return {
-      identity: { subject: claims.sub, email, displayName: name },
+      identity: {
+        subject: claims.sub,
+        email,
+        emailVerified: claims['email_verified'] === true,
+        displayName: name,
+      },
       returnTo: request.returnTo,
     };
   }

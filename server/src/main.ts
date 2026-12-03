@@ -35,6 +35,7 @@ const app = buildApp({
     sessionDays: config.SESSION_DAYS,
     devLogin: config.AUTH_DEV_LOGIN,
     bootstrapAdmins: config.BOOTSTRAP_ADMIN_EMAILS,
+    allowedEmailDomains: config.ALLOWED_EMAIL_DOMAINS,
     oidc: config.oidc
       ? new OidcLogin(config.oidc, new URL('/api/auth/callback', config.APP_URL).href, {
           allowInsecureIssuer: config.NODE_ENV !== 'production',

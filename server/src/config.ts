@@ -37,6 +37,8 @@ const schema = z.object({
   AUTH_DEV_LOGIN: flag,
   // E-mails promus administrateurs à leur connexion : amorçage des premiers comptes.
   BOOTSTRAP_ADMIN_EMAILS: emailList,
+  // Domaines dont les adresses peuvent créer un compte en s'inscrivant (vide : tous).
+  ALLOWED_EMAIL_DOMAINS: emailList,
 });
 
 export type Config = z.infer<typeof schema> & {

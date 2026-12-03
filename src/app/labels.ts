@@ -225,6 +225,10 @@ export const LABELS = {
     intro: 'Connectez-vous avec votre compte Soredi pour accéder au portail de formation.',
     sso: 'Se connecter avec le compte Soredi',
     ssoUnavailable: 'La connexion par compte Soredi n’est pas configurée sur cette installation.',
+    signupTitle: 'Pas encore de compte Soredi ?',
+    signupText:
+      'Créez-le avec votre adresse @soredi-group.com : vous recevrez un lien pour la confirmer, puis vous aurez accès aux formations en ligne.',
+    signup: 'Créer mon compte',
     devTitle: 'Connexion de développement',
     devWarning:
       'Sans mot de passe : réservée au développement et aux tests, elle est désactivée en production.',
@@ -237,6 +241,10 @@ export const LABELS = {
       'sso-echec':
         'La connexion a échoué. Réessayez ; si le problème persiste, contactez l’équipe formation.',
       'compte-desactive': 'Votre compte est désactivé. Contactez l’équipe formation.',
+      'adresse-non-verifiee':
+        'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien reçu par e-mail, puis reconnectez-vous.',
+      'domaine-refuse':
+        'Seules les adresses @soredi-group.com peuvent créer un compte. Contactez l’équipe formation si vous pensez y avoir droit.',
     } as Record<string, string>,
   },
   users: {
