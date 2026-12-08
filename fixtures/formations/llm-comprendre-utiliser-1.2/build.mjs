@@ -1,7 +1,8 @@
-// Construit l'archive `llm-comprendre-utiliser.formation.zip` (version 1.2.0) :
+// Construit l'archive `llm-comprendre-utiliser.formation.zip` (version 1.2.1) :
 // la version 1.1.0 (`../llm-comprendre-utiliser.formation.json`), dont les neuf schémas
 // en texte deviennent des illustrations SVG (`assets/`), chacune avec son texte de
-// remplacement. Lancer depuis la racine du dépôt :
+// remplacement, et quelques phrases réécrites (`REWRITES`). Lancer depuis la racine du
+// dépôt :
 //
 //   node fixtures/formations/llm-comprendre-utiliser-1.2/build.mjs
 //
@@ -56,11 +57,38 @@ const ILLUSTRATIONS = {
 };
 
 const formation = JSON.parse(readFileSync(SOURCE, 'utf8'));
-formation.version = '1.2.0';
+formation.version = '1.2.1';
 formation.dateRevision = '2026-12-08';
+
+/**
+ * Phrases réécrites depuis la 1.1.0, après relecture. 1.2.1 : l'introduction de la leçon
+ * sur le raisonnement et la multimodalité nommait mal les deux nouveautés.
+ */
+const REWRITES = {
+  'raisonnement-et-multimodalite': [
+    [
+      'Dans les assistants, vous voyez des options « réflexion » ou « raisonnement approfondi », et vous pouvez joindre une photo de canapé taché. Ces deux évolutions changent ce qu\'on peut confier à un modèle, et ce que cela coûte.',
+      'Les assistants ont récemment gagné deux capacités. La première : ils peuvent **réfléchir avant de répondre**, c\'est l\'option « réflexion » ou « raisonnement approfondi ». La seconde : ils **lisent aussi des images**, par exemple la photo d\'un canapé taché envoyée par un client. Cette leçon explique ce que chacune permet, et ce qu\'elle coûte en temps d\'attente et en consommation.',
+    ],
+  ],
+};
 
 const DIAGRAM = /\n*```text\n\n[\s\S]*?```\n*/;
 const used = new Set();
+const rewritten = new Set();
+for (const module of formation.modules) {
+  for (const activity of module.activites) {
+    for (const [before, after] of REWRITES[activity.id] ?? []) {
+      const bloc = activity.blocs?.find((b) => typeof b.markdown === 'string' && b.markdown.includes(before));
+      if (!bloc) throw new Error(`Phrase à réécrire introuvable dans ${activity.id}`);
+      bloc.markdown = bloc.markdown.replace(before, after);
+      rewritten.add(before);
+    }
+  }
+}
+if (rewritten.size !== Object.values(REWRITES).flat().length) {
+  throw new Error('Toutes les réécritures n’ont pas été appliquées.');
+}
 for (const module of formation.modules) {
   for (const activity of module.activites) {
     const illustration = ILLUSTRATIONS[activity.id];
