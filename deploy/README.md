@@ -119,14 +119,16 @@ kubectl -n argocd get application prolearning -w
 autres rôles depuis « Comptes et rôles ».
 
 **8. Stockage des fichiers (MinIO).** Nécessaire aux archives `.formation.zip`
-(images, PDF). Avec un alias `mc` administrateur du MinIO du socle :
+(images, PDF). Depuis le poste où `kubectl` pilote le cluster, rien à installer :
 
 ```bash
-MC_ALIAS=socle ./deploy/minio-setup.sh
+./deploy/minio-setup.sh
 kubectl -n api-prolearning rollout restart deploy/api
 ```
 
-Le script crée le seau `prolearning` (sans accès anonyme), la politique
+Le client `mc` utilisé est celui de l'image du serveur MinIO, exécuté dans son pod
+(`kubectl exec`) ; MinIO ne publie plus son client en téléchargement. Le compte
+administrateur est lu dans le Secret `minio/platform-minio`. Le script crée le seau `prolearning` (sans accès anonyme), la politique
 `prolearning-files` limitée à ce seau et l'utilisateur `prolearning`, puis ajoute
 `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY` et `S3_SECRET_KEY` au Secret par
 `create-secrets.sh`. Le chart pose `platform-patterns.io/minio-client` sur
