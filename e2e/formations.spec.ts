@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { ADMIN, expectNoHorizontalOverflow, login, tab, openAdmin, confirmDialog } from './support';
+import { makeZip, PNG } from '../server/test/zip';
 
 // Tests lancés depuis la racine du dépôt (npm run e2e).
 const FIXTURE = join(process.cwd(), 'fixtures', 'formations', 'togaf10-m1.formation.json');
@@ -39,6 +40,47 @@ test.describe('formations', () => {
     await expect(report).toContainText(/erreurs? bloquantes?/);
     await expect(report.locator('div.e').first()).toContainText('racine du fichier');
     await expect(report).toContainText('requiert la propriété modules');
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test('importe une archive .formation.zip et montre ses images dans le lecteur', async ({
+    page,
+  }, info) => {
+    const file = formationFile(info);
+    const formation = JSON.parse(file.buffer.toString('utf8'));
+    // Titre propre : le test suivant retrouve sa formation par son titre.
+    formation.titre = file.titre = file.titre.replace(/\)$/, ', archive)');
+    formation.modules[0].activites[0].blocs.unshift({
+      type: 'image',
+      fichier: 'assets/m1/schema.png',
+      alt: 'Schéma de démonstration',
+    });
+    const zip = makeZip([
+      { name: 'formation.json', data: JSON.stringify(formation, null, 2), deflate: true },
+      { name: 'assets/m1/schema.png', data: PNG },
+    ]);
+    await login(page, ADMIN);
+    await openFormations(page);
+    await page.getByLabel('Choisir un fichier').setInputFiles({
+      name: `${file.id}.formation.zip`,
+      mimeType: 'application/zip',
+      buffer: zip,
+    });
+    const report = page.getByRole('region', { name: 'Rapport de validation' });
+    await expect(report).toContainText('format valide');
+    await report.getByRole('button', { name: 'Importer dans l’espace d’évaluation' }).click();
+    await expect(page.locator('.toast')).toContainText('Formation importée en évaluation.');
+    const card = page.locator('article.formation').filter({ hasText: file.titre });
+    await expect(card).toContainText('avec fichiers joints');
+
+    await card.getByRole('link', { name: `Relire « ${file.titre} » dans le lecteur` }).click();
+    await page
+      .getByRole('link', { name: /^Commencer/ })
+      .first()
+      .click();
+    const image = page.getByRole('img', { name: 'Schéma de démonstration' });
+    await expect(image).toBeVisible();
+    expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
     await expectNoHorizontalOverflow(page);
   });
 

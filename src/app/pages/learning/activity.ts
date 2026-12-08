@@ -108,6 +108,12 @@ export class LearningActivityPage {
       },
       glossary: d.formation.glossaire,
       references: d.formation.references,
+      fileUrl: (path) =>
+        `${this.mode.api}/${encodeURIComponent(d.formation.id)}/fichiers/` +
+        `${encodeURIComponent(d.formation.version)}/` +
+        path.split('/').map(encodeURIComponent).join('/') +
+        // Une même version peut différer d'un espace à l'autre (copie en démonstration).
+        `?espace=${this.auth.me()?.space ?? ''}`,
     };
     return {
       formation: d.formation,

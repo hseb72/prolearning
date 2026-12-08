@@ -6,7 +6,7 @@
 <section class="card import" aria-labelledby="import-heading">
   <h2 id="import-heading" class="visually-hidden">{{ labels.importHeading }}</h2>
   <app-drop-zone
-    accept=".json,application/json"
+    accept=".json,.zip,application/json,application/zip"
     [hint]="labels.dropHint"
     (file)="chooseFile($event)"
   />
@@ -74,6 +74,9 @@
               }
               @if (version.copiedToDemoAt) {
                 <app-tag kind="distance">{{ labels.inDemo }}</app-tag>
+              }
+              @if (version.archive) {
+                <app-tag>{{ labels.archive }}</app-tag>
               }
               <br />
               <span class="small muted">

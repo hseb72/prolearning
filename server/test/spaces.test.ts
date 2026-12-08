@@ -182,3 +182,36 @@ describe('accès aux bases', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+/**
+ * Même garde-fou pour les fichiers des formations : le stockage de tous les espaces
+ * (`Storage`) n'est manipulé que par l'infrastructure, par les passages d'une base à
+ * l'autre, et par le lecteur, qui choisit l'espace de la requête.
+ */
+describe('accès aux fichiers des formations', () => {
+  const ALLOWED = new Set([
+    'storage.ts',
+    'app.ts',
+    'main.ts',
+    'space-routes.ts',
+    'publication.ts',
+    'formation-routes.ts',
+    'learning-routes.ts',
+  ]);
+
+  function sources(dir: string): string[] {
+    return readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      return statSync(path).isDirectory() ? sources(path) : path.endsWith('.ts') ? [path] : [];
+    });
+  }
+
+  it('n’est possible qu’aux modules autorisés', () => {
+    const root = join(import.meta.dirname, '..', 'src');
+    const offenders = sources(root)
+      .map((path) => relative(root, path).replaceAll('\\', '/'))
+      .filter((file) => !ALLOWED.has(file))
+      .filter((file) => /\bStorage\b|\.spaces\b/.test(readFileSync(join(root, file), 'utf8')));
+    expect(offenders).toEqual([]);
+  });
+});

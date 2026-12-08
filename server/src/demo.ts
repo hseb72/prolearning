@@ -8,8 +8,9 @@ import { parisLocalToIso } from '../../shared/paris-time.js';
 import { REPORT_CATEGORIES, REPORT_STATUSES } from '../../shared/feedback.js';
 import { CUSTOM_STATUSES, REGISTRATION_STATUSES } from '../../shared/requests.js';
 import { ROLES } from '../../shared/roles.js';
-import { storeFormation } from './format/store.js';
-import { validateFormation } from './format/validate.js';
+import { importPackage } from './format/import.js';
+import { readPackage } from './format/package.js';
+import type { SpaceFiles } from './storage.js';
 import { currentFormation } from './learning/content.js';
 import type { UserRecord } from './users.js';
 
@@ -180,7 +181,14 @@ async function inTransaction<T>(client: pg.PoolClient, work: () => Promise<T>): 
  */
 export async function loadDemo(
   demo: pg.Pool,
-  options: { onlyIfEmpty?: boolean; accountsOnly?: boolean; dir?: string; today?: Date } = {},
+  options: {
+    onlyIfEmpty?: boolean;
+    accountsOnly?: boolean;
+    dir?: string;
+    today?: Date;
+    /** Fichiers de la démonstration : vidés avec la base, remplis par les archives du jeu. */
+    files?: SpaceFiles | null;
+  } = {},
 ): Promise<DemoSummary | null> {
   const dir = options.dir ?? fixturesDir();
   const today = options.today ?? new Date();
@@ -189,13 +197,14 @@ export async function loadDemo(
     JSON.parse(readFileSync(join(dir, 'demo', 'comptes.json'), 'utf8')),
   );
   const data = dataFile.parse(JSON.parse(readFileSync(join(dir, 'demo', 'donnees.json'), 'utf8')));
-  const formations = data.formations.map((name) => {
-    const source = readFileSync(join(dir, 'formations', name), 'utf8');
-    const report = validateFormation(source);
-    if (!report.ok || !report.formation) throw new Error(`Formation de démo invalide : ${name}`);
-    const doc = JSON.parse(source) as Record<string, string>;
-    return { source, report: report.formation, doc };
-  });
+  const formations = await Promise.all(
+    data.formations.map(async (name) => {
+      const bytes = readFileSync(join(dir, 'formations', name));
+      const { rapport } = await readPackage(bytes);
+      if (!rapport.ok) throw new Error(`Formation de démo invalide : ${name}`);
+      return { name, bytes };
+    }),
+  );
 
   const client = await demo.connect();
   try {
@@ -247,29 +256,28 @@ export async function loadDemo(
         return { id, nom: names.get(cle)! };
       };
 
+      // Les fichiers de la démonstration partent avec sa base (copies comprises), jamais
+      // ceux des autres espaces.
+      if (options.files) {
+        const objects = await options.files.list();
+        await options.files.remove(objects.map((o) => o.sha256));
+      }
+
       if (options.accountsOnly) {
         return { comptes: comptes.length, formations: 0, fiches: 0, sessions: 0, demandes: 0 };
       }
 
       // 2. Formations en ligne, importées comme le ferait un administrateur.
       for (const f of formations) {
-        await storeFormation(
-          demo,
-          {
-            id: f.report.id,
-            version: f.report.version,
-            formatVersion: f.doc['formatVersion']!,
-            titre: f.doc['titre']!,
-            theme: f.doc['theme']!,
-            source: f.source,
-          },
-          {
-            allowReplace: true,
-            origin: 'import',
-            importedBy: null,
-            importedByLabel: 'Jeu de démonstration',
-          },
-        );
+        const { decision } = await importPackage(demo, options.files ?? null, f.bytes, {
+          allowReplace: true,
+          origin: 'import',
+          importedBy: null,
+          importedByLabel: 'Jeu de démonstration',
+        });
+        if (!decision || 'refus' in decision) {
+          throw new Error(`Formation de démo non chargée : ${f.name}`);
+        }
       }
 
       // 3. Catalogue, sessions et demandes.
@@ -431,6 +439,24 @@ export async function loadDemo(
         sessions: data.sessions.length,
         demandes: data.inscriptions.length + data.surMesure.length,
       };
+    } finally {
+      await client.query("SELECT pg_advisory_unlock(hashtext('pl:demo-load'))");
+    }
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Exécute `task` sous le verrou de la démonstration (celui de `loadDemo`) : rien ne s'y
+ * écrit pendant une réinitialisation, et inversement.
+ */
+export async function withDemoLock<T>(demo: pg.Pool, task: () => Promise<T>): Promise<T> {
+  const client = await demo.connect();
+  try {
+    await client.query("SELECT pg_advisory_lock(hashtext('pl:demo-load'))");
+    try {
+      return await task();
     } finally {
       await client.query("SELECT pg_advisory_unlock(hashtext('pl:demo-load'))");
     }

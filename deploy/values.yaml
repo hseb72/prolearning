@@ -16,7 +16,9 @@
 # Spécificité prolearning : TROIS bases (production, démonstration, évaluation) sur
 # le PostgreSQL mutualisé CloudNativePG (ns `postgres`). Les trois sont câblées par
 # les DATABASE_URL_* du Secret et provisionnées hors-bande. SSO : Keycloak du socle
-# (ns `sso`, realm `soredi`).
+# (ns `sso`, realm `soredi`). Fichiers des formations (images, PDF, archives
+# .formation.zip) : MinIO mutualisé (ns `minio`), seau `prolearning` créé hors-bande
+# par minio-setup.sh ; adresse, seau et clés dans le Secret (S3_*).
 
 mode: shared
 
@@ -62,9 +64,10 @@ api:
   pdb:
     enabled: true
     minAvailable: 1
+  # Un import d'archive tient en mémoire l'archive (200 Mo au plus) et ses fichiers.
   resources:
-    requests: { cpu: 50m, memory: 128Mi }
-    limits: { cpu: 500m, memory: 384Mi }
+    requests: { cpu: 50m, memory: 192Mi }
+    limits: { cpu: 500m, memory: 1Gi }
 
 shared:
   namespaces:
@@ -74,11 +77,12 @@ shared:
   # SPA : le navigateur appelle /api (relais même-origine par le nginx du front).
   front:
     type: spa
-  # Service mutualisé consommé : PostgreSQL (les trois bases). Le chart pose
-  # `platform-patterns.io/postgres-client` sur api-prolearning — une seule
-  # étiquette couvre les trois connexions.
+  # Services mutualisés consommés : PostgreSQL (les trois bases) et MinIO (un seau,
+  # un préfixe par espace). Le chart pose `platform-patterns.io/postgres-client` et
+  # `platform-patterns.io/minio-client` sur api-prolearning.
   clients:
     postgres: true
+    minio: true
   gatewayDataplaneNamespace: kong
   httproute:
     enabled: false

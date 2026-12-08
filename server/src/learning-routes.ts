@@ -39,12 +39,26 @@ import {
   recordResult,
 } from './learning/progress.js';
 import { activitySeed, quizThreshold, toLearnerFormation } from './learning/view.js';
+import { formationFile } from './format/store.js';
+import type { SpaceFiles, Storage } from './storage.js';
 
 const slug = z
   .string()
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   .max(64);
 const activityParams = z.object({ formation: slug, module: slug, activite: slug });
+const fileParams = z.object({
+  formation: slug,
+  version: z
+    .string()
+    .regex(/^\d+\.\d+\.\d+$/)
+    .max(32),
+  // Même règle que `chemin` dans le schéma du format.
+  '*': z
+    .string()
+    .regex(/^assets\/[A-Za-z0-9_./-]+\.(png|jpe?g|webp|svg|pdf)$/)
+    .max(512),
+});
 
 /** Clé de l'apprenant pour les mélanges et clés opaques : son compte dans l'espace actif. */
 const learnerKey = (ctx: RequestContext) => `${ctx.space}:${ctx.actor.id}`;
@@ -54,9 +68,9 @@ const learnerKey = (ctx: RequestContext) => `${ctx.space}:${ctx.actor.id}`;
  * compte connecté ; chacun ne voit et n'écrit que sa propre progression, dans l'espace
  * actif (`request.auth.db`, compte `request.auth.actor`).
  */
-export function registerLearningRoutes(app: FastifyInstance): void {
+export function registerLearningRoutes(app: FastifyInstance, storage: Storage | null): void {
   const auth = { preHandler: requireAuth };
-  registerReader(app, learnerBackend);
+  registerReader(app, learnerBackend(storage));
 
   app.get('/api/parcours', auth, async (request): Promise<FormationCard[]> => {
     const ctx = request.auth!;
@@ -108,6 +122,8 @@ export interface ReaderBackend {
   prefix: string;
   guard: preHandlerHookHandler;
   db(request: FastifyRequest): pg.Pool;
+  /** Fichiers joints de l'espace lu (null : pas de stockage configuré). */
+  files(request: FastifyRequest): SpaceFiles | null;
   key(ctx: RequestContext): string;
   progress(request: FastifyRequest, formation: RawFormation): Promise<FormationProgress>;
   record(
@@ -136,10 +152,11 @@ export interface ReaderBackend {
 }
 
 /** L'apprenant : son compte dans l'espace actif, progression enregistrée. */
-const learnerBackend: ReaderBackend = {
+const learnerBackend = (storage: Storage | null): ReaderBackend => ({
   prefix: '/api/parcours',
   guard: requireAuth,
   db: (request) => request.auth!.db,
+  files: (request) => storage?.spaces[request.auth!.space] ?? null,
   key: learnerKey,
   progress: (request, formation) =>
     formationProgress(request.auth!.db, request.auth!.actor.id, formation),
@@ -166,18 +183,23 @@ const learnerBackend: ReaderBackend = {
     );
     return attempt.rows[0]?.question_ids ?? null;
   },
-};
+});
 
 /**
  * Aperçu d'évaluation : l'administrateur relit une formation importée dans le lecteur.
  * Tout est ouvert, les exercices sont corrigés, mais rien n'est enregistré : l'évaluation
  * n'a ni comptes ni progression (CLAUDE.md, « Espaces »).
  */
-export function previewBackend(evaluation: pg.Pool, guard: preHandlerHookHandler): ReaderBackend {
+export function previewBackend(
+  evaluation: pg.Pool,
+  files: SpaceFiles | null,
+  guard: preHandlerHookHandler,
+): ReaderBackend {
   return {
     prefix: '/api/evaluation/parcours',
     guard,
     db: () => evaluation,
+    files: () => files,
     key: (ctx) => `evaluation:${ctx.user.id}`,
     progress: async (_request, formation) => ({
       activites: Object.fromEntries(formation.modules.map((m) => [m.id, {}])),
@@ -217,6 +239,31 @@ export function registerReader(app: FastifyInstance, backend: ReaderBackend): vo
       progression: await backend.progress(request, formation),
     };
     return response;
+  });
+
+  // Fichiers joints (archives .formation.zip) : images des leçons et des diaporamas.
+  // Servis de l'espace lu ; les SVG sont nettoyés à l'import et, en plus, isolés ici
+  // (aucun script, aucune ressource externe, même ouverts directement).
+  app.get(`${backend.prefix}/:formation/fichiers/:version/*`, auth, async (request, reply) => {
+    const params = fileParams.safeParse(request.params);
+    if (!params.success) return notFound(reply, 'Fichier introuvable.');
+    const { formation, version, '*': path } = params.data;
+    const file = await formationFile(backend.db(request), formation, version, path);
+    const files = backend.files(request);
+    const data = file && files ? await files.get(file.sha256) : null;
+    if (!file || !data) return notFound(reply, 'Fichier introuvable.');
+    if (request.headers['if-none-match'] === `"${file.sha256}"`) return reply.code(304).send();
+    return reply
+      .header('content-type', file.contentType)
+      .header('x-content-type-options', 'nosniff')
+      .header(
+        'content-security-policy',
+        "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox",
+      )
+      .header('cache-control', 'private, max-age=86400')
+      .header('etag', `"${file.sha256}"`)
+      .header('content-disposition', 'inline')
+      .send(data);
   });
 
   /**

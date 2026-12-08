@@ -7,9 +7,26 @@ import { loadDemo } from './demo.js';
 import { migrateAll } from './migrate.js';
 import { audit } from './audit.js';
 import { purgeExpiredData } from './privacy.js';
+import { sweepFiles } from './format/import.js';
+import { createStorage } from './storage.js';
+import { DATABASE_NAMES } from '../../shared/spaces.js';
 
 const config = loadConfig();
 const databases = createDatabases(config);
+const storage = createStorage(config);
+if (storage) {
+  try {
+    await storage.ping();
+    console.log(`Fichiers des formations : ${storage.description}`);
+  } catch (err) {
+    // Le lecteur et le reste de l'application fonctionnent sans : on le signale seulement.
+    console.error(`Fichiers des formations : ${storage.description} injoignable`, err);
+  }
+} else {
+  console.warn(
+    'Fichiers des formations : aucun stockage, les archives .formation.zip sont refusées',
+  );
+}
 
 const applied = await migrateAll(databases);
 for (const [space, names] of Object.entries(applied)) {
@@ -20,7 +37,10 @@ for (const [space, names] of Object.entries(applied)) {
   );
 }
 // Base démo vide (premier démarrage) : chargement du jeu de démonstration.
-const loaded = await loadDemo(databases.demo, { onlyIfEmpty: true });
+const loaded = await loadDemo(databases.demo, {
+  onlyIfEmpty: true,
+  files: storage?.spaces.demo ?? null,
+});
 if (loaded) {
   console.log(
     `Base demo : jeu chargé — ${loaded.comptes} comptes, ${loaded.formations} formations, ${loaded.fiches} fiches, ${loaded.sessions} sessions, ${loaded.demandes} demandes`,
@@ -29,6 +49,7 @@ if (loaded) {
 
 const app = buildApp({
   databases,
+  storage,
   logLevel: config.LOG_LEVEL,
   auth: {
     appUrl: config.APP_URL,
@@ -72,6 +93,17 @@ async function purgePersonalData(): Promise<void> {
       }
     } catch (err) {
       app.log.warn({ err, space }, 'Purge des données personnelles en échec');
+    }
+  }
+  // Fichiers des formations que plus aucune version ne référence, espace par espace.
+  if (storage) {
+    for (const space of DATABASE_NAMES) {
+      try {
+        const removed = await sweepFiles(databases[space], storage.spaces[space]);
+        if (removed) app.log.info({ space, removed }, 'Fichiers de formation orphelins supprimés');
+      } catch (err) {
+        app.log.warn({ err, space }, 'Ramassage des fichiers de formation en échec');
+      }
     }
   }
 }
