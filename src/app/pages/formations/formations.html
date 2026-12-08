@@ -120,6 +120,15 @@
               >
                 {{ labels.publish }}
               </button>
+              <button
+                class="btn ghost small"
+                type="button"
+                [disabled]="busy()"
+                [attr.aria-label]="labels.removeLabel(formation.titre, version.version)"
+                (click)="remove(formation, version.version)"
+              >
+                {{ labels.remove }}
+              </button>
             </span>
           </article>
         }

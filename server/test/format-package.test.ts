@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanSvg, isZip, readPackage } from '../src/format/package.js';
 import { makeZip, PNG } from './zip.js';
@@ -148,6 +148,24 @@ describe('archives .formation.zip (§ 1 du format)', () => {
     expect(paquet!.kind).toBe('json');
     expect(rapport.avertissements.at(-1)!.message).toContain('archive .formation.zip');
   });
+});
+
+// Les archives exemples (illustrations comprises) s'importent sans aucun avertissement,
+// et leurs SVG n'ont rien à nettoyer.
+describe('archives exemples', () => {
+  const dir = join(import.meta.dirname, '..', '..', 'fixtures', 'formations');
+  it.each(readdirSync(dir).filter((f) => f.endsWith('.formation.zip')))(
+    'importe %s sans avertissement',
+    async (name) => {
+      const { rapport, paquet } = await readPackage(readFileSync(join(dir, name)));
+      expect(rapport.erreurs).toEqual([]);
+      expect(rapport.avertissements).toEqual([]);
+      expect(paquet!.files.length).toBeGreaterThan(0);
+      for (const file of paquet!.files.filter((f) => f.contentType === 'image/svg+xml')) {
+        expect(cleanSvg(file.data)).toMatchObject({ nettoye: false });
+      }
+    },
+  );
 });
 
 describe('nettoyage des SVG', () => {

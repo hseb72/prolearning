@@ -84,6 +84,7 @@ export const LABELS = {
       'formation.import': 'Import d’une formation',
       'formation.publish': 'Publication en production',
       'formation.copy_demo': 'Copie en démonstration',
+      'formation.remove': 'Retrait d’une formation de l’évaluation',
       'course.create': 'Création d’une fiche',
       'course.update': 'Modification d’une fiche',
       'session.create': 'Création d’une session',
@@ -1090,6 +1091,13 @@ export const LABELS = {
       `Publier « ${titre} », version ${version}, en production ? Les collaborateurs y auront accès, et la version quittera l’espace d’évaluation.`,
     published: (version: string) => `Version ${version} publiée en production.`,
     publishRefused: (reason: string) => `Publication refusée : ${reason}`,
+    remove: 'Retirer',
+    removeLabel: (titre: string, version: string) =>
+      `Retirer « ${titre} », version ${version}, de l’espace d’évaluation`,
+    removeTitle: 'Retirer de l’évaluation',
+    removeConfirm: (titre: string, version: string) =>
+      `Retirer « ${titre} », version ${version}, de l’espace d’évaluation ? Elle n’y sera plus relue ni publiée ; pour la reprendre, il faudra l’importer à nouveau. Les copies en démonstration et la production ne changent pas.`,
+    removed: (version: string) => `Version ${version} retirée de l’évaluation.`,
   },
   /** Avis (0 à 5 étoiles) et signalements sur les parcours en ligne. */
   feedback: {

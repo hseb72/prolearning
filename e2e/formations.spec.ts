@@ -82,6 +82,17 @@ test.describe('formations', () => {
     await expect(image).toBeVisible();
     expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1);
     await expectNoHorizontalOverflow(page);
+
+    // Pas satisfait : on la retire de l'évaluation, après confirmation.
+    await openFormations(page);
+    await card
+      .getByRole('button', {
+        name: `Retirer « ${file.titre} », version 0.1.0, de l’espace d’évaluation`,
+      })
+      .click();
+    await confirmDialog(page, 'Retirer de l’évaluation');
+    await expect(page.locator('.toast')).toContainText('Version 0.1.0 retirée de l’évaluation.');
+    await expect(card).toHaveCount(0);
   });
 
   test('importe en évaluation, relit, copie en démo, exporte, puis publie', async ({

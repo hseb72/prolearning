@@ -52,6 +52,11 @@ export class FormationsService {
     }
   }
 
+  async remove(id: string, version: string): Promise<void> {
+    const url = `/api/formations/${encodeURIComponent(id)}/versions/${encodeURIComponent(version)}`;
+    await firstValueFrom(this.http.delete(url));
+  }
+
   exportUrl(id: string, version: string): string {
     return `/api/formations/${encodeURIComponent(id)}/versions/${encodeURIComponent(version)}/export`;
   }

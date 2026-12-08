@@ -61,7 +61,12 @@ describe.skipIf(!databasesAvailable)('fichiers joints des formations (.formation
     admin = await login(app, BOOTSTRAP_ADMIN);
   });
 
-  const request = (method: 'GET' | 'POST', url: string, cookie = admin, payload?: Buffer) =>
+  const request = (
+    method: 'GET' | 'POST' | 'DELETE',
+    url: string,
+    cookie = admin,
+    payload?: Buffer,
+  ) =>
     app.inject({
       method,
       url,
@@ -163,6 +168,45 @@ describe.skipIf(!databasesAvailable)('fichiers joints des formations (.formation
     await loadDemo(databases.demo, { accountsOnly: true, files: storage.spaces.demo });
     expect(await objects('demo')).toEqual([]);
     expect(await objects('evaluation')).toEqual(evaluation);
+  });
+
+  it('retire une version de l’évaluation, sans toucher à sa copie en démonstration', async () => {
+    await upload(archive('0.1.0'));
+    await upload(archive('0.2.0'));
+    await request('POST', '/api/formations/togaf10/versions/0.2.0/copie-demo');
+    const lea = await login(app, 'lea.dupont@soredi.example');
+    expect(
+      (await request('DELETE', '/api/formations/togaf10/versions/0.2.0', lea)).statusCode,
+    ).toBe(403);
+
+    expect((await request('DELETE', '/api/formations/togaf10/versions/0.2.0')).statusCode).toBe(
+      204,
+    );
+    // La version précédente redevient courante ; la retirer aussi fait partir la formation.
+    expect((await request('GET', '/api/formations')).json()[0]).toMatchObject({
+      versionCourante: '0.1.0',
+    });
+    expect((await request('DELETE', '/api/formations/togaf10/versions/0.2.0')).statusCode).toBe(
+      404,
+    );
+    expect((await request('DELETE', '/api/formations/togaf10/versions/0.1.0')).statusCode).toBe(
+      204,
+    );
+    expect((await request('GET', '/api/formations')).json()).toEqual([]);
+
+    // Journalisé en production ; la copie en démonstration reste.
+    const logged = await databases.production.query(
+      "SELECT details FROM pl_audit_log WHERE action = 'formation.remove' ORDER BY id",
+    );
+    expect(logged.rows.map((r) => r.details.version)).toEqual(['0.2.0', '0.1.0']);
+    expect(
+      (await databases.demo.query("SELECT 1 FROM pl_formations WHERE id = 'togaf10'")).rowCount,
+    ).toBe(1);
+    // Ses fichiers, plus référencés, partent à la purge.
+    const later = new Date(Date.now() + SWEEP_GRACE_MS + 60_000);
+    await sweepFiles(databases.evaluation, storage.spaces.evaluation, later);
+    expect(await objects('evaluation')).toEqual([]);
+    expect(await objects('demo')).toHaveLength(3);
   });
 
   it('refuse une archive quand aucun stockage n’est configuré', async () => {

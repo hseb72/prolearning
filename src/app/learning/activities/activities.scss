@@ -67,3 +67,14 @@ fieldset {
 .acts {
   align-items: center;
 }
+
+// Image d'une leçon : toute la largeur de la colonne (jusqu'à sa taille propre), sans
+// les marges latérales que le navigateur donne aux figures.
+figure.image {
+  margin: 18px 0;
+
+  figcaption {
+    margin-top: 6px;
+    text-align: center;
+  }
+}
