@@ -4,9 +4,11 @@ import type { ImportResult, ValidationReport } from '../../shared/format.js';
 import { audit } from './audit.js';
 import { requireRole, type RequestContext } from './context.js';
 import type { Databases } from './databases.js';
-import { formationSource, listFormations, storeFormation } from './format/store.js';
-import { validateFormation } from './format/validate.js';
+import { importPackage, packageBytes } from './format/import.js';
+import { readPackage } from './format/package.js';
+import { listFormations } from './format/store.js';
 import { previewBackend, registerReader } from './learning-routes.js';
+import type { Storage } from './storage.js';
 
 export const versionParams = z.object({
   id: z
@@ -54,11 +56,19 @@ export async function requireFormationAdmin(
  * réinitialisée) : validation, import, liste et export. La publication en production et
  * la copie en démonstration vivent dans publication.ts.
  */
-export function registerFormationRoutes(app: FastifyInstance, databases: Databases): void {
+export function registerFormationRoutes(
+  app: FastifyInstance,
+  databases: Databases,
+  storage: Storage | null,
+): void {
   const admin = { preHandler: requireFormationAdmin };
   const evaluation = databases.evaluation;
+  const files = storage?.spaces.evaluation ?? null;
   const badFile = (reply: FastifyReply) =>
-    reply.code(400).send({ error: 'invalid', message: 'Déposez un fichier .formation.json.' });
+    reply.code(400).send({
+      error: 'invalid',
+      message: 'Déposez un fichier .formation.json ou une archive .formation.zip.',
+    });
 
   app.post(
     '/api/formations/validation',
@@ -66,7 +76,7 @@ export function registerFormationRoutes(app: FastifyInstance, databases: Databas
     async (request, reply): Promise<ValidationReport> => {
       const file = uploadedFile(request);
       if (!file) return badFile(reply);
-      return validateFormation(file);
+      return (await readPackage(file)).rapport;
     },
   );
 
@@ -75,31 +85,18 @@ export function registerFormationRoutes(app: FastifyInstance, databases: Databas
     const ctx = request.auth!;
     const file = uploadedFile(request);
     if (!file) return badFile(reply);
-    const rapport = validateFormation(file);
-    if (!rapport.ok || !rapport.formation) {
+    const replace = (request.query as Record<string, unknown>)['remplacer'] === 'oui';
+    const { rapport, decision } = await importPackage(evaluation, files, file, {
+      allowReplace: replace,
+      origin: 'import',
+      // L'évaluation n'a pas de comptes : la personne est dans le libellé et au journal.
+      importedBy: null,
+      importedByLabel: ctx.user.email,
+    });
+    if (!decision || !rapport.formation) {
       const result: ImportResult = { rapport, importee: false };
       return reply.code(422).send(result);
     }
-    const document = JSON.parse(file.toString('utf8')) as Record<string, string>;
-    const replace = (request.query as Record<string, unknown>)['remplacer'] === 'oui';
-    const decision = await storeFormation(
-      evaluation,
-      {
-        id: rapport.formation.id,
-        version: rapport.formation.version,
-        formatVersion: document['formatVersion']!,
-        titre: document['titre']!,
-        theme: document['theme']!,
-        source: file.toString('utf8'),
-      },
-      {
-        allowReplace: replace,
-        origin: 'import',
-        // L'évaluation n'a pas de comptes : la personne est dans le libellé et au journal.
-        importedBy: null,
-        importedByLabel: ctx.user.email,
-      },
-    );
     if ('refus' in decision) {
       const result: ImportResult = { rapport, importee: false, refus: decision.refus };
       return reply.code(409).send(result);
@@ -122,22 +119,23 @@ export function registerFormationRoutes(app: FastifyInstance, databases: Databas
   app.get('/api/formations', admin, async () => listFormations(evaluation));
 
   // Relecture dans le lecteur, avant publication : aperçu sans enregistrement.
-  registerReader(app, previewBackend(evaluation, requireFormationAdmin));
+  registerReader(app, previewBackend(evaluation, files, requireFormationAdmin));
 
   app.get('/api/formations/:id/versions/:version/export', admin, async (request, reply) => {
     const params = versionParams.safeParse(request.params);
     if (!params.success)
       return reply.code(400).send({ error: 'invalid', message: 'Version invalide.' });
-    const source = await formationSource(evaluation, params.data.id, params.data.version);
-    if (source === null) {
+    const pkg = await packageBytes(evaluation, files, params.data.id, params.data.version);
+    if (!pkg) {
       return reply.code(404).send({ error: 'not_found', message: 'Version introuvable.' });
     }
+    const name = `${params.data.id}-${params.data.version}.formation.${pkg.kind}`;
     return reply
-      .header('content-type', 'application/json; charset=utf-8')
       .header(
-        'content-disposition',
-        `attachment; filename="${params.data.id}-${params.data.version}.formation.json"`,
+        'content-type',
+        pkg.kind === 'zip' ? 'application/zip' : 'application/json; charset=utf-8',
       )
-      .send(source);
+      .header('content-disposition', `attachment; filename="${name}"`)
+      .send(pkg.bytes);
   });
 }

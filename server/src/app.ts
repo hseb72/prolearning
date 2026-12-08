@@ -1,6 +1,6 @@
 import cookie from '@fastify/cookie';
 import Fastify, { type FastifyInstance } from 'fastify';
-import { MAX_FORMATION_BYTES } from '../../shared/format.js';
+import { MAX_PACKAGE_BYTES } from '../../shared/format.js';
 import type { HealthReport } from '../../shared/health.js';
 import { DATABASE_NAMES } from '../../shared/spaces.js';
 import { registerAuthRoutes, type AuthSettings } from './auth/routes.js';
@@ -18,9 +18,12 @@ import { registerPublicationRoutes } from './publication.js';
 import { registerShareRoutes } from './shares-routes.js';
 import { registerSpaceRoutes } from './space-routes.js';
 import { registerUserRoutes } from './user-routes.js';
+import type { Storage } from './storage.js';
 
 export interface AppOptions {
   databases: Databases;
+  /** Fichiers des formations ; null : archives .formation.zip refusées. */
+  storage?: Storage | null;
   auth: AuthSettings;
   logLevel?: string;
 }
@@ -30,7 +33,12 @@ const HEALTH_TIMEOUT_MS = 2000;
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
-export function buildApp({ databases, auth, logLevel = 'info' }: AppOptions): FastifyInstance {
+export function buildApp({
+  databases,
+  storage = null,
+  auth,
+  logLevel = 'info',
+}: AppOptions): FastifyInstance {
   const app = Fastify({
     logger: { level: logLevel },
     // Derrière ingress-nginx puis Kong : l'adresse du client est dans X-Forwarded-For.
@@ -38,11 +46,12 @@ export function buildApp({ databases, auth, logLevel = 'info' }: AppOptions): Fa
   });
   app.register(cookie);
   // Dépôt de fichiers (formations) : le corps brut, pour valider l'encodage et garder
-  // le texte exact (export sans perte). 10 Mo au plus (§ 1 du format), plus une marge
-  // pour que le dépassement soit signalé par la validation, avec un message clair.
+  // le texte exact (export sans perte). Une archive .formation.zip fait 200 Mo au plus
+  // (§ 1 du format), plus une marge pour que le dépassement soit signalé par la
+  // validation, avec un message clair. Seuls les administrateurs déposent des fichiers.
   app.addContentTypeParser(
     'application/octet-stream',
-    { parseAs: 'buffer', bodyLimit: MAX_FORMATION_BYTES + 1024 },
+    { parseAs: 'buffer', bodyLimit: MAX_PACKAGE_BYTES + 1024 },
     (_request, body, done) => done(null, body),
   );
   app.decorateRequest('auth', null);
@@ -83,12 +92,12 @@ export function buildApp({ databases, auth, logLevel = 'info' }: AppOptions): Fa
   });
 
   registerAuthRoutes(app, databases, auth);
-  registerSpaceRoutes(app, databases);
+  registerSpaceRoutes(app, databases, storage);
   registerUserRoutes(app);
   registerDelegationRoutes(app);
-  registerFormationRoutes(app, databases);
-  registerPublicationRoutes(app, databases);
-  registerLearningRoutes(app);
+  registerFormationRoutes(app, databases, storage);
+  registerPublicationRoutes(app, databases, storage);
+  registerLearningRoutes(app, storage);
   registerCatalogRoutes(app);
   registerRequestRoutes(app);
   registerJournalRoutes(app);

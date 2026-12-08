@@ -1011,8 +1011,10 @@ export const LABELS = {
   },
   formations: {
     title: 'Formations en ligne',
-    lead: 'Importez une formation au format 3S (.formation.json). Elle arrive dans l’espace d’évaluation, réservé aux administrateurs, pour relecture. Vous la publiez ensuite en production, et vous pouvez aussi la copier dans l’espace démonstration.',
-    dropHint: 'Validation du format avant tout import · 10 Mo au plus',
+    lead: 'Importez une formation au format 3S : un fichier .formation.json, ou une archive .formation.zip quand elle a des images ou des PDF. Elle arrive dans l’espace d’évaluation, réservé aux administrateurs, pour relecture. Vous la publiez ensuite en production, et vous pouvez aussi la copier dans l’espace démonstration.',
+    dropHint:
+      'Validation du format avant tout import · .formation.json (10 Mo au plus) ou .formation.zip (200 Mo, 10 Mo par fichier)',
+    archive: 'avec fichiers joints',
     importToEval: 'Importer dans l’espace d’évaluation',
     summary: (titre: string, version: string) => `${titre} · version ${version}`,
     evalHeading: 'Espace d’évaluation',

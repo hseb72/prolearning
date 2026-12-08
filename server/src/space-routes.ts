@@ -8,6 +8,7 @@ import { setSessionSpace } from './auth/sessions.js';
 import { resolveContext } from './context.js';
 import type { Databases } from './databases.js';
 import { findDefaultPersona, loadDemo } from './demo.js';
+import type { Storage } from './storage.js';
 import { findUser, listUsers, toSummary } from './users.js';
 
 const switchBody = z.object({
@@ -19,7 +20,11 @@ const switchBody = z.object({
  * Bascule production/démonstration. Réservée aux administrateurs, d'après leur compte de
  * PRODUCTION : jouer un collaborateur en démo ne retire pas le droit de revenir.
  */
-export function registerSpaceRoutes(app: FastifyInstance, databases: Databases): void {
+export function registerSpaceRoutes(
+  app: FastifyInstance,
+  databases: Databases,
+  storage: Storage | null = null,
+): void {
   const isAdmin = (request: { auth: { user: { role: string } } | null }) =>
     request.auth?.user.role === 'admin';
 
@@ -81,7 +86,7 @@ export function registerSpaceRoutes(app: FastifyInstance, databases: Databases):
     if (!isAdmin(request))
       return reply.code(403).send({ error: 'forbidden', message: 'Accès non autorisé.' });
 
-    const summary = (await loadDemo(databases.demo))!;
+    const summary = (await loadDemo(databases.demo, { files: storage?.spaces.demo ?? null }))!;
     // Les identifiants des comptes fictifs repartent de 1 : on rejoue le compte par défaut.
     if (ctx.space === 'demo') {
       const persona = await findDefaultPersona(databases.demo);

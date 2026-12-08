@@ -5,11 +5,12 @@ import { Deepen } from '../../ui/deepen';
 import { References } from '../references';
 import type { ActivityContext, ActivityOf, ActivityProgress } from './activity-context';
 import { CompleteButton } from './complete-button';
+import { FormationImage } from '../formation-image';
 
 /** Diaporama commenté (§ 6.2) : une diapositive à la fois, navigation au clavier. */
 @Component({
   selector: 'app-slides',
-  imports: [Md, References, CompleteButton, Deepen],
+  imports: [Md, References, CompleteButton, Deepen, FormationImage],
   template: `
     @if (slide(); as s) {
       <section class="slide" aria-live="polite">
@@ -19,7 +20,7 @@ import { CompleteButton } from './complete-button';
         @if (s.titre) {
           <h2 class="slide-title">{{ s.titre }}</h2>
         }
-        <p class="image-absente">{{ labels.imageMissing(s.alt) }}</p>
+        <app-formation-image class="slide-image" [src]="ctx().fileUrl(s.image)" [alt]="s.alt" />
         <app-md [text]="s.explication" [glossary]="ctx().glossary" />
         @if (s.approfondir; as a) {
           <app-deepen class="approfondir" [heading]="a.titre">

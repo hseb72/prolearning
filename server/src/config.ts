@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { z } from 'zod';
 import type { DatabaseName } from '../../shared/spaces.js';
 
@@ -39,10 +41,21 @@ const schema = z.object({
   BOOTSTRAP_ADMIN_EMAILS: emailList,
   // Domaines dont les adresses peuvent créer un compte en s'inscrivant (vide : tous).
   ALLOWED_EMAIL_DOMAINS: emailList,
+  // Fichiers des formations (archives .formation.zip) : MinIO du socle, compatible S3.
+  // Les cinq valeurs vont ensemble ; les clés viennent d'un Secret Kubernetes.
+  S3_ENDPOINT: z.string().url().optional(),
+  S3_BUCKET: z.string().min(3).optional(),
+  S3_REGION: z.string().min(1).default('us-east-1'),
+  S3_ACCESS_KEY: z.string().min(1).optional(),
+  S3_SECRET_KEY: z.string().min(1).optional(),
+  // Sans S3 : dossier local (développement, tests). Par défaut hors production, un
+  // dossier temporaire ; en production, pas de stockage et les archives sont refusées.
+  STORAGE_DIR: z.string().min(1).optional(),
 });
 
 export type Config = z.infer<typeof schema> & {
   oidc: OidcConfig | null;
+  s3: S3Config | null;
   /** Fichiers d'où viennent les adresses des bases (agent Vault), surveillés par databases.ts. */
   databaseFiles: Partial<Record<DatabaseName, string>>;
 };
@@ -68,6 +81,14 @@ export function readDatabaseUrl(path: string): string | null {
     if (/^postgres(ql)?:\/\//.test(value)) return value;
   }
   return null;
+}
+
+export interface S3Config {
+  endpoint: string;
+  bucket: string;
+  region: string;
+  accessKeyId: string;
+  secretAccessKey: string;
 }
 
 export interface OidcConfig {
@@ -135,9 +156,26 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     if (!oidc) fail('le SSO (OIDC_*) est obligatoire en production.');
     if (!data.APP_URL.startsWith('https://')) fail('APP_URL doit être en https en production.');
   }
+  const s3Values = [data.S3_ENDPOINT, data.S3_BUCKET, data.S3_ACCESS_KEY, data.S3_SECRET_KEY];
+  if (s3Values.some(Boolean) && !s3Values.every(Boolean)) {
+    fail('S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY et S3_SECRET_KEY vont ensemble.');
+  }
+  const s3 = data.S3_ENDPOINT
+    ? {
+        endpoint: data.S3_ENDPOINT,
+        bucket: data.S3_BUCKET!,
+        region: data.S3_REGION,
+        accessKeyId: data.S3_ACCESS_KEY!,
+        secretAccessKey: data.S3_SECRET_KEY!,
+      }
+    : null;
+  const storageDir =
+    data.STORAGE_DIR ??
+    (s3 || data.NODE_ENV === 'production' ? undefined : join(tmpdir(), 'prolearning-fichiers'));
+
   if (!oidc && !data.AUTH_DEV_LOGIN) {
     fail('aucun mode de connexion : configurer OIDC_* ou AUTH_DEV_LOGIN=true.');
   }
 
-  return { ...data, oidc, databaseFiles };
+  return { ...data, STORAGE_DIR: storageDir, oidc, s3, databaseFiles };
 }

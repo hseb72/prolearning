@@ -8,6 +8,8 @@ export interface ActivityContext {
   state: ActivityState;
   glossary: readonly GlossaryEntry[];
   references: readonly Reference[];
+  /** Adresse d'un fichier joint de la formation (`assets/…`), servi par l'API. */
+  fileUrl: (path: string) => string;
 }
 
 /** Ce qu'il renvoie quand l'API a enregistré un résultat. */

@@ -6,11 +6,12 @@ import { Callout, type CalloutVariant } from '../../ui/callout';
 import { Deepen } from '../../ui/deepen';
 import type { ActivityContext, ActivityOf, ActivityProgress } from './activity-context';
 import { CompleteButton } from './complete-button';
+import { FormationImage } from '../formation-image';
 
 /** Leçon : blocs dans l'ordre ; « Approfondir » replié par défaut (§ 6.1). */
 @Component({
   selector: 'app-lesson',
-  imports: [Md, References, CompleteButton, Callout, Deepen],
+  imports: [Md, References, CompleteButton, Callout, Deepen, FormationImage],
   template: `
     @for (bloc of activity().blocs; track $index) {
       @switch (bloc.type) {
@@ -33,7 +34,10 @@ import { CompleteButton } from './complete-button';
         }
         @case ('image') {
           <figure class="image">
-            <p class="image-absente">{{ labels.imageMissing(bloc.alt) }}</p>
+            <app-formation-image
+              [src]="bloc.fichier ? ctx().fileUrl(bloc.fichier) : null"
+              [alt]="bloc.alt"
+            />
             @if (bloc.legende) {
               <figcaption class="small muted">{{ bloc.legende }}</figcaption>
             }

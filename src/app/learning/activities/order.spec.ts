@@ -23,6 +23,7 @@ const CTX: ActivityContext = {
   state: { statut: 'a-faire', points: 0, score: null },
   glossary: [],
   references: [],
+  fileUrl: (path) => path,
 };
 
 describe('Order (activité « ordre »)', () => {

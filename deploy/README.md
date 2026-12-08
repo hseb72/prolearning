@@ -48,6 +48,7 @@ directement par l'API.
 | Secret `prolearning-api-secrets` (`DB_PASSWORD`, `DEMO_DB_PASSWORD`, `EVAL_DB_PASSWORD`, `DATABASE_URL_PRODUCTION`, `DATABASE_URL_DEMO`, `DATABASE_URL_EVALUATION`, `OIDC_CLIENT_SECRET`) | créé **dans le cluster** par [`create-secrets.sh`](create-secrets.sh), jamais versionné          |
 | Bases/rôles `prolearning`, `prolearning-demo`, `prolearning-eval` (CNPG)                                                                                                                  | provisionnés **hors-bande** ; hôte public de l'API amené à kong-proxy par le **socle** (gateway) |
 | Client OIDC `pro-learning`                                                                                                                                                                | Keycloak de Soredi, realm `soredi` ([`docs/keycloak.md`](../docs/keycloak.md))                   |
+| Seau MinIO `prolearning`, sa politique et son utilisateur ; clés `S3_*` du Secret                                                                                                         | créés **hors-bande** par [`minio-setup.sh`](minio-setup.sh) (administrateur du socle)            |
 
 Le chart pose `platform-patterns.io/postgres-client` sur `api-prolearning` — une
 seule étiquette couvre les trois connexions. Les images tournent en non-root
@@ -116,6 +117,29 @@ kubectl -n argocd get application prolearning -w
 **7. Premier administrateur.** Se connecter avec un compte de `BOOTSTRAP_ADMIN_EMAILS`
 (dans `values.yaml`) : il reçoit le rôle d'administrateur et attribue ensuite les
 autres rôles depuis « Comptes et rôles ».
+
+**8. Stockage des fichiers (MinIO).** Nécessaire aux archives `.formation.zip`
+(images, PDF). Avec un alias `mc` administrateur du MinIO du socle :
+
+```bash
+MC_ALIAS=socle ./deploy/minio-setup.sh
+kubectl -n api-prolearning rollout restart deploy/api
+```
+
+Le script crée le seau `prolearning` (sans accès anonyme), la politique
+`prolearning-files` limitée à ce seau et l'utilisateur `prolearning`, puis ajoute
+`S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY` et `S3_SECRET_KEY` au Secret par
+`create-secrets.sh`. Le chart pose `platform-patterns.io/minio-client` sur
+`api-prolearning` (`shared.clients.minio`). Au démarrage, l'API journalise
+« Stockage des fichiers : S3 … » ; sans ces clés, elle démarre quand même, refuse
+les archives et le dit dans ses journaux.
+
+L'API range chaque fichier sous `<espace>/<empreinte SHA-256>` (`production/`,
+`demo/`, `evaluation/`). La purge quotidienne efface ce qu'aucune base ne référence
+plus depuis 24 heures ; la réinitialisation de la démonstration vide `demo/`.
+**Sauvegarde** : le seau fait partie de l'état de l'application, au même titre que
+les trois bases ; il doit être copié hors du cluster avec elles
+(homelab-platform#48).
 
 ## Identifiants dynamiques Vault (prêt côté application, pas encore activé)
 

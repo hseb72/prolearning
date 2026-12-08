@@ -19,6 +19,11 @@
 # OIDC_CLIENT_SECRET : secret du client Keycloak `pro-learning` (onglet
 # Credentials). Obligatoire au premier passage ; ensuite conservé s'il est absent.
 #
+# S3_ACCESS_KEY / S3_SECRET_KEY : utilisateur MinIO de l'application, passés par
+# minio-setup.sh. Facultatifs ; conservés s'ils sont absents. Avec eux, le Secret porte
+# aussi S3_ENDPOINT et S3_BUCKET (les quatre vont ensemble, sinon l'API refuse de
+# démarrer) ; sans eux, l'API démarre sans stockage et refuse les .formation.zip.
+#
 # Relancer met à jour ; les pods relisent au redémarrage :
 #   kubectl -n api-prolearning rollout restart deploy/api
 #
@@ -74,6 +79,22 @@ OIDC_CLIENT_SECRET="${OIDC_CLIENT_SECRET:-$(secret_value "$NS" "$NAME" OIDC_CLIE
   exit 1
 }
 
+S3_ACCESS_KEY="${S3_ACCESS_KEY:-$(secret_value "$NS" "$NAME" S3_ACCESS_KEY)}"
+S3_SECRET_KEY="${S3_SECRET_KEY:-$(secret_value "$NS" "$NAME" S3_SECRET_KEY)}"
+S3_ENDPOINT="${S3_ENDPOINT:-http://minio.minio.svc.cluster.local:9000}"
+S3_BUCKET="${S3_BUCKET:-prolearning}"
+s3_args=()
+if [[ -n "$S3_ACCESS_KEY" && -n "$S3_SECRET_KEY" ]]; then
+  s3_args=(
+    --from-literal=S3_ENDPOINT="$S3_ENDPOINT"
+    --from-literal=S3_BUCKET="$S3_BUCKET"
+    --from-literal=S3_ACCESS_KEY="$S3_ACCESS_KEY"
+    --from-literal=S3_SECRET_KEY="$S3_SECRET_KEY"
+  )
+else
+  echo "ℹ Pas de clés MinIO : l'API démarrera sans stockage de fichiers (minio-setup.sh)." >&2
+fi
+
 kubectl create namespace "$NS" --dry-run=client -o yaml | kubectl apply -f -
 
 # Mots de passe BRUTS (lus par le provisionnement hors-bande) ET URLs (lues par l'app).
@@ -85,6 +106,7 @@ manifest="$(kubectl -n "$NS" create secret generic "$NAME" \
   --from-literal=DATABASE_URL_DEMO="$DATABASE_URL_DEMO" \
   --from-literal=DATABASE_URL_EVALUATION="$DATABASE_URL_EVALUATION" \
   --from-literal=OIDC_CLIENT_SECRET="$OIDC_CLIENT_SECRET" \
+  "${s3_args[@]}" \
   --dry-run=client -o yaml)"
 
 printf '%s\n' "$manifest" | kubectl apply -f -

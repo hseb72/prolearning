@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import pg from 'pg';
 import { buildApp } from '../src/app.js';
@@ -5,6 +8,7 @@ import type { AuthSettings } from '../src/auth/routes.js';
 import type { Databases } from '../src/databases.js';
 import { loadDemo } from '../src/demo.js';
 import { migrateAll } from '../src/migrate.js';
+import { directoryStorage, type Storage } from '../src/storage.js';
 
 export const APP_URL = 'http://localhost:4200';
 export const BOOTSTRAP_ADMIN = 'admin@soredi.example';
@@ -45,7 +49,7 @@ export async function resetDatabases(databases: Databases): Promise<void> {
   await migrateAll(databases);
   for (const db of [databases.production, databases.demo, databases.evaluation]) {
     await db.query(
-      'TRUNCATE pl_request_events, pl_custom_requests, pl_registration_requests, pl_session_registrations, pl_course_sessions, pl_courses, pl_quiz_attempts, pl_module_completions, pl_activity_results, pl_formation_versions, pl_formations, pl_audit_log, pl_settings, pl_achievement_shares, pl_sessions, pl_oidc_requests, pl_users RESTART IDENTITY CASCADE',
+      'TRUNCATE pl_request_events, pl_custom_requests, pl_registration_requests, pl_session_registrations, pl_course_sessions, pl_courses, pl_quiz_attempts, pl_module_completions, pl_activity_results, pl_formation_files, pl_formation_versions, pl_formations, pl_audit_log, pl_settings, pl_achievement_shares, pl_sessions, pl_oidc_requests, pl_users RESTART IDENTITY CASCADE',
     );
   }
   await loadDemo(databases.demo, { accountsOnly: true });
@@ -55,8 +59,17 @@ export async function closeTestDatabases(databases: Databases): Promise<void> {
   await Promise.all([databases.production.end(), databases.demo.end(), databases.evaluation.end()]);
 }
 
-export function testApp(databases: Databases, auth: Partial<AuthSettings> = {}): FastifyInstance {
-  return buildApp({ databases, logLevel: 'silent', auth: { ...AUTH, ...auth } });
+/** Stockage des fichiers des formations : un dossier temporaire propre au test. */
+export function testStorage(): Storage {
+  return directoryStorage(mkdtempSync(join(tmpdir(), 'pl-fichiers-')));
+}
+
+export function testApp(
+  databases: Databases,
+  auth: Partial<AuthSettings> = {},
+  storage: Storage | null = testStorage(),
+): FastifyInstance {
+  return buildApp({ databases, storage, logLevel: 'silent', auth: { ...AUTH, ...auth } });
 }
 
 /** Connexion de développement ; renvoie l'en-tête Cookie à rejouer. */
