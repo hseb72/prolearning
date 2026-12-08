@@ -6,7 +6,7 @@ import { requireRole, type RequestContext } from './context.js';
 import type { Databases } from './databases.js';
 import { importPackage, packageBytes } from './format/import.js';
 import { readPackage } from './format/package.js';
-import { listFormations } from './format/store.js';
+import { listFormations, removeVersion } from './format/store.js';
 import { previewBackend, registerReader } from './learning-routes.js';
 import type { Storage } from './storage.js';
 
@@ -137,5 +137,26 @@ export function registerFormationRoutes(
       )
       .header('content-disposition', `attachment; filename="${name}"`)
       .send(pkg.bytes);
+  });
+
+  // Retrait d'une version qu'on renonce à publier. Rien d'autre à défaire : l'évaluation
+  // n'a ni comptes ni progression, et ses fichiers sont ramassés par la purge quotidienne.
+  // Les copies en démonstration et la production ne sont pas touchées.
+  app.delete('/api/formations/:id/versions/:version', admin, async (request, reply) => {
+    const ctx = request.auth!;
+    const params = versionParams.safeParse(request.params);
+    if (!params.success)
+      return reply.code(400).send({ error: 'invalid', message: 'Version invalide.' });
+    const { id, version } = params.data;
+    if (!(await removeVersion(evaluation, id, version))) {
+      return reply.code(404).send({ error: 'not_found', message: 'Version introuvable.' });
+    }
+    await audit(databases.production, {
+      actorId: ctx.user.id,
+      actorLabel: ctx.user.email,
+      action: 'formation.remove',
+      details: { id, version },
+    });
+    return reply.code(204).send();
   });
 }

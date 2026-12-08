@@ -132,6 +132,20 @@ export class FormationsPage {
     });
   }
 
+  protected async remove(formation: FormationRow, version: string): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: this.labels.removeTitle,
+      text: this.labels.removeConfirm(formation.titre, version),
+      confirm: this.labels.removeTitle,
+    });
+    if (!ok) return;
+    await this.run(async () => {
+      await this.service.remove(formation.id, version);
+      this.toast.show(this.labels.removed(version));
+      this.refresh.update((n) => n + 1);
+    });
+  }
+
   protected async copyToDemo(formation: FormationRow, version: string): Promise<void> {
     await this.run(async () => {
       const result = await this.service.copyToDemo(formation.id, version);

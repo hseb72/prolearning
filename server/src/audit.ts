@@ -18,6 +18,7 @@ export type AuditAction =
   | 'formation.import'
   | 'formation.publish'
   | 'formation.copy_demo'
+  | 'formation.remove'
   | 'course.create'
   | 'course.update'
   | 'session.create'

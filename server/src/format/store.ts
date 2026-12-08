@@ -263,19 +263,24 @@ export async function referencedObjects(db: pg.Pool): Promise<Set<string>> {
 }
 
 /**
- * Retire une version de cette base (l'évaluation, après publication en production) : la
+ * Retire une version de cette base (l'évaluation : après publication en production, ou
+ * à la demande d'un administrateur qui renonce à la publier) ; false si elle n'y est pas. La
  * formation disparaît avec sa dernière version ; sinon, la version courante redevient la
  * plus haute qui reste.
  */
-export async function removeVersion(db: pg.Pool, id: string, version: string): Promise<void> {
+export async function removeVersion(db: pg.Pool, id: string, version: string): Promise<boolean> {
   const client = await db.connect();
   try {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`formation:${id}`]);
-    await client.query(
+    const removed = await client.query(
       'DELETE FROM pl_formation_versions WHERE formation_id = $1 AND version = $2',
       [id, version],
     );
+    if (removed.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return false;
+    }
     const highest = await client.query<{ version: string }>(
       `SELECT version FROM pl_formation_versions WHERE formation_id = $1
        ORDER BY version_major DESC, version_minor DESC, version_patch DESC LIMIT 1`,
@@ -290,6 +295,7 @@ export async function removeVersion(db: pg.Pool, id: string, version: string): P
       await client.query('DELETE FROM pl_formations WHERE id = $1', [id]);
     }
     await client.query('COMMIT');
+    return true;
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
