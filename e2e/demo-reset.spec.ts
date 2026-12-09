@@ -65,7 +65,7 @@ test('l’administrateur présente la démonstration, puis la réinitialise', as
       name: /^Valider la demande d’Emma Petit|^Valider la demande de Emma Petit/,
     })
     .click();
-  await expect(page.getByText(/validée : elle part à l’équipe formation/)).toBeVisible();
+  await expect(page.getByText(/validée\s: elle part à l’équipe formation/)).toBeVisible();
   await expect(page.getByText('Aucune demande en attente de votre validation.')).toBeVisible();
 
   // … la réinitialisation (Administration › Formations) rend le jeu de départ, et rejoue

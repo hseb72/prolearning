@@ -80,7 +80,7 @@ test.describe('demandes', () => {
     await toValidate.getByLabel('Commentaire (facultatif)').fill('Accord, bonne formation.');
     await toValidate.getByRole('button', { name: /^Valider la demande de/ }).focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByText(/validée : elle part à l’équipe formation/)).toBeVisible();
+    await expect(page.getByText(/validée\s: elle part à l’équipe formation/)).toBeVisible();
     await expectNoHorizontalOverflow(page);
 
     // L'équipe formation confirme : une place est prise.
@@ -147,7 +147,7 @@ test.describe('demandes', () => {
     );
     const card = delegated.locator('app-request-card').filter({ hasText: course.titre });
     await card.getByRole('button', { name: /^Valider la demande de/ }).click();
-    await expect(page.getByText(/validée : elle part à l’équipe formation/)).toBeVisible();
+    await expect(page.getByText(/validée\s: elle part à l’équipe formation/)).toBeVisible();
     await expect(page.locator('section.delegation')).toHaveCount(0);
     await expectNoHorizontalOverflow(page);
 

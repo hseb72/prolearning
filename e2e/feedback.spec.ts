@@ -45,7 +45,7 @@ test.describe('avis et signalements', () => {
     await expect(page.locator('.toast')).toContainText('Expliquez votre décision');
     await item.getByLabel('Réponse à l’auteur').fill('Schéma republié en version 1.0.1.');
     await item.getByRole('button', { name: 'Enregistrer' }).click();
-    await expect(page.locator('.toast')).toContainText(/Signalement :\s+corrigé/);
+    await expect(page.locator('.toast')).toContainText(/Signalement\s:\s+corrigé/);
     await expectNoHorizontalOverflow(page);
 
     // L'auteur lit la réponse dans « Mes demandes ».
