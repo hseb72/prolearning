@@ -19,7 +19,7 @@ test.describe('données personnelles', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Mes données personnelles' }),
     ).toBeVisible();
-    await expect(page.getByText(/Demandes clôturées .* : 36 mois \(3 ans\)/)).toBeVisible();
+    await expect(page.getByText(/Demandes clôturées .*\s: 36 mois \(3 ans\)/)).toBeVisible();
     const download = page.waitForEvent('download');
     await page.getByRole('link', { name: 'Télécharger mes données' }).click();
     const file = await download;

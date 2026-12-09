@@ -89,6 +89,7 @@ Sécurité de l'import : markdown sans HTML brut et nettoyé, SVG nettoyés, lie
 - Mobile : le lecteur de formation est pleinement utilisable sur téléphone.
 - Données personnelles : minimisation, durées de conservation paramétrables, export et suppression des données d'un utilisateur.
 - Connexion : prévoir le SSO d'entreprise (OIDC) ; une connexion locale suffit pour le pilote si le SSO n'est pas prêt.
+- Typographie française : à l'affichage, l'espace qui suit « et celle qui précède », :, ;, ! et ? deviennent insécables (`src/app/core/typography.ts`, installé au démarrage sur toute la page, hors code et champs de saisie), pour qu'aucun guillemet ni signe ne reste seul en bout de ligne. Les textes stockés et exportés ne changent pas.
 - Marque : identité 3S - Pro Learning (bleu nuit #14213D, orange #E07A2E / #B5561A, fond #F7F5F0 ; titres Source Serif 4, texte IBM Plex Sans), thèmes clair et sombre.
 
 ## Décisions de démarrage
