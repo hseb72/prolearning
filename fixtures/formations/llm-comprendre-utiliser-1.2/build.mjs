@@ -1,4 +1,4 @@
-// Construit l'archive `llm-comprendre-utiliser.formation.zip` (version 1.2.1) :
+// Construit l'archive `llm-comprendre-utiliser.formation.zip` (version 1.2.2) :
 // la version 1.1.0 (`../llm-comprendre-utiliser.formation.json`), dont les neuf schémas
 // en texte deviennent des illustrations SVG (`assets/`), chacune avec son texte de
 // remplacement, et quelques phrases réécrites (`REWRITES`). Lancer depuis la racine du
@@ -57,14 +57,30 @@ const ILLUSTRATIONS = {
 };
 
 const formation = JSON.parse(readFileSync(SOURCE, 'utf8'));
-formation.version = '1.2.1';
-formation.dateRevision = '2026-12-08';
+formation.version = '1.2.2';
+formation.dateRevision = '2026-12-09';
 
 /**
  * Phrases réécrites depuis la 1.1.0, après relecture. 1.2.1 : l'introduction de la leçon
- * sur le raisonnement et la multimodalité nommait mal les deux nouveautés.
+ * sur le raisonnement et la multimodalité nommait mal les deux nouveautés. 1.2.2 : la
+ * température était nommée sans être expliquée, puis reprise dans tout le module 1.
  */
 const REWRITES = {
+  'prediction-du-token': [
+    [
+      "À chaque tour, le modèle ne prend pas toujours le token le plus probable : il **tire au sort** parmi les plus probables, selon un réglage appelé **température**. C'est ce qui rend les réponses variées et naturelles. Conséquence : deux demandes identiques peuvent donner deux réponses différentes, et c'est normal. Vous le constaterez au TP.",
+      [
+        'À chaque tour, le modèle ne prend pas forcément le token le plus probable : il **tire au sort** parmi les suites possibles. Les plus probables ont simplement plus de chances d’être choisies. Un réglage appelé [[température]] dose cette part de hasard.',
+        '',
+        '- **Température basse** : le modèle choisit presque toujours le token le plus probable. Les réponses sont prévisibles et se ressemblent d’une fois à l’autre. C’est utile pour classer un courriel ou extraire une information.',
+        '- **Température élevée** : les tokens moins probables ont plus de chances d’être choisis. Les réponses sont plus variées, parfois plus inventives, mais aussi plus souvent à côté. C’est utile pour chercher des idées de slogans.',
+        '',
+        'Reprenons « Les meubles Atelia sont garantis deux ». À température basse, le modèle écrit « ans » presque à chaque fois. À température élevée, il écrit de temps en temps « mois », voire une suite plus surprenante.',
+        '',
+        'Dans les assistants comme ChatGPT, Claude ou Gemini, la température est fixée par l’éditeur : vous ne la voyez pas. Elle se règle surtout quand un programme appelle le modèle par son API (module 2). Conséquence pour tous : deux demandes identiques peuvent donner deux réponses différentes, et c’est normal. Vous le constaterez au TP.',
+      ].join('\n'),
+    ],
+  ],
   'raisonnement-et-multimodalite': [
     [
       'Dans les assistants, vous voyez des options « réflexion » ou « raisonnement approfondi », et vous pouvez joindre une photo de canapé taché. Ces deux évolutions changent ce qu\'on peut confier à un modèle, et ce que cela coûte.',
@@ -72,6 +88,23 @@ const REWRITES = {
     ],
   ],
 };
+
+/** Termes ajoutés au glossaire (rangé par ordre alphabétique). */
+const GLOSSARY = [
+  {
+    terme: 'température',
+    definition:
+      'Réglage qui dose la part de hasard dans le choix de chaque token. Basse : des réponses stables et prévisibles. Élevée : des réponses plus variées, mais plus souvent à côté. Une température basse ne rend pas les réponses plus vraies.',
+  },
+];
+for (const entry of GLOSSARY) {
+  if (formation.glossaire.some((g) => g.terme === entry.terme)) {
+    throw new Error(`Terme déjà au glossaire : ${entry.terme}`);
+  }
+  // Inséré à sa place alphabétique, sans réordonner les termes existants.
+  const at = formation.glossaire.findIndex((g) => g.terme.localeCompare(entry.terme, 'fr') > 0);
+  formation.glossaire.splice(at < 0 ? formation.glossaire.length : at, 0, entry);
+}
 
 const DIAGRAM = /\n*```text\n\n[\s\S]*?```\n*/;
 const used = new Set();
