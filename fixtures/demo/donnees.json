@@ -4,7 +4,8 @@
     "togaf10.formation.json",
     "kubernetes-fondamentaux.formation.json",
     "llm-comprendre-utiliser.formation.json",
-    "llm-developper.formation.json"
+    "llm-developper.formation.json",
+    "cyber-fondamentaux.formation.json"
   ],
   "fiches": [
     {

@@ -20,6 +20,7 @@ Une plateforme interne de formation : catalogue, sessions à distance et sur sit
 | Formation exemple (LLM : comprendre et utiliser, 4 modules, format 1.1) | `fixtures/formations/llm-comprendre-utiliser.formation.json` | Jeu de test riche en exemples de balises dans du code ; doit s'importer sans aucun avertissement |
 | Formation exemple illustrée (LLM : comprendre et utiliser **1.2.2**, archive avec 9 illustrations SVG, des phrases réécrites et des termes ajoutés au glossaire après relecture) | `fixtures/formations/llm-comprendre-utiliser.formation.zip`, construite par `fixtures/formations/llm-comprendre-utiliser-1.2/build.mjs` à partir de la 1.1.0, des SVG de `assets/` et des réécritures et ajouts au glossaire listés dans le script | Jeu de test des archives `.formation.zip` ; doit s'importer sans aucun avertissement. La 1.1.0 (JSON) reste la source du diaporama et du jeu de démonstration |
 | Formation exemple (LLM : développer, 5 modules, format 1.1) | `fixtures/formations/llm-developper.formation.json` | Idem, avec travaux pratiques ; doit s'importer sans aucun avertissement |
+| Formation exemple (Fondamentaux de la cybersécurité, 5 modules avec deux travaux pratiques, format 1.1) | `fixtures/formations/cyber-fondamentaux.formation.json`, construite par `fixtures/formations/cyber-fondamentaux/build.mjs` (un fichier par module) | Première formation du cursus Cybersécurité, fil rouge Logivia (transporteur fictif) ; doit s'importer sans aucun avertissement. Relecture par un expert attendue avant publication en production |
 | Formation exemple (socle et patterns : « Du dépôt à la production en une semaine », 4 modules, format 1.0) | `fixtures/formations/socle-et-patterns.formation.json` | Parcours sans manipulation qui reprend la présentation du socle ; doit s'importer sans aucun avertissement |
 | Formation exemple courte (TOGAF 10, module 1, format 1.0) | `fixtures/formations/togaf10-m1.formation.json` | Exemple de référence de la spécification ; jeu de test rapide (parité du validateur, parcours complet dans le navigateur) |
 | Présentations | `docs/presentations/` | Diaporamas PowerPoint générés par script : parcours LLM (depuis les formations exemples) et « Du dépôt à la production en une semaine » (standards, patterns, socle) ; `npm run build` dans le dossier pour les régénérer |
@@ -159,7 +160,7 @@ Prises avec le porteur du projet le 11 octobre 2026. Toute remise en cause passe
 
 ### Choix d'implémentation (étape 6)
 
-- **Jeu de démonstration** : `fixtures/demo/comptes.json` (comptes fictifs), `fixtures/demo/donnees.json` (les 7 fiches et 10 sessions de l'exemple du prototype, inscriptions et demandes sur mesure avec leur historique, et la liste des formations de `fixtures/formations/` à charger : TOGAF 10 complet, Kubernetes et les deux parcours LLM, ajoutés le 26 novembre 2026), importées comme le ferait un administrateur.
+- **Jeu de démonstration** : `fixtures/demo/comptes.json` (comptes fictifs), `fixtures/demo/donnees.json` (les 7 fiches et 10 sessions de l'exemple du prototype, inscriptions et demandes sur mesure avec leur historique, et la liste des formations de `fixtures/formations/` à charger : TOGAF 10 complet, Kubernetes et les deux parcours LLM, ajoutés le 26 novembre 2026, puis Fondamentaux de la cybersécurité le 10 décembre 2026), importées comme le ferait un administrateur.
   - Les dates des sessions sont **relatives au jour du chargement** (heure de Paris), pour que la démonstration ait toujours des sessions à venir.
 - **Chargement** : au démarrage si la base démo est vide, et à chaque **réinitialisation** (Administration › Formations, administrateurs seulement).
   - La réinitialisation vide toutes les tables `pl_` de la base démo (sauf migrations et authentification), puis recharge le jeu. Elle ne touche ni l'évaluation ni la production, qui sont d'autres bases.
@@ -223,7 +224,7 @@ Décidés avec le porteur du projet le 13 octobre 2026.
 - Affichage (`/cursus/:id`, section « Cursus » de « Mon parcours en ligne ») : liste **par étapes** (niveau = plus long chemin de prérequis), seule affichée sous 900 px ; au-dessus, au bureau, un **graphe SVG** (image annoncée par son titre, le détail est dans la liste ; rangées centrées, ordre par barycentre, une flèche qui saute des étapes passe dans un couloir réservé entre les cartes).
 - Badge commun **Cursus terminé**, sobre, quand toutes les formations d'un cursus publié sont terminées.
 - API : `GET /api/cursus`, `GET /api/cursus/:id`, et pour l'équipe formation `GET /api/cursus/:id/definition`, `PUT` et `DELETE /api/cursus/:id`.
-- Démonstration : cursus « Cybersécurité : du socle à la réponse aux incidents », 11 formations sur 4 étapes ; seule Kubernetes existe déjà, les dix formations cyber seront écrites une à une (relecture par un expert).
+- Démonstration : cursus « Cybersécurité : du socle à la réponse aux incidents », 11 formations sur 4 étapes ; Fondamentaux de la cybersécurité et Kubernetes existent, les neuf autres formations cyber seront écrites une à une (relecture par un expert).
 
 ### Exploitation : continuité et identifiants (1er décembre 2026)
 

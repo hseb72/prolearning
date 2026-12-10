@@ -20,7 +20,7 @@ test.describe('cursus', () => {
     await playAs(page, 'Emma Petit');
     await page.goto('/parcours');
     const section = page.getByRole('region', { name: 'Cursus' });
-    await expect(section).toContainText('0/11 formations terminées · 10 bientôt disponibles');
+    await expect(section).toContainText('0/11 formations terminées · 9 bientôt disponibles');
     await section
       .getByRole('link', {
         name: 'Voir le cursus « Cybersécurité : du socle à la réponse aux incidents »',
@@ -39,13 +39,17 @@ test.describe('cursus', () => {
         page.getByRole('heading', { level: 3, name: new RegExp(`^Étape ${n}`) }),
       ).toBeVisible();
     }
-    // Seule Kubernetes est publiée : c'est l'étape conseillée.
+    // Fondamentaux et Kubernetes sont publiées ; Fondamentaux, saisie en premier, est conseillée.
     const step = (titre: string) =>
       page
         .locator('li.step')
         .filter({ has: page.getByRole('heading', { level: 4, name: titre, exact: true }) });
+    await expect(step('Fondamentaux de la cybersécurité')).toContainText('Prête');
     await expect(step('Kubernetes : les fondamentaux')).toContainText('Prête');
-    await expect(step('Fondamentaux de la cybersécurité')).toContainText('Bientôt disponible');
+    await expect(step('Réseaux et protocoles, vus par la sécurité')).toContainText(
+      'Bientôt disponible',
+    );
+    await expect(page.locator('.summary')).toContainText('Fondamentaux de la cybersécurité');
     await expect(step('Sécurité du cloud et des conteneurs')).toContainText(
       'Après : Durcir les systèmes (Linux, Windows), Identités et accès, Kubernetes : les fondamentaux',
     );
@@ -54,9 +58,9 @@ test.describe('cursus', () => {
     else await expect(graph).toBeVisible();
     await expectNoHorizontalOverflow(page);
 
-    await page.getByRole('link', { name: 'Commencer : Kubernetes : les fondamentaux' }).click();
+    await page.getByRole('link', { name: 'Commencer : Fondamentaux de la cybersécurité' }).click();
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Kubernetes : les fondamentaux' }),
+      page.getByRole('heading', { level: 1, name: 'Fondamentaux de la cybersécurité' }),
     ).toBeVisible();
   });
 
