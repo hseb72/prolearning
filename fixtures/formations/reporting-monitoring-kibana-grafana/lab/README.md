@@ -36,6 +36,8 @@ Une seule branche tourne à la fois : `demarrer grafana` arrête la branche Kiba
 | Loki | http://localhost:3100 | aucun (API seulement) |
 | Générateur | http://localhost:8000 | aucun |
 
+Le mot de passe se change dans `.env` : Elasticsearch, Kibana et Grafana le reprennent au démarrage suivant (`./lab.sh demarrer …`). Un changement de `LAB_USER` demande en plus `./lab.sh reinitialiser grafana`.
+
 ## Le jeu de données
 
 Au premier démarrage, le générateur produit un **historique déterministe de 24 heures** (même graine, mêmes données), puis continue en direct. Six incidents ont eu lieu dans cet historique ; `./lab.sh attendu` affiche leurs horaires et les chiffres que les corrigés citent.

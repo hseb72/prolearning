@@ -36,7 +36,7 @@ FORMATION = {
     "format": "3s-formation",
     "formatVersion": "1.1",
     "id": "reporting-monitoring-kibana-grafana",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "langue": "fr",
     "titre": "Reporting et monitoring avec Kibana et Grafana",
     "sousTitre": "Parcours autonome de niveau avancé, avec un laboratoire Docker local",

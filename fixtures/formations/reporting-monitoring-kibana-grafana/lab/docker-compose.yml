@@ -158,14 +158,16 @@ services:
   grafana:
     image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
     profiles: ["grafana"]
+    entrypoint: ["/bin/sh", "/etc/grafana/lab-demarrage.sh"]
     environment:
       GF_SECURITY_ADMIN_USER: ${LAB_USER:-formation}
-      GF_SECURITY_ADMIN_PASSWORD: ${LAB_PASSWORD}
+      GF_SECURITY_ADMIN_PASSWORD: ${LAB_PASSWORD:?LAB_PASSWORD absent - lancez ./lab.sh installer}
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
       GF_NEWS_NEWS_FEED_ENABLED: "false"
     volumes:
+      - ./config/grafana/demarrage.sh:/etc/grafana/lab-demarrage.sh:ro
       - ./config/grafana/datasources.yaml:/etc/grafana/provisioning/datasources/lab.yaml:ro
       - ./config/grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/lab.yaml:ro
       - ./config/grafana/alerting:/etc/grafana/provisioning/alerting:ro

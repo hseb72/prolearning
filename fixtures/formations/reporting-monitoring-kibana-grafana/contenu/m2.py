@@ -426,11 +426,13 @@ M2 = module(
             fichier_lab("config/prometheus/prometheus.yml", "yaml", "Prometheus : les quatre cibles à lire"),
             fichier_lab("config/loki/loki.yaml", "yaml", "Loki : stockage local et limites d'ingestion"),
             fichier_lab("config/alloy/config.alloy", "texte", "Alloy : lecture des journaux et envoi à Loki"),
+            fichier_lab("config/grafana/demarrage.sh", "bash", "Grafana : démarrage qui réaligne le mot de passe du compte sur .env"),
             fichier_lab("config/grafana/datasources.yaml", "yaml", "Grafana : sources Prometheus et Loki déclarées par fichier"),
             fichier_lab("config/grafana/dashboards.yaml", "yaml", "Grafana : chargement des tableaux de bord du dossier dashboards"),
             fichier_lab("config/grafana/alerting/point-de-contact.yaml", "yaml", "Grafana : point de contact des alertes (webhook vers le générateur)"),
             fichier_lab("config/grafana/dashboards/sante-laboratoire.json", "json", "Tableau de bord « Santé du laboratoire »"),
         ], solution=solution("Dépannage", r"""
+        - **Grafana refuse le compte de `.env`** : relancez `./lab.sh demarrer grafana` ; au démarrage, Grafana reprend le mot de passe de `LAB_PASSWORD`. Si vous avez changé `LAB_USER` après le premier démarrage, `./lab.sh reinitialiser grafana` recrée le compte (les objets non provisionnés sont perdus).
         - **`permission denied` sur `./lab.sh`** : l'archive ne conserve pas le droit d'exécution ; `chmod +x lab.sh`, ou lancez `bash lab.sh …`.
         - **`port is already allocated`** : un autre programme utilise le port. Arrêtez-le, ou changez le port de gauche dans `docker-compose.yml` (`"127.0.0.1:3001:3000"`), puis utilisez la nouvelle adresse.
         - **Elasticsearch redémarre en boucle** (`docker compose logs elasticsearch`) : mémoire insuffisante. Augmentez la mémoire de Docker, ou mettez `ES_HEAP=512m` dans `.env` (plus lent). Sous Linux, un message sur `vm.max_map_count` se corrige par `sudo sysctl -w vm.max_map_count=262144`.
