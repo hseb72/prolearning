@@ -4,7 +4,7 @@ from outils import (approfondir, choix, encadre, etape, fiches, fichier_lab, lec
 
 AVANT_TP = r"""
 - La branche Kibana du laboratoire tourne : `./lab.sh demarrer kibana`, puis `./lab.sh verifier` jusqu'à « indexation OK ».
-- Kibana est ouvert sur http://localhost:5601 avec le compte du fichier `.env`.
+- Kibana est ouvert sur http://localhost:5601 avec l'identifiant et le mot de passe écrits dans `.env` (par défaut `formation` / `formation-lab`).
 - Les horaires des incidents sont sous la main : `./lab.sh attendu`.
 """
 

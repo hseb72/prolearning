@@ -24,6 +24,10 @@ Usage : ./lab.sh <commande>
 TXT
 }
 
+valeur() { # valeur <NOM> : la valeur d'un réglage de .env
+  sed -n "s/^$1=//p" .env | tail -n 1
+}
+
 exiger_env() {
   [ -f .env ] || { echo "Fichier .env absent : lancez d'abord ./lab.sh installer" >&2; exit 1; }
 }
@@ -66,7 +70,7 @@ demarrer() {
       attendre generator "Le générateur"
       attendre kibana "Kibana"
       echo
-      echo "Kibana        : http://localhost:5601  (compte : voir LAB_USER et LAB_PASSWORD dans .env)"
+      echo "Kibana        : http://localhost:5601  (identifiant : $(valeur LAB_USER), mot de passe : $(valeur LAB_PASSWORD))"
       echo "Elasticsearch : http://localhost:9200"
       echo "L'historique est indexé en arrière-plan : ./lab.sh verifier pour suivre."
       ;;
@@ -76,7 +80,7 @@ demarrer() {
       echo "Préparation de l'historique de 24 heures (une à deux minutes au premier démarrage)…"
       attendre generator "Le générateur"
       echo
-      echo "Grafana    : http://localhost:3000  (compte : voir LAB_USER et LAB_PASSWORD dans .env)"
+      echo "Grafana    : http://localhost:3000  (identifiant : $(valeur LAB_USER), mot de passe : $(valeur LAB_PASSWORD))"
       echo "Prometheus : http://localhost:9090"
       echo "Loki       : http://localhost:3100/ready"
       echo "Les journaux de l'historique arrivent dans Loki en arrière-plan : ./lab.sh verifier pour suivre."

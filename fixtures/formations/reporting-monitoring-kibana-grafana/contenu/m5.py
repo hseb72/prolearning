@@ -4,7 +4,7 @@ from outils import (approfondir, association, choix, encadre, etape, fiches, fic
 
 AVANT_TP = r"""
 - La branche Grafana du laboratoire tourne : `./lab.sh demarrer grafana`, puis `./lab.sh verifier` jusqu'à quatre « OK ».
-- Grafana est ouvert sur http://localhost:3000 avec le compte du fichier `.env`.
+- Grafana est ouvert sur http://localhost:3000 avec l'identifiant et le mot de passe écrits dans `.env` (par défaut `formation` / `formation-lab`).
 - Les horaires des incidents sont sous la main : `./lab.sh attendu`.
 """
 

@@ -340,7 +340,15 @@ M2 = module(
 
             Le script vérifie que Docker et Docker Compose V2 répondent, signale si Docker dispose de moins de 8 Go de mémoire, crée le fichier `.env` à partir de `.env.example` et télécharge les images (environ 3 Go, une seule fois).
 
-            Ouvrez `.env` : il contient le compte de l'apprenant (`LAB_USER`, `LAB_PASSWORD`), valable pour Kibana comme pour Grafana. Sous macOS, la mémoire allouée à Docker se règle dans Docker Desktop, Settings › Resources ; sous Windows, dans le fichier `.wslconfig` (voir « Préparer son poste »).
+            Ouvrez `.env` : il contient le compte de l'apprenant, valable pour Kibana comme pour Grafana. `LAB_USER` et `LAB_PASSWORD` sont les **noms** des réglages ; l'identifiant et le mot de passe à saisir sont les **valeurs** écrites après le signe `=` :
+
+            ```text
+
+            LAB_USER=formation
+            LAB_PASSWORD=formation-lab
+            ```
+
+            Ici, l'identifiant est `formation` et le mot de passe `formation-lab` (si vous n'avez rien modifié). Sous macOS, la mémoire allouée à Docker se règle dans Docker Desktop, Settings › Resources ; sous Windows, dans le fichier `.wslconfig` (voir « Préparer son poste »).
             """, r"""
             Le script se termine par « Prérequis vérifiés ». Un avertissement de mémoire n'est pas bloquant pour la branche Grafana, mais la branche Kibana sera lente sous 8 Go.
             """),
@@ -360,7 +368,7 @@ M2 = module(
             `prometheus 4/4 cibles joignables`, `historique … présentes`, `loki` avec autant de lignes reçues que de lignes produites, `grafana version 13.4.0`. Les lignes de la branche Kibana affichent « non démarré » : c'est normal.
             """),
             etape("Ouvrir Grafana", r"""
-            Ouvrez http://localhost:3000 et connectez-vous avec `LAB_USER` et `LAB_PASSWORD`. Dans **Dashboards**, ouvrez le dossier **Laboratoire**, puis **Santé du laboratoire**.
+            Ouvrez http://localhost:3000 et connectez-vous avec les **valeurs** de `LAB_USER` et `LAB_PASSWORD` lues dans `.env`, et non avec ces noms : par défaut, identifiant `formation` et mot de passe `formation-lab`. `./lab.sh demarrer grafana` les rappelle aussi en fin de démarrage. Dans **Dashboards**, ouvrez le dossier **Laboratoire**, puis **Santé du laboratoire**.
             """, r"""
             Quatre cibles joignables, des courbes de requêtes par seconde sur 24 heures (creux la nuit, pics en fin de matinée et en milieu d'après-midi), et des barres de lignes de journal reçues par Loki.
             """),
@@ -387,7 +395,7 @@ M2 = module(
 
             Elasticsearch démarre en une à deux minutes ; `ingest-es` indexe ensuite l'historique (deux à cinq minutes selon le poste). Relancez `./lab.sh verifier` jusqu'à ce que l'indexation soit « OK ».
 
-            Ouvrez http://localhost:5601 et connectez-vous avec le même compte. Kibana propose une page d'accueil : vous n'avez rien à configurer pour l'instant.
+            Ouvrez http://localhost:5601 et connectez-vous avec le même compte (par défaut `formation` / `formation-lab`). Kibana propose une page d'accueil : vous n'avez rien à configurer pour l'instant.
             """, r"""
             `elasticsearch joignable`, `indexation lab-logs …/…, lab-events …/…` avec les mêmes nombres que les lignes produites, `kibana état available`.
             """),
@@ -405,7 +413,7 @@ M2 = module(
             "`./lab.sh verifier` affiche « OK » pour les quatre contrôles de la branche Grafana quand elle tourne",
             "J'ai vu « Cibles joignables » passer à 3 pendant INC-05 dans Grafana, puis revenir à 4",
             "`./lab.sh verifier` affiche « OK » pour l'indexation et Kibana quand la branche Kibana tourne",
-            "Je me suis connecté à Kibana et à Grafana avec le compte du fichier .env",
+            "Je me suis connecté à Kibana et à Grafana avec l'identifiant et le mot de passe écrits dans .env (par défaut formation / formation-lab)",
             "J'ai noté les horaires des six incidents donnés par ./lab.sh attendu",
         ], environnement=r"""
         - Docker Desktop (Windows avec WSL2, macOS) ou Docker Engine avec Docker Compose V2 (Linux).
@@ -432,7 +440,7 @@ M2 = module(
             fichier_lab("config/grafana/alerting/point-de-contact.yaml", "yaml", "Grafana : point de contact des alertes (webhook vers le générateur)"),
             fichier_lab("config/grafana/dashboards/sante-laboratoire.json", "json", "Tableau de bord « Santé du laboratoire »"),
         ], solution=solution("Dépannage", r"""
-        - **Grafana refuse le compte de `.env`** : relancez `./lab.sh demarrer grafana` ; au démarrage, Grafana reprend le mot de passe de `LAB_PASSWORD`. Si vous avez changé `LAB_USER` après le premier démarrage, `./lab.sh reinitialiser grafana` recrée le compte (les objets non provisionnés sont perdus).
+        - **« Invalid username or password »** : saisissez les valeurs écrites dans `.env` après `LAB_USER=` et `LAB_PASSWORD=` (par défaut `formation` et `formation-lab`), pas les noms `LAB_USER` et `LAB_PASSWORD`. Si vous avez modifié le mot de passe dans `.env` après le premier démarrage, relancez `./lab.sh demarrer grafana` ; au démarrage, Grafana reprend le mot de passe de `LAB_PASSWORD`. Si vous avez changé `LAB_USER` après le premier démarrage, `./lab.sh reinitialiser grafana` recrée le compte (les objets non provisionnés sont perdus).
         - **`permission denied` sur `./lab.sh`** : l'archive ne conserve pas le droit d'exécution ; `chmod +x lab.sh`, ou lancez `bash lab.sh …`.
         - **`port is already allocated`** : un autre programme utilise le port. Arrêtez-le, ou changez le port de gauche dans `docker-compose.yml` (`"127.0.0.1:3001:3000"`), puis utilisez la nouvelle adresse.
         - **Elasticsearch redémarre en boucle** (`docker compose logs elasticsearch`) : mémoire insuffisante. Augmentez la mémoire de Docker, ou mettez `ES_HEAP=512m` dans `.env` (plus lent). Sous Linux, un message sur `vm.max_map_count` se corrige par `sudo sysctl -w vm.max_map_count=262144`.

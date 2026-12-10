@@ -29,9 +29,9 @@ Une seule branche tourne à la fois : `demarrer grafana` arrête la branche Kiba
 
 | Application | Adresse | Compte |
 |---|---|---|
-| Kibana | http://localhost:5601 | `LAB_USER` / `LAB_PASSWORD` (`.env`) |
+| Kibana | http://localhost:5601 | valeurs de `LAB_USER` / `LAB_PASSWORD` dans `.env` (par défaut `formation` / `formation-lab`) |
 | Elasticsearch | http://localhost:9200 | idem, ou `elastic` / `ELASTIC_PASSWORD` |
-| Grafana | http://localhost:3000 | `LAB_USER` / `LAB_PASSWORD` |
+| Grafana | http://localhost:3000 | idem : par défaut `formation` / `formation-lab` |
 | Prometheus | http://localhost:9090 | aucun |
 | Loki | http://localhost:3100 | aucun (API seulement) |
 | Générateur | http://localhost:8000 | aucun |
