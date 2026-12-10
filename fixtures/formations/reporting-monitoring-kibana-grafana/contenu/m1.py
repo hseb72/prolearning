@@ -1,6 +1,6 @@
 """Module 1 : introduction et panorama."""
 
-from outils import (approfondir, association, encadre, lecon, module, question, quiz, references, texte, vrai_faux)
+from outils import (approfondir, association, encadre, lecon, module, question, quiz, references, texte)
 
 M1 = module(
     "m1-introduction",
@@ -160,13 +160,18 @@ M1 = module(
             question("q3", "Dans la pile Grafana, quel composant stocke les journaux ?", [
                 ("Loki", True), ("Prometheus", False), ("Tempo", False), ("Alloy", False)],
                 "Loki stocke les journaux, Prometheus les métriques, Tempo les traces ; Alloy collecte et envoie."),
-            vrai_faux("q4", "Les six incidents du laboratoire ne sont visibles que si on les déclenche soi-même avec `./lab.sh scenario`.", False,
-                "Ils ont tous eu lieu dans l'historique de 24 heures produit au premier démarrage. La commande `./lab.sh scenario` permet en plus de les rejouer en direct, pour tester des alertes."),
-            question("q5", "Pourquoi l'historique du laboratoire est-il déterministe ?", [
-                ("Pour que chacun puisse comparer ses résultats aux chiffres de référence des corrigés", True),
-                ("Pour réduire la mémoire utilisée par Elasticsearch", False),
-                ("Parce que Prometheus refuse les données aléatoires", False)],
-                "Avec la même graine, le générateur produit exactement les mêmes données : `./lab.sh attendu` donne alors les chiffres que vous devez retrouver dans Kibana et dans Grafana."),
+            question("q4", "Une équipe constate que certains clients subissent des lenteurs depuis mardi, sans savoir lesquels ni pourquoi. De quoi a-t-elle surtout besoin ?", [
+                ("D'observabilité : des données détaillées qu'elle peut interroger librement, par client, par canal, par service", True),
+                ("D'un rapport mensuel de disponibilité", False),
+                ("D'une nouvelle alerte sur le taux d'erreurs global", False),
+                ("D'un écran de contrôle avec un voyant par service", False)],
+                "Le monitoring surveille des symptômes connus et le reporting consolide le passé. Comprendre un comportement inattendu demande d'explorer des données riches selon des axes qu'on choisit au fil de l'enquête : c'est l'observabilité.", refs=["sre-monitoring"]),
+            question("q5", "Dans Kibana, qu'est-ce qu'une vue de données (data view) ?", [
+                ("La désignation des index Elasticsearch à interroger et de leur champ de temps", True),
+                ("Une connexion vers un système de stockage externe, comme Prometheus", False),
+                ("Un tableau de bord enregistré", False),
+                ("Une copie des données préparée pour l'affichage", False)],
+                "Kibana n'interroge qu'Elasticsearch : la vue de données dit quels index lire (par exemple `lab-logs*`) et quel champ porte la date. Une connexion vers un autre système, c'est la source de données de Grafana.", refs=["kibana-data-views"]),
             question("q6", "Quelles fonctions sont disponibles avec la licence gratuite d'Elasticsearch et de Kibana ?", [
                 ("Discover et la recherche", True), ("Les tableaux de bord et Lens", True), ("Des règles d'alerte avec écriture dans un index", True), ("L'envoi d'alertes par webhook", False)],
                 "La licence Basic couvre la recherche, Lens, les tableaux de bord et les règles d'alerte, avec des connecteurs limités (index, journal du serveur). Le webhook relève des licences payantes.", refs=["elastic-licence"]),
