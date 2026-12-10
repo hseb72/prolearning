@@ -542,6 +542,8 @@ export const LABELS = {
     marked: 'Activité terminée.',
     earned: (n: number) => `+${n} points`,
     moduleCompleted: 'Bravo, module terminé ! Le suivant est débloqué.',
+    lastModuleCompleted: 'Bravo, module terminé !',
+    backToModules: 'Revenir aux modules',
     failed: 'L’opération a échoué. Réessayez.',
     lockedMessage: 'Ce module s’ouvrira quand le précédent sera terminé.',
     // Leçon
