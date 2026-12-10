@@ -52,6 +52,13 @@ REFERENCES = [
     ref("sre-alerting-slo", "Alerting on SLOs", "Google (The Site Reliability Workbook)", "https://sre.google/workbook/alerting-on-slos/", "Alerter sur la vitesse de consommation du budget d'erreurs.", type_="livre"),
     ref("red-method", "The RED Method: how to instrument your services", "Grafana Labs (Tom Wilkie)", "https://grafana.com/blog/2018/08/02/the-red-method-how-to-instrument-your-services/", "Débit, erreurs, durée : la méthode RED pour les services.", type_="article"),
     ref("use-method", "The USE Method", "Brendan Gregg", "https://www.brendangregg.com/usemethod.html", "Utilisation, saturation, erreurs : la méthode USE pour les ressources.", type_="article"),
+    ref("wsl-install", "Installer Linux sur Windows avec WSL", "Microsoft", "https://learn.microsoft.com/fr-fr/windows/wsl/install", "Installation de WSL 2 et d'Ubuntu par la commande wsl --install.", langue="fr"),
+    ref("docker-desktop-windows", "Install Docker Desktop on Windows", "Docker", "https://docs.docker.com/desktop/setup/install/windows-install/", "Prérequis et installation de Docker Desktop sous Windows, avec WSL 2."),
+    ref("docker-desktop-mac", "Install Docker Desktop on Mac", "Docker", "https://docs.docker.com/desktop/setup/install/mac-install/", "Installation de Docker Desktop sous macOS, processeurs Apple et Intel."),
+    ref("docker-desktop-licence", "Docker Desktop license agreement", "Docker", "https://docs.docker.com/subscription/desktop-license/", "Conditions d'usage gratuit et payant de Docker Desktop."),
+    ref("docker-engine-install", "Install Docker Engine", "Docker", "https://docs.docker.com/engine/install/", "Installation de Docker Engine et du plugin Compose, distribution par distribution."),
+    ref("docker-linux-postinstall", "Linux post-installation steps for Docker Engine", "Docker", "https://docs.docker.com/engine/install/linux-postinstall/", "Utiliser Docker sans sudo, démarrage automatique."),
+    ref("docker-proxy", "Configure the daemon to use a proxy", "Docker", "https://docs.docker.com/engine/daemon/proxy/", "Proxy pour le téléchargement des images par Docker Engine."),
     ref("compose-profiles", "Using profiles with Compose", "Docker", "https://docs.docker.com/compose/how-tos/profiles/", "Démarrer une partie des services d'un fichier Compose."),
 ]
 # Les références « livre » gardent leur URL : elles sont en ligne et gratuites.

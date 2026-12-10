@@ -12,7 +12,7 @@ M2 = module(
         "Choisir le bon type de donnée (journal, métrique, trace, événement) pour une question donnée",
         "Expliquer la chaîne collecte, stockage, restitution, et ses deux variantes (envoi et lecture)",
         "Anticiper le coût de la cardinalité dans Elasticsearch, Prometheus et Loki",
-        "Installer, démarrer et vérifier le laboratoire Docker Compose",
+        "Préparer son poste (Docker, WSL 2 sous Windows), puis installer, démarrer et vérifier le laboratoire Docker Compose",
     ],
     [
         lecon("quatre-familles-de-donnees", "Journaux, métriques, traces, événements métier", 8, [
@@ -195,9 +195,128 @@ M2 = module(
         ], r"""
         Produire, collecter, stocker, restituer : la ligne est écrite par l'application, lue et étiquetée par le collecteur, rangée par le stockage, puis retrouvée par l'interface au moment où on l'interroge. Grafana ne conserve rien : il redemande les données à chaque affichage.
         """),
+        lecon("preparer-son-poste", "Préparer son poste : Docker sous Windows, macOS et Linux", 10, [
+            texte(r"""
+            Cette leçon est **facultative**. Si votre poste a déjà Docker et Docker Compose V2, et que la commande suivante affiche « Hello from Docker! », passez directement au TP d'installation du laboratoire :
+
+            ```bash
+            docker run --rm hello-world
+            ```
+
+            Sinon, voici comment préparer votre poste, selon son système.
+
+            | Système | Solution conseillée | Sans Docker Desktop |
+            |---|---|---|
+            | Windows 10 (22H2) ou 11 | WSL 2 + Docker Desktop | Docker Engine installé dans Ubuntu sous WSL 2 |
+            | macOS (Intel ou Apple Silicon) | Docker Desktop | Rancher Desktop, Podman Desktop |
+            | Linux (Ubuntu, Debian, Fedora…) | Docker Engine + plugin Compose | — |
+
+            Dans tous les cas, il faut **12 Go de mémoire** pour Docker (8 au minimum), **15 Go de disque libre**, et en général les **droits d'administrateur** du poste pour installer. Sans ces droits, adressez-vous à votre support informatique avec cette leçon.
+            """),
+            encadre("attention", r"""
+            Docker Desktop est gratuit pour un usage personnel, l'enseignement, les projets libres non commerciaux et les entreprises de moins de 250 salariés **et** de moins de 10 millions de dollars de chiffre d'affaires annuel. Au-delà, il faut un abonnement payant. Vérifiez auprès de votre service informatique si votre entreprise en dispose ; sinon, utilisez Docker Engine (gratuit et libre), directement sous Linux ou dans WSL 2 sous Windows.
+            """, "La licence de Docker Desktop"),
+            texte(r"""
+            ### Windows : WSL 2, puis Docker
+
+            1. **Vérifiez la virtualisation** : Gestionnaire des tâches › Performances › Processeur doit afficher « Virtualisation : Activé ». Sinon, elle s'active dans le BIOS ou l'UEFI du poste (souvent l'affaire du support).
+            2. **Installez WSL 2 et Ubuntu**, dans un PowerShell ouvert en administrateur, puis redémarrez :
+
+            ```powershell
+            wsl --install -d Ubuntu
+            ```
+
+            Au premier lancement d'Ubuntu (menu Démarrer), choisissez un nom d'utilisateur et un mot de passe Linux. `wsl --version` doit répondre, et `wsl -l -v` afficher Ubuntu en version 2.
+
+            3. **Puis l'une des deux options** :
+               - **Docker Desktop** : installez-le, gardez l'option *Use WSL 2 instead of Hyper-V*, puis dans **Settings › Resources › WSL integration**, activez Ubuntu. Les commandes `docker` fonctionnent alors dans le terminal Ubuntu.
+               - **Docker Engine dans Ubuntu** : suivez la partie Linux ci-dessous, dans le terminal Ubuntu. Vérifiez d'abord que systemd est actif (`systemctl is-system-running` ne doit pas répondre « offline »). Sinon, ajoutez ces deux lignes à `/etc/wsl.conf`, puis lancez `wsl --shutdown` dans PowerShell et rouvrez Ubuntu :
+
+            ```text
+
+            [boot]
+            systemd=true
+            ```
+            """),
+            encadre("a_retenir", r"""
+            Avec WSL 2, la mémoire de Docker est celle de WSL, par défaut la moitié de la mémoire du poste ; le réglage *Resources* de Docker Desktop ne s'applique pas. Pour donner 12 Go à WSL, créez le fichier `.wslconfig` dans votre dossier Windows (`C:\Users\votre-nom\.wslconfig`) :
+
+            ```text
+
+            [wsl2]
+            memory=12GB
+            ```
+
+            Puis `wsl --shutdown` dans PowerShell, et rouvrez Ubuntu : `free -g` affiche la nouvelle mémoire. Travaillez ensuite toujours dans le terminal Ubuntu, dans votre dossier personnel Linux (`~`), pas sous `/mnt/c`.
+            """, "Windows : la mémoire se règle dans WSL"),
+            texte(r"""
+            ### macOS
+
+            Installez Docker Desktop, dans la version qui correspond au processeur (menu Pomme › À propos de ce Mac : *Apple M…* ou *Intel*). Dans **Settings › Resources**, réglez **Memory** à 12 Go et vérifiez la place disque allouée. Les images du laboratoire existent pour les deux types de processeur.
+
+            ### Linux (exemple : Ubuntu)
+
+            Installez Docker Engine et le plugin Compose depuis le dépôt de Docker (les paquets `docker.io` des distributions sont souvent anciens et sans Compose V2), en suivant la documentation officielle de votre distribution. Puis, pour utiliser Docker sans `sudo` :
+
+            ```bash
+            sudo usermod -aG docker $USER
+            newgrp docker
+            docker version
+            docker compose version
+            ```
+
+            Elasticsearch demande en outre un réglage du noyau. Il est à faire une fois, sous Linux et dans WSL avec Docker Engine (Docker Desktop s'en charge) :
+
+            ```bash
+            echo "vm.max_map_count=262144" | sudo tee /etc/sysctl.d/99-elasticsearch.conf
+            sudo sysctl --system
+            ```
+            """),
+            texte(r"""
+            ### En entreprise : proxy, certificats, limites de Docker Hub
+
+            - **Proxy** : si votre poste sort par un proxy, Docker doit le connaître pour télécharger les images. Docker Desktop : **Settings › Resources › Proxies**. Docker Engine : dans `/etc/docker/daemon.json`, puis `sudo systemctl restart docker` :
+
+            ```json
+            {
+              "proxies": {
+                "http-proxy": "http://proxy.exemple:3128",
+                "https-proxy": "http://proxy.exemple:3128",
+                "no-proxy": "localhost,127.0.0.1"
+              }
+            }
+            ```
+
+            - **Certificat d'entreprise** : si le proxy inspecte le trafic chiffré, `x509: certificate signed by unknown authority` apparaît au téléchargement. Sous Linux et WSL, copiez le certificat racine de l'entreprise (fichier `.crt`, fourni par le support) dans `/usr/local/share/ca-certificates/`, lancez `sudo update-ca-certificates`, puis redémarrez Docker.
+            - **Limites de Docker Hub** : les téléchargements anonymes sont limités par adresse IP, et toute une entreprise partage souvent la même. En cas de `toomanyrequests`, créez un compte Docker gratuit et connectez-vous avec `docker login`, ou attendez quelques heures. Si Docker Hub est bloqué, votre service informatique peut recopier les images du laboratoire dans un registre interne : leurs noms et empreintes sont dans `versions.lock.yml`.
+            """),
+            encadre("exemple", r"""
+            Dans le terminal (Ubuntu sous Windows) :
+
+            ```bash
+            docker version          # Client et Server répondent
+            docker compose version  # v2.x
+            docker run --rm hello-world
+            docker info --format '{{.MemTotal}}'   # environ 12 000 000 000 octets
+            ```
+
+            Si les quatre commandes répondent, votre poste est prêt pour le TP.
+            """, "Contrôle final"),
+            references("wsl-install", "docker-desktop-windows", "docker-desktop-mac", "docker-desktop-licence", "docker-engine-install", "docker-linux-postinstall", "docker-proxy"),
+        ], obligatoire=False),
         pratique("tp-installer-laboratoire", "TP : installer et vérifier le laboratoire", 25, r"""
         Installer le laboratoire sur votre poste, démarrer chacune des deux branches et vérifier que l'historique de 24 heures est arrivé partout. À la fin, vous savez piloter le laboratoire avec `./lab.sh` : démarrer, vérifier, activer un incident, revenir à la normale.
         """, [
+            etape("Contrôler Docker", r"""
+            ```bash
+            docker compose version
+            docker run --rm hello-world
+            ```
+
+            Si l'une de ces commandes échoue, suivez la leçon précédente, « Préparer son poste ».
+            """, r"""
+            Une version 2.x de Docker Compose, puis le message « Hello from Docker! ».
+            """),
             etape("Préparer le dossier", r"""
             Téléchargez l'archive de tous les fichiers (bouton « Télécharger l'archive » ci-dessus) et décompressez-la dans un dossier `reporting-monitoring-lab`.
 
@@ -221,7 +340,7 @@ M2 = module(
 
             Le script vérifie que Docker et Docker Compose V2 répondent, signale si Docker dispose de moins de 8 Go de mémoire, crée le fichier `.env` à partir de `.env.example` et télécharge les images (environ 3 Go, une seule fois).
 
-            Ouvrez `.env` : il contient le compte de l'apprenant (`LAB_USER`, `LAB_PASSWORD`), valable pour Kibana comme pour Grafana. Sous Docker Desktop, la mémoire allouée se règle dans Settings › Resources.
+            Ouvrez `.env` : il contient le compte de l'apprenant (`LAB_USER`, `LAB_PASSWORD`), valable pour Kibana comme pour Grafana. Sous macOS, la mémoire allouée à Docker se règle dans Docker Desktop, Settings › Resources ; sous Windows, dans le fichier `.wslconfig` (voir « Préparer son poste »).
             """, r"""
             Le script se termine par « Prérequis vérifiés ». Un avertissement de mémoire n'est pas bloquant pour la branche Grafana, mais la branche Kibana sera lente sous 8 Go.
             """),

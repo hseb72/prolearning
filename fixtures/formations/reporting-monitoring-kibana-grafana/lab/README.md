@@ -6,12 +6,14 @@ Laboratoire local du parcours « Reporting et monitoring avec Kibana et Grafana 
 
 | Poste | Prérequis |
 |---|---|
-| Windows | Docker Desktop avec WSL2 ; commandes lancées dans un terminal WSL (Ubuntu) |
+| Windows | WSL 2 avec Docker Desktop, ou Docker Engine installé dans Ubuntu sous WSL 2 ; commandes lancées dans le terminal Ubuntu ; mémoire réglée dans `.wslconfig` |
 | macOS | Docker Desktop |
-| Linux | Docker Engine et Docker Compose V2 |
+| Linux | Docker Engine et Docker Compose V2 ; `vm.max_map_count=262144` pour Elasticsearch |
 | Navigateur | Chrome, Firefox ou Edge récent |
 | Mémoire | 8 Go minimum alloués à Docker, 12 Go recommandés |
 | Disque | 15 Go disponibles |
+
+La préparation pas à pas du poste (WSL 2, Docker, proxy et certificat d'entreprise, licence de Docker Desktop) est dans la leçon facultative « Préparer son poste » du module 2. Contrôle rapide : `docker compose version`, puis `docker run --rm hello-world`.
 
 Aucun compte cloud, aucun abonnement : tout tourne sur le poste, et les interfaces ne sont joignables que depuis `localhost`.
 

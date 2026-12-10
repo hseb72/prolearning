@@ -19,7 +19,7 @@
     "Exporter, versionner et recharger tableaux de bord et configuration (configuration as code)",
     "Comparer Kibana et Grafana sur les mêmes données et choisir l'outil adapté à chaque besoin"
   ],
-  "dureeEstimeeMinutes": 624,
+  "dureeEstimeeMinutes": 634,
   "niveau": "avance",
   "motsCles": [
     "Kibana",
@@ -458,6 +458,83 @@
       "acces": "libre",
       "langue": "en",
       "note": "Utilisation, saturation, erreurs : la méthode USE pour les ressources.",
+      "consulteLe": "2026-12-10"
+    },
+    {
+      "id": "wsl-install",
+      "titre": "Installer Linux sur Windows avec WSL",
+      "source": "Microsoft",
+      "url": "https://learn.microsoft.com/fr-fr/windows/wsl/install",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Installation de WSL 2 et d'Ubuntu par la commande wsl --install.",
+      "consulteLe": "2026-12-10"
+    },
+    {
+      "id": "docker-desktop-windows",
+      "titre": "Install Docker Desktop on Windows",
+      "source": "Docker",
+      "url": "https://docs.docker.com/desktop/setup/install/windows-install/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Prérequis et installation de Docker Desktop sous Windows, avec WSL 2.",
+      "consulteLe": "2026-12-10"
+    },
+    {
+      "id": "docker-desktop-mac",
+      "titre": "Install Docker Desktop on Mac",
+      "source": "Docker",
+      "url": "https://docs.docker.com/desktop/setup/install/mac-install/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Installation de Docker Desktop sous macOS, processeurs Apple et Intel.",
+      "consulteLe": "2026-12-10"
+    },
+    {
+      "id": "docker-desktop-licence",
+      "titre": "Docker Desktop license agreement",
+      "source": "Docker",
+      "url": "https://docs.docker.com/subscription/desktop-license/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Conditions d'usage gratuit et payant de Docker Desktop.",
+      "consulteLe": "2026-12-10"
+    },
+    {
+      "id": "docker-engine-install",
+      "titre": "Install Docker Engine",
+      "source": "Docker",
+      "url": "https://docs.docker.com/engine/install/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Installation de Docker Engine et du plugin Compose, distribution par distribution.",
+      "consulteLe": "2026-12-10"
+    },
+    {
+      "id": "docker-linux-postinstall",
+      "titre": "Linux post-installation steps for Docker Engine",
+      "source": "Docker",
+      "url": "https://docs.docker.com/engine/install/linux-postinstall/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Utiliser Docker sans sudo, démarrage automatique.",
+      "consulteLe": "2026-12-10"
+    },
+    {
+      "id": "docker-proxy",
+      "titre": "Configure the daemon to use a proxy",
+      "source": "Docker",
+      "url": "https://docs.docker.com/engine/daemon/proxy/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Proxy pour le téléchargement des images par Docker Engine.",
       "consulteLe": "2026-12-10"
     },
     {
@@ -923,9 +1000,9 @@
         "Choisir le bon type de donnée (journal, métrique, trace, événement) pour une question donnée",
         "Expliquer la chaîne collecte, stockage, restitution, et ses deux variantes (envoi et lecture)",
         "Anticiper le coût de la cardinalité dans Elasticsearch, Prometheus et Loki",
-        "Installer, démarrer et vérifier le laboratoire Docker Compose"
+        "Préparer son poste (Docker, WSL 2 sous Windows), puis installer, démarrer et vérifier le laboratoire Docker Compose"
       ],
-      "dureeEstimeeMinutes": 57,
+      "dureeEstimeeMinutes": 67,
       "activites": [
         {
           "id": "quatre-familles-de-donnees",
@@ -1089,6 +1166,61 @@
           "explication": "Produire, collecter, stocker, restituer : la ligne est écrite par l'application, lue et étiquetée par le collecteur, rangée par le stockage, puis retrouvée par l'interface au moment où on l'interroge. Grafana ne conserve rien : il redemande les données à chaque affichage."
         },
         {
+          "id": "preparer-son-poste",
+          "type": "lecon",
+          "titre": "Préparer son poste : Docker sous Windows, macOS et Linux",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Cette leçon est **facultative**. Si votre poste a déjà Docker et Docker Compose V2, et que la commande suivante affiche « Hello from Docker! », passez directement au TP d'installation du laboratoire :\n\n```bash\ndocker run --rm hello-world\n```\n\nSinon, voici comment préparer votre poste, selon son système.\n\n| Système | Solution conseillée | Sans Docker Desktop |\n|---|---|---|\n| Windows 10 (22H2) ou 11 | WSL 2 + Docker Desktop | Docker Engine installé dans Ubuntu sous WSL 2 |\n| macOS (Intel ou Apple Silicon) | Docker Desktop | Rancher Desktop, Podman Desktop |\n| Linux (Ubuntu, Debian, Fedora…) | Docker Engine + plugin Compose | — |\n\nDans tous les cas, il faut **12 Go de mémoire** pour Docker (8 au minimum), **15 Go de disque libre**, et en général les **droits d'administrateur** du poste pour installer. Sans ces droits, adressez-vous à votre support informatique avec cette leçon."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "La licence de Docker Desktop",
+              "markdown": "Docker Desktop est gratuit pour un usage personnel, l'enseignement, les projets libres non commerciaux et les entreprises de moins de 250 salariés **et** de moins de 10 millions de dollars de chiffre d'affaires annuel. Au-delà, il faut un abonnement payant. Vérifiez auprès de votre service informatique si votre entreprise en dispose ; sinon, utilisez Docker Engine (gratuit et libre), directement sous Linux ou dans WSL 2 sous Windows."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Windows : WSL 2, puis Docker\n\n1. **Vérifiez la virtualisation** : Gestionnaire des tâches › Performances › Processeur doit afficher « Virtualisation : Activé ». Sinon, elle s'active dans le BIOS ou l'UEFI du poste (souvent l'affaire du support).\n2. **Installez WSL 2 et Ubuntu**, dans un PowerShell ouvert en administrateur, puis redémarrez :\n\n```powershell\nwsl --install -d Ubuntu\n```\n\nAu premier lancement d'Ubuntu (menu Démarrer), choisissez un nom d'utilisateur et un mot de passe Linux. `wsl --version` doit répondre, et `wsl -l -v` afficher Ubuntu en version 2.\n\n3. **Puis l'une des deux options** :\n   - **Docker Desktop** : installez-le, gardez l'option *Use WSL 2 instead of Hyper-V*, puis dans **Settings › Resources › WSL integration**, activez Ubuntu. Les commandes `docker` fonctionnent alors dans le terminal Ubuntu.\n   - **Docker Engine dans Ubuntu** : suivez la partie Linux ci-dessous, dans le terminal Ubuntu. Vérifiez d'abord que systemd est actif (`systemctl is-system-running` ne doit pas répondre « offline »). Sinon, ajoutez ces deux lignes à `/etc/wsl.conf`, puis lancez `wsl --shutdown` dans PowerShell et rouvrez Ubuntu :\n\n```text\n\n[boot]\nsystemd=true\n```"
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Windows : la mémoire se règle dans WSL",
+              "markdown": "Avec WSL 2, la mémoire de Docker est celle de WSL, par défaut la moitié de la mémoire du poste ; le réglage *Resources* de Docker Desktop ne s'applique pas. Pour donner 12 Go à WSL, créez le fichier `.wslconfig` dans votre dossier Windows (`C:\\Users\\votre-nom\\.wslconfig`) :\n\n```text\n\n[wsl2]\nmemory=12GB\n```\n\nPuis `wsl --shutdown` dans PowerShell, et rouvrez Ubuntu : `free -g` affiche la nouvelle mémoire. Travaillez ensuite toujours dans le terminal Ubuntu, dans votre dossier personnel Linux (`~`), pas sous `/mnt/c`."
+            },
+            {
+              "type": "texte",
+              "markdown": "### macOS\n\nInstallez Docker Desktop, dans la version qui correspond au processeur (menu Pomme › À propos de ce Mac : *Apple M…* ou *Intel*). Dans **Settings › Resources**, réglez **Memory** à 12 Go et vérifiez la place disque allouée. Les images du laboratoire existent pour les deux types de processeur.\n\n### Linux (exemple : Ubuntu)\n\nInstallez Docker Engine et le plugin Compose depuis le dépôt de Docker (les paquets `docker.io` des distributions sont souvent anciens et sans Compose V2), en suivant la documentation officielle de votre distribution. Puis, pour utiliser Docker sans `sudo` :\n\n```bash\nsudo usermod -aG docker $USER\nnewgrp docker\ndocker version\ndocker compose version\n```\n\nElasticsearch demande en outre un réglage du noyau. Il est à faire une fois, sous Linux et dans WSL avec Docker Engine (Docker Desktop s'en charge) :\n\n```bash\necho \"vm.max_map_count=262144\" | sudo tee /etc/sysctl.d/99-elasticsearch.conf\nsudo sysctl --system\n```"
+            },
+            {
+              "type": "texte",
+              "markdown": "### En entreprise : proxy, certificats, limites de Docker Hub\n\n- **Proxy** : si votre poste sort par un proxy, Docker doit le connaître pour télécharger les images. Docker Desktop : **Settings › Resources › Proxies**. Docker Engine : dans `/etc/docker/daemon.json`, puis `sudo systemctl restart docker` :\n\n```json\n{\n  \"proxies\": {\n    \"http-proxy\": \"http://proxy.exemple:3128\",\n    \"https-proxy\": \"http://proxy.exemple:3128\",\n    \"no-proxy\": \"localhost,127.0.0.1\"\n  }\n}\n```\n\n- **Certificat d'entreprise** : si le proxy inspecte le trafic chiffré, `x509: certificate signed by unknown authority` apparaît au téléchargement. Sous Linux et WSL, copiez le certificat racine de l'entreprise (fichier `.crt`, fourni par le support) dans `/usr/local/share/ca-certificates/`, lancez `sudo update-ca-certificates`, puis redémarrez Docker.\n- **Limites de Docker Hub** : les téléchargements anonymes sont limités par adresse IP, et toute une entreprise partage souvent la même. En cas de `toomanyrequests`, créez un compte Docker gratuit et connectez-vous avec `docker login`, ou attendez quelques heures. Si Docker Hub est bloqué, votre service informatique peut recopier les images du laboratoire dans un registre interne : leurs noms et empreintes sont dans `versions.lock.yml`."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Contrôle final",
+              "markdown": "Dans le terminal (Ubuntu sous Windows) :\n\n```bash\ndocker version          # Client et Server répondent\ndocker compose version  # v2.x\ndocker run --rm hello-world\ndocker info --format '{{.MemTotal}}'   # environ 12 000 000 000 octets\n```\n\nSi les quatre commandes répondent, votre poste est prêt pour le TP."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "wsl-install",
+                "docker-desktop-windows",
+                "docker-desktop-mac",
+                "docker-desktop-licence",
+                "docker-engine-install",
+                "docker-linux-postinstall",
+                "docker-proxy"
+              ]
+            }
+          ]
+        },
+        {
           "id": "tp-installer-laboratoire",
           "type": "pratique",
           "titre": "TP : installer et vérifier le laboratoire",
@@ -1100,7 +1232,7 @@
               "nom": "README.md",
               "langage": "texte",
               "description": "Présentation du laboratoire, comptes, adresses, commandes",
-              "contenu": "# Laboratoire Reporting & Monitoring\n\nLaboratoire local du parcours « Reporting et monitoring avec Kibana et Grafana » (3S - Pro Learning). Il simule une plateforme transactionnelle de quatre services et fournit les mêmes données à deux environnements de travail : la branche **Kibana** (Elasticsearch + Kibana) et la branche **Grafana** (Prometheus + Loki + Alloy + Grafana).\n\n## Prérequis\n\n| Poste | Prérequis |\n|---|---|\n| Windows | Docker Desktop avec WSL2 ; commandes lancées dans un terminal WSL (Ubuntu) |\n| macOS | Docker Desktop |\n| Linux | Docker Engine et Docker Compose V2 |\n| Navigateur | Chrome, Firefox ou Edge récent |\n| Mémoire | 8 Go minimum alloués à Docker, 12 Go recommandés |\n| Disque | 15 Go disponibles |\n\nAucun compte cloud, aucun abonnement : tout tourne sur le poste, et les interfaces ne sont joignables que depuis `localhost`.\n\n## Démarrer\n\n```bash\n./lab.sh installer           # vérifie Docker, crée .env, télécharge les images\n./lab.sh demarrer kibana     # ou : ./lab.sh demarrer grafana\n./lab.sh verifier            # les données sont-elles arrivées ?\n```\n\nUne seule branche tourne à la fois : `demarrer grafana` arrête la branche Kibana, et inversement. Les données de chaque branche sont gardées.\n\n| Application | Adresse | Compte |\n|---|---|---|\n| Kibana | http://localhost:5601 | `LAB_USER` / `LAB_PASSWORD` (`.env`) |\n| Elasticsearch | http://localhost:9200 | idem, ou `elastic` / `ELASTIC_PASSWORD` |\n| Grafana | http://localhost:3000 | `LAB_USER` / `LAB_PASSWORD` |\n| Prometheus | http://localhost:9090 | aucun |\n| Loki | http://localhost:3100 | aucun (API seulement) |\n| Générateur | http://localhost:8000 | aucun |\n\n## Le jeu de données\n\nAu premier démarrage, le générateur produit un **historique déterministe de 24 heures** (même graine, mêmes données), puis continue en direct. Six incidents ont eu lieu dans cet historique ; `./lab.sh attendu` affiche leurs horaires et les chiffres que les corrigés citent.\n\n| Donnée | Où | Contenu |\n|---|---|---|\n| Journaux applicatifs | `lab-logs` (Elasticsearch), `{job=\"lab-app\"}` (Loki) | `@timestamp`, `level`, `service`, `environment`, `trace_id`, `transaction_id`, `http_method`, `route`, `url_path`, `status_code`, `duration_ms`, `message`, `error_type`, `upstream` |\n| Événements métier | `lab-events`, `{job=\"lab-events\"}` | `event_type`, `transaction_id`, `product`, `channel`, `reason`, `amount_eur` |\n| Métriques | Prometheus, `job=\"lab\"` | `lab_http_requests_total`, `lab_http_request_duration_seconds`, `lab_db_connections_in_use`, `lab_db_connections_max`, `lab_process_cpu_usage_ratio`, `lab_process_resident_memory_bytes`, `lab_business_transactions_total`, `lab_business_amount_eur_total` |\n\n## Les incidents\n\n```bash\n./lab.sh scenario INC-01     # active un incident en direct\n./lab.sh scenario NORMAL     # revient aux conditions nominales\n```\n\n| Scénario | Symptôme |\n|---|---|\n| INC-01 | Hausse des erreurs HTTP 500 sur payment-service |\n| INC-02 | Augmentation de la latence P95 de contract-service |\n| INC-03 | Saturation des connexions à la base de customer-service |\n| INC-04 | Dégradation du taux de transactions acceptées (refus métier) |\n| INC-05 | Indisponibilité de contract-service |\n| INC-06 | Dégradation progressive du SLA (api-gateway) |\n\n## Recommencer\n\n```bash\n./lab.sh reinitialiser grafana   # efface tableaux de bord et alertes de Grafana\n./lab.sh reinitialiser kibana    # efface Elasticsearch et Kibana, puis réindexe\n./lab.sh reinitialiser tout      # repart de zéro, avec un nouvel historique\n```\n\n## Configuration as code\n\n- Grafana : sources de données (`config/grafana/datasources.yaml`), point de contact et règles d'alerte (`config/grafana/alerting/*.yaml`) et tableaux de bord (`config/grafana/dashboards/*.json`) sont chargés au démarrage. Déposez un tableau de bord exporté dans ce dossier : il est rechargé dans les 30 secondes.\n- Kibana : les objets (vues de données, recherches, visualisations, tableaux de bord) s'exportent et s'importent en `.ndjson` (Stack Management › Saved objects).\n- Corrigés : `solutions/grafana/plateforme-transactionnelle.json` et `solutions/kibana/plateforme-transactionnelle.ndjson`.\n\n## Qualification d'une nouvelle version\n\nLes versions sont figées dans `docker-compose.yml` (étiquette et empreinte) et décrites dans `versions.lock.yml`. Pour changer de version : laboratoire vierge (`reinitialiser tout`), démarrage des deux branches, `./lab.sh verifier`, ouverture des deux tableaux de bord de référence, déroulé des TP, déclenchement d'INC-05 et contrôle des alertes, puis `reinitialiser grafana` et `reinitialiser kibana`.\n"
+              "contenu": "# Laboratoire Reporting & Monitoring\n\nLaboratoire local du parcours « Reporting et monitoring avec Kibana et Grafana » (3S - Pro Learning). Il simule une plateforme transactionnelle de quatre services et fournit les mêmes données à deux environnements de travail : la branche **Kibana** (Elasticsearch + Kibana) et la branche **Grafana** (Prometheus + Loki + Alloy + Grafana).\n\n## Prérequis\n\n| Poste | Prérequis |\n|---|---|\n| Windows | WSL 2 avec Docker Desktop, ou Docker Engine installé dans Ubuntu sous WSL 2 ; commandes lancées dans le terminal Ubuntu ; mémoire réglée dans `.wslconfig` |\n| macOS | Docker Desktop |\n| Linux | Docker Engine et Docker Compose V2 ; `vm.max_map_count=262144` pour Elasticsearch |\n| Navigateur | Chrome, Firefox ou Edge récent |\n| Mémoire | 8 Go minimum alloués à Docker, 12 Go recommandés |\n| Disque | 15 Go disponibles |\n\nLa préparation pas à pas du poste (WSL 2, Docker, proxy et certificat d'entreprise, licence de Docker Desktop) est dans la leçon facultative « Préparer son poste » du module 2. Contrôle rapide : `docker compose version`, puis `docker run --rm hello-world`.\n\nAucun compte cloud, aucun abonnement : tout tourne sur le poste, et les interfaces ne sont joignables que depuis `localhost`.\n\n## Démarrer\n\n```bash\n./lab.sh installer           # vérifie Docker, crée .env, télécharge les images\n./lab.sh demarrer kibana     # ou : ./lab.sh demarrer grafana\n./lab.sh verifier            # les données sont-elles arrivées ?\n```\n\nUne seule branche tourne à la fois : `demarrer grafana` arrête la branche Kibana, et inversement. Les données de chaque branche sont gardées.\n\n| Application | Adresse | Compte |\n|---|---|---|\n| Kibana | http://localhost:5601 | `LAB_USER` / `LAB_PASSWORD` (`.env`) |\n| Elasticsearch | http://localhost:9200 | idem, ou `elastic` / `ELASTIC_PASSWORD` |\n| Grafana | http://localhost:3000 | `LAB_USER` / `LAB_PASSWORD` |\n| Prometheus | http://localhost:9090 | aucun |\n| Loki | http://localhost:3100 | aucun (API seulement) |\n| Générateur | http://localhost:8000 | aucun |\n\n## Le jeu de données\n\nAu premier démarrage, le générateur produit un **historique déterministe de 24 heures** (même graine, mêmes données), puis continue en direct. Six incidents ont eu lieu dans cet historique ; `./lab.sh attendu` affiche leurs horaires et les chiffres que les corrigés citent.\n\n| Donnée | Où | Contenu |\n|---|---|---|\n| Journaux applicatifs | `lab-logs` (Elasticsearch), `{job=\"lab-app\"}` (Loki) | `@timestamp`, `level`, `service`, `environment`, `trace_id`, `transaction_id`, `http_method`, `route`, `url_path`, `status_code`, `duration_ms`, `message`, `error_type`, `upstream` |\n| Événements métier | `lab-events`, `{job=\"lab-events\"}` | `event_type`, `transaction_id`, `product`, `channel`, `reason`, `amount_eur` |\n| Métriques | Prometheus, `job=\"lab\"` | `lab_http_requests_total`, `lab_http_request_duration_seconds`, `lab_db_connections_in_use`, `lab_db_connections_max`, `lab_process_cpu_usage_ratio`, `lab_process_resident_memory_bytes`, `lab_business_transactions_total`, `lab_business_amount_eur_total` |\n\n## Les incidents\n\n```bash\n./lab.sh scenario INC-01     # active un incident en direct\n./lab.sh scenario NORMAL     # revient aux conditions nominales\n```\n\n| Scénario | Symptôme |\n|---|---|\n| INC-01 | Hausse des erreurs HTTP 500 sur payment-service |\n| INC-02 | Augmentation de la latence P95 de contract-service |\n| INC-03 | Saturation des connexions à la base de customer-service |\n| INC-04 | Dégradation du taux de transactions acceptées (refus métier) |\n| INC-05 | Indisponibilité de contract-service |\n| INC-06 | Dégradation progressive du SLA (api-gateway) |\n\n## Recommencer\n\n```bash\n./lab.sh reinitialiser grafana   # efface tableaux de bord et alertes de Grafana\n./lab.sh reinitialiser kibana    # efface Elasticsearch et Kibana, puis réindexe\n./lab.sh reinitialiser tout      # repart de zéro, avec un nouvel historique\n```\n\n## Configuration as code\n\n- Grafana : sources de données (`config/grafana/datasources.yaml`), point de contact et règles d'alerte (`config/grafana/alerting/*.yaml`) et tableaux de bord (`config/grafana/dashboards/*.json`) sont chargés au démarrage. Déposez un tableau de bord exporté dans ce dossier : il est rechargé dans les 30 secondes.\n- Kibana : les objets (vues de données, recherches, visualisations, tableaux de bord) s'exportent et s'importent en `.ndjson` (Stack Management › Saved objects).\n- Corrigés : `solutions/grafana/plateforme-transactionnelle.json` et `solutions/kibana/plateforme-transactionnelle.ndjson`.\n\n## Qualification d'une nouvelle version\n\nLes versions sont figées dans `docker-compose.yml` (étiquette et empreinte) et décrites dans `versions.lock.yml`. Pour changer de version : laboratoire vierge (`reinitialiser tout`), démarrage des deux branches, `./lab.sh verifier`, ouverture des deux tableaux de bord de référence, déroulé des TP, déclenchement d'INC-05 et contrôle des alertes, puis `reinitialiser grafana` et `reinitialiser kibana`.\n"
             },
             {
               "nom": "lab.sh",
@@ -1201,13 +1333,18 @@
           ],
           "etapes": [
             {
+              "titre": "Contrôler Docker",
+              "markdown": "```bash\ndocker compose version\ndocker run --rm hello-world\n```\n\nSi l'une de ces commandes échoue, suivez la leçon précédente, « Préparer son poste ».",
+              "resultat": "Une version 2.x de Docker Compose, puis le message « Hello from Docker! »."
+            },
+            {
               "titre": "Préparer le dossier",
               "markdown": "Téléchargez l'archive de tous les fichiers (bouton « Télécharger l'archive » ci-dessus) et décompressez-la dans un dossier `reporting-monitoring-lab`.\n\nSous Windows, travaillez **dans WSL** (terminal Ubuntu), dans votre dossier personnel Linux plutôt que sous `/mnt/c` : les volumes Docker y sont bien plus rapides.\n\n```bash\nmkdir -p ~/reporting-monitoring-lab && cd ~/reporting-monitoring-lab\nunzip ~/Téléchargements/*.zip -d .\nchmod +x lab.sh\nls\n```\n\nAdaptez le chemin de l'archive à votre dossier de téléchargement (sous WSL : `/mnt/c/Users/<vous>/Downloads/`).",
               "resultat": "`ls` affiche `README.md`, `docker-compose.yml`, `lab.sh`, `versions.lock.yml` et les dossiers `config` et `generator`."
             },
             {
               "titre": "Vérifier les prérequis et télécharger les images",
-              "markdown": "```bash\n./lab.sh installer\n```\n\nLe script vérifie que Docker et Docker Compose V2 répondent, signale si Docker dispose de moins de 8 Go de mémoire, crée le fichier `.env` à partir de `.env.example` et télécharge les images (environ 3 Go, une seule fois).\n\nOuvrez `.env` : il contient le compte de l'apprenant (`LAB_USER`, `LAB_PASSWORD`), valable pour Kibana comme pour Grafana. Sous Docker Desktop, la mémoire allouée se règle dans Settings › Resources.",
+              "markdown": "```bash\n./lab.sh installer\n```\n\nLe script vérifie que Docker et Docker Compose V2 répondent, signale si Docker dispose de moins de 8 Go de mémoire, crée le fichier `.env` à partir de `.env.example` et télécharge les images (environ 3 Go, une seule fois).\n\nOuvrez `.env` : il contient le compte de l'apprenant (`LAB_USER`, `LAB_PASSWORD`), valable pour Kibana comme pour Grafana. Sous macOS, la mémoire allouée à Docker se règle dans Docker Desktop, Settings › Resources ; sous Windows, dans le fichier `.wslconfig` (voir « Préparer son poste »).",
               "resultat": "Le script se termine par « Prérequis vérifiés ». Un avertissement de mémoire n'est pas bloquant pour la branche Grafana, mais la branche Kibana sera lente sous 8 Go."
             },
             {
