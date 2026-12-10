@@ -1,0 +1,715 @@
+{
+ "uid": "lab-plateforme",
+ "title": "Plateforme transactionnelle — référence",
+ "description": "Tableau de bord de référence du laboratoire : niveau de service, trafic, erreurs, latence, ressources et métier. Corrigé des TP Grafana.",
+ "tags": [
+  "laboratoire",
+  "référence"
+ ],
+ "timezone": "browser",
+ "editable": true,
+ "schemaVersion": 41,
+ "version": 1,
+ "refresh": "30s",
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "environnement",
+    "label": "Environnement",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "lab-prometheus"
+    },
+    "query": {
+     "query": "label_values(lab_http_requests_total, environment)",
+     "refId": "V"
+    },
+    "definition": "label_values(lab_http_requests_total, environment)",
+    "current": {
+     "text": "production",
+     "value": "production"
+    },
+    "refresh": 1,
+    "includeAll": false,
+    "multi": false,
+    "sort": 1
+   },
+   {
+    "name": "service",
+    "label": "Service",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "lab-prometheus"
+    },
+    "query": {
+     "query": "label_values(lab_http_requests_total, service)",
+     "refId": "S"
+    },
+    "definition": "label_values(lab_http_requests_total, service)",
+    "current": {
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "refresh": 1,
+    "includeAll": true,
+    "multi": true,
+    "sort": 1
+   }
+  ]
+ },
+ "annotations": {
+  "list": []
+ },
+ "panels": [
+  {
+   "id": 100,
+   "type": "row",
+   "title": "Niveau de service (sur la période affichée)",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   },
+   "collapsed": false,
+   "panels": []
+  },
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "Disponibilité api-gateway",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 5,
+    "h": 5
+   },
+   "targets": [
+    {
+     "expr": "1 - (sum(increase(lab_http_requests_total{service=\"api-gateway\",environment=\"$environnement\",status=~\"5..\"}[$__range])) / sum(increase(lab_http_requests_total{service=\"api-gateway\",environment=\"$environnement\"}[$__range])))",
+     "range": false,
+     "instant": true,
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.99
+       },
+       {
+        "color": "green",
+        "value": 0.995
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value"
+   },
+   "description": "Part des requêtes sans erreur 5xx à l'entrée de la plateforme. Objectif : 99,5 %."
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Budget d'erreurs consommé",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 5,
+    "y": 1,
+    "w": 5,
+    "h": 5
+   },
+   "targets": [
+    {
+     "expr": "(sum(increase(lab_http_requests_total{service=\"api-gateway\",environment=\"$environnement\",status=~\"5..\"}[$__range])) / sum(increase(lab_http_requests_total{service=\"api-gateway\",environment=\"$environnement\"}[$__range]))) / (1 - 0.995)",
+     "range": false,
+     "instant": true,
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.75
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value"
+   },
+   "description": "Erreurs 5xx constatées, rapportées aux erreurs que l'objectif de 99,5 % autorise. Au-delà de 100 %, l'objectif n'est pas tenu."
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Latence P95 (api-gateway)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 10,
+    "y": 1,
+    "w": 5,
+    "h": 5
+   },
+   "targets": [
+    {
+     "expr": "histogram_quantile(0.95, sum by (le) (increase(lab_http_request_duration_seconds_bucket{service=\"api-gateway\",environment=\"$environnement\"}[$__range])))",
+     "range": false,
+     "instant": true,
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.5
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Taux d'acceptation des transactions",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 15,
+    "y": 1,
+    "w": 5,
+    "h": 5
+   },
+   "targets": [
+    {
+     "expr": "sum(increase(lab_business_transactions_total{environment=\"$environnement\",outcome=\"acceptee\"}[$__range])) / sum(increase(lab_business_transactions_total{environment=\"$environnement\"}[$__range]))",
+     "range": false,
+     "instant": true,
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 1,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.75
+       },
+       {
+        "color": "green",
+        "value": 0.8
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Services joignables",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 1,
+    "w": 4,
+    "h": 5
+   },
+   "targets": [
+    {
+     "expr": "sum(up{job=\"lab\"})",
+     "range": false,
+     "instant": true,
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "green",
+        "value": 4
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    },
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 101,
+   "type": "row",
+   "title": "Trafic, erreurs, latence",
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 24,
+    "h": 1
+   },
+   "collapsed": false,
+   "panels": []
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Requêtes par seconde",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 7,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "sum by (service) (rate(lab_http_requests_total{environment=\"$environnement\",service=~\"$service\"}[$__rate_interval]))",
+     "range": true,
+     "instant": false,
+     "legendFormat": "{{service}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Taux d'erreurs 5xx",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 7,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "sum by (service) (rate(lab_http_requests_total{environment=\"$environnement\",service=~\"$service\",status=~\"5..\"}[$__rate_interval])) / sum by (service) (rate(lab_http_requests_total{environment=\"$environnement\",service=~\"$service\"}[$__rate_interval]))",
+     "range": true,
+     "instant": false,
+     "legendFormat": "{{service}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "min": 0,
+     "custom": {
+      "thresholdsStyle": {
+       "mode": "line"
+      }
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 0.05
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Latence P95",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 7,
+    "w": 8,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "histogram_quantile(0.95, sum by (service, le) (rate(lab_http_request_duration_seconds_bucket{environment=\"$environnement\",service=~\"$service\"}[$__rate_interval])))",
+     "range": true,
+     "instant": false,
+     "legendFormat": "{{service}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 102,
+   "type": "row",
+   "title": "Ressources",
+   "gridPos": {
+    "x": 0,
+    "y": 15,
+    "w": 24,
+    "h": 1
+   },
+   "collapsed": false,
+   "panels": []
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Connexions à la base utilisées / taille du pool",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "max by (service) (lab_db_connections_in_use{environment=\"$environnement\",service=~\"$service\"} / lab_db_connections_max{environment=\"$environnement\",service=~\"$service\"})",
+     "range": true,
+     "instant": false,
+     "legendFormat": "{{service}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "min": 0,
+     "max": 1
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "CPU",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "max by (service) (lab_process_cpu_usage_ratio{environment=\"$environnement\",service=~\"$service\"})",
+     "range": true,
+     "instant": false,
+     "legendFormat": "{{service}}",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "min": 0,
+     "max": 1
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 103,
+   "type": "row",
+   "title": "Métier et journaux",
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 24,
+    "h": 1
+   },
+   "collapsed": false,
+   "panels": []
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Transactions terminées, par issue (par tranche de 15 min)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "lab-prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 25,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "sum by (outcome, reason) (increase(lab_business_transactions_total{environment=\"$environnement\"}[$__interval]))",
+     "range": true,
+     "instant": false,
+     "legendFormat": "{{outcome}} ({{reason}})",
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "lab-prometheus"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 0,
+     "custom": {
+      "drawStyle": "bars",
+      "fillOpacity": 80,
+      "stacking": {
+       "mode": "normal"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {},
+   "interval": "15m"
+  },
+  {
+   "id": 12,
+   "type": "logs",
+   "title": "Journaux d'erreur",
+   "datasource": {
+    "type": "loki",
+    "uid": "lab-loki"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 25,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "expr": "{job=\"lab-app\", environment=\"$environnement\", service=~\"$service\"} | json | level=\"error\"",
+     "queryType": "range",
+     "refId": "A",
+     "datasource": {
+      "type": "loki",
+      "uid": "lab-loki"
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {},
+    "overrides": []
+   },
+   "options": {
+    "showTime": true,
+    "wrapLogMessage": true,
+    "sortOrder": "Descending",
+    "enableLogDetails": true
+   }
+  }
+ ]
+}

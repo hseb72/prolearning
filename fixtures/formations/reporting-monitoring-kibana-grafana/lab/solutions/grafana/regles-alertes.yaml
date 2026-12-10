@@ -1,0 +1,92 @@
+# Corrigé des TP-GRA-05 et TP-GRA-06 : les deux règles d'alerte du laboratoire,
+# au format de provisioning de Grafana (export « Export all Grafana rules », YAML).
+# Pour l'utiliser : copier ce fichier dans config/grafana/alerting/,
+# puis ./lab.sh reinitialiser grafana.
+# Les notifications suivent la politique par défaut (point-de-contact.yaml).
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: disponibilite
+      folder: Alertes du laboratoire
+      interval: 1m
+      rules:
+        - uid: lab-regle-injoignable
+          title: Service injoignable
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 300
+                to: 0
+              datasourceUid: lab-prometheus
+              model:
+                expr: up{job="lab"}
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: lt
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 1m
+          annotations:
+            summary: '{{ $labels.service }} ne répond plus à Prometheus'
+          labels:
+            severite: critique
+          isPaused: false
+    - orgId: 1
+      name: niveau-de-service
+      folder: Alertes du laboratoire
+      interval: 1m
+      rules:
+        - uid: lab-regle-5xx-passerelle
+          title: 'Passerelle : taux d''erreurs 5xx'
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: lab-prometheus
+              model:
+                expr: |-
+                    sum(rate(lab_http_requests_total{service="api-gateway", environment="production", status=~"5.."}[5m]))
+                    /
+                    sum(rate(lab_http_requests_total{service="api-gateway", environment="production"}[5m]))
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 0.02
+                        type: gt
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: OK
+          execErrState: Error
+          for: 2m
+          annotations:
+            summary: 'Taux d''erreurs 5xx de la passerelle : {{ humanizePercentage $values.A.Value }}'
+          labels:
+            severite: majeure
+          isPaused: false

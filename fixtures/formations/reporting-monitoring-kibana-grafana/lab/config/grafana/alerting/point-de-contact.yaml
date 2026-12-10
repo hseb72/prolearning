@@ -1,0 +1,21 @@
+# Point de contact du laboratoire : les notifications d'alerte sont envoyées
+# au générateur, qui les affiche (./lab.sh notifications). Aucun e-mail.
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Laboratoire (webhook)
+    receivers:
+      - uid: lab-webhook
+        type: webhook
+        settings:
+          url: http://generator:8000/notifications
+          httpMethod: POST
+
+policies:
+  - orgId: 1
+    receiver: Laboratoire (webhook)
+    group_by: ["grafana_folder", "alertname"]
+    group_wait: 30s
+    group_interval: 1m
+    repeat_interval: 30m

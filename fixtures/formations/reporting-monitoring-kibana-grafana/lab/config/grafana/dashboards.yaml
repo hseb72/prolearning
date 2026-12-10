@@ -1,0 +1,12 @@
+# Tableaux de bord chargés depuis le dossier config/grafana/dashboards.
+apiVersion: 1
+
+providers:
+  - name: laboratoire
+    folder: Laboratoire
+    type: file
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

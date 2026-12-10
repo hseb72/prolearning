@@ -1,0 +1,188 @@
+# Laboratoire « Reporting & Monitoring » : Kibana et Grafana sur un jeu de données commun.
+# Versions figées : voir versions.lock.yml. Ne pas remplacer par « latest ».
+#   ./lab.sh demarrer kibana    (générateur + Elasticsearch + Kibana)
+#   ./lab.sh demarrer grafana   (générateur + Prometheus + Loki + Alloy + Grafana)
+name: reporting-monitoring-lab
+
+services:
+  # ---- Socle commun (toujours démarré) --------------------------------------
+  generator:
+    image: python:3.14.11-alpine3.25@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624
+    command: ["python", "-B", "-u", "/lab/generator/main.py"]
+    environment:
+      LAB_SEED: ${LAB_SEED:-20261210}
+      LAB_UTC_OFFSET: ${LAB_UTC_OFFSET:-1}
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
+    volumes:
+      - ./generator:/lab/generator:ro
+      - lab-data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 180s
+    restart: unless-stopped
+
+  # ---- Branche Elastic (profil kibana) --------------------------------------
+  elasticsearch:
+    image: elasticsearch:9.5.7@sha256:ef7bee16bcc0826ea725bfc15c056fcb66db37a6fce6a628bea5eafe3fecbe6c
+    profiles: ["kibana"]
+    environment:
+      discovery.type: single-node
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
+      xpack.security.enabled: "true"
+      xpack.security.http.ssl.enabled: "false"
+      xpack.security.transport.ssl.enabled: "false"
+      xpack.license.self_generated.type: basic
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+      ES_JAVA_OPTS: -Xms${ES_HEAP:-1g} -Xmx${ES_HEAP:-1g}
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+    ports:
+      - "127.0.0.1:9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -u elastic:$${ELASTIC_PASSWORD} http://localhost:9200/_cluster/health | grep -qE '\"status\":\"(green|yellow)\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+
+  ingest-es:
+    image: python:3.14.11-alpine3.25@sha256:7007885d2bc011d23525c64a6215967566b740c187a0a4e40acbee8d988ad624
+    profiles: ["kibana"]
+    command: ["python", "-B", "-u", "/lab/generator/ship_es.py"]
+    environment:
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD}
+      KIBANA_PASSWORD: ${KIBANA_PASSWORD}
+      LAB_USER: ${LAB_USER:-formation}
+      LAB_PASSWORD: ${LAB_PASSWORD}
+    volumes:
+      - ./generator:/lab/generator:ro
+      - lab-data:/data
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+      generator: { condition: service_healthy }
+    restart: unless-stopped
+
+  kibana:
+    image: kibana:9.5.7@sha256:54a93bc18d9c678d4f6028936437c7af2465f19c2fec2a3dacaa0be9b4b22920
+    profiles: ["kibana"]
+    environment:
+      ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]'
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${KIBANA_PASSWORD}
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: ${KIBANA_ENCRYPTION_KEY}
+      XPACK_SECURITY_ENCRYPTIONKEY: ${KIBANA_ENCRYPTION_KEY}
+      XPACK_REPORTING_ENCRYPTIONKEY: ${KIBANA_ENCRYPTION_KEY}
+      TELEMETRY_OPTIN: "false"
+      TELEMETRY_ALLOWCHANGINGOPTINSTATUS: "false"
+    volumes:
+      - kibana-data:/usr/share/kibana/data
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:5601/api/status | grep -q '\"level\":\"available\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+    restart: unless-stopped
+
+  # ---- Branche Grafana (profil grafana) -------------------------------------
+  prometheus-backfill:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    profiles: ["grafana"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        if [ -f /prometheus/.historique-charge ]; then echo "historique déjà chargé"; exit 0; fi;
+        promtool tsdb create-blocks-from openmetrics /data/prometheus/history.om /prometheus &&
+        touch /prometheus/.historique-charge
+    volumes:
+      - lab-data:/data:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      generator: { condition: service_healthy }
+
+  prometheus:
+    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    profiles: ["grafana"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    volumes:
+      - ./config/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    depends_on:
+      prometheus-backfill: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
+    profiles: ["grafana"]
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./config/loki/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:3100:3100"
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.22.1@sha256:74a1164f67d9ca7aa08e2d83cbe757bfcc1347376f89b90ac41ab1b668881ee9
+    profiles: ["grafana"]
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./config/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - lab-data:/data:ro
+      - alloy-data:/var/lib/alloy/data
+    ports:
+      - "127.0.0.1:12345:12345"
+    depends_on:
+      loki: { condition: service_started }
+      generator: { condition: service_healthy }
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    profiles: ["grafana"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${LAB_USER:-formation}
+      GF_SECURITY_ADMIN_PASSWORD: ${LAB_PASSWORD}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./config/grafana/datasources.yaml:/etc/grafana/provisioning/datasources/lab.yaml:ro
+      - ./config/grafana/dashboards.yaml:/etc/grafana/provisioning/dashboards/lab.yaml:ro
+      - ./config/grafana/alerting:/etc/grafana/provisioning/alerting:ro
+      - ./config/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - prometheus
+      - loki
+    restart: unless-stopped
+
+volumes:
+  lab-data:
+  es-data:
+  kibana-data:
+  prometheus-data:
+  loki-data:
+  alloy-data:
+  grafana-data:

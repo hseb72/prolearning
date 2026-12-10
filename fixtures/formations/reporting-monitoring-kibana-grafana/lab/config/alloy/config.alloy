@@ -1,0 +1,46 @@
+// Grafana Alloy : lit les journaux écrits par le générateur et les envoie à Loki.
+
+local.file_match "lab" {
+  path_targets = [
+    {"__path__" = "/data/logs/app.log", "job" = "lab-app"},
+    {"__path__" = "/data/logs/events.log", "job" = "lab-events"},
+  ]
+}
+
+loki.source.file "lab" {
+  targets       = local.file_match.lab.targets
+  forward_to    = [loki.process.lab.receiver]
+  tail_from_end = false
+}
+
+loki.process "lab" {
+  // Chaque ligne est un objet JSON : on en extrait l'horodatage et deux étiquettes.
+  stage.json {
+    expressions = {
+      ts          = "\"@timestamp\"",
+      service     = "service",
+      environment = "environment",
+    }
+  }
+
+  stage.timestamp {
+    source = "ts"
+    format = "RFC3339Nano"
+  }
+
+  // Peu d'étiquettes, à faible cardinalité : le reste se filtre à la requête (| json).
+  stage.labels {
+    values = {
+      service     = "",
+      environment = "",
+    }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

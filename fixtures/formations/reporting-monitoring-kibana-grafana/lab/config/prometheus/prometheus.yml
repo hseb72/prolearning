@@ -1,0 +1,20 @@
+# Prometheus du laboratoire : lit les métriques des quatre services simulés.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: lab
+    static_configs:
+      - targets: ["generator:8000"]
+        labels: { service: api-gateway, __metrics_path__: /metrics/api-gateway }
+      - targets: ["generator:8000"]
+        labels: { service: customer-service, __metrics_path__: /metrics/customer-service }
+      - targets: ["generator:8000"]
+        labels: { service: contract-service, __metrics_path__: /metrics/contract-service }
+      - targets: ["generator:8000"]
+        labels: { service: payment-service, __metrics_path__: /metrics/payment-service }
+    relabel_configs:
+      # L'instance porte le nom du service plutôt que l'adresse du générateur
+      - source_labels: [service]
+        target_label: instance
