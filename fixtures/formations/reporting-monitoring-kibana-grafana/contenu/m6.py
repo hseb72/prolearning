@@ -104,13 +104,15 @@ M6 = module(
             ```
 
             Notez la fenêtre (heure locale), le message d'erreur dominant et le taux d'erreurs par demi-heure. Gardez ces chiffres pour le contrôle final, sans les recopier dans vos mesures.
+
+            Dans la suite, « caler la période » veut dire saisir des dates précises : dans Grafana, cliquez sur le sélecteur de période et remplissez **From** et **To** (format `2026-12-10 13:00:00`), puis **Apply time range** ; dans Kibana, sélecteur de période › **Custom range**. Les guides en images des modules 4 et 5 montrent ces écrans.
             """),
             etape("Grafana : la tendance et le budget", r"""
             ```bash
             ./lab.sh demarrer grafana
             ```
 
-            Dans **Explore**, Prometheus, sur une période qui couvre l'incident et l'heure qui précède, type **Range** :
+            Ouvrez Grafana (http://localhost:3000), menu de gauche › **Explore**, source **Prometheus**, mode **Code**. Calez la période sur l'incident, en commençant une heure avant son début. Collez la requête, puis exécutez (bouton bleu) ; sous le champ, **Options** doit indiquer **Type: Range** :
 
             ```text
             (
@@ -120,7 +122,7 @@ M6 = module(
             ) / (1 - 0.995)
             ```
 
-            C'est la vitesse de consommation du budget sur 30 minutes. Ajoutez une seconde requête identique avec `[5m]`.
+            C'est la vitesse de consommation du budget sur 30 minutes. Pour la comparer à la même vitesse sur 5 minutes, cliquez sur **Add query** (sous la requête A) : une requête B apparaît. Collez-y la même requête en remplaçant les deux `[30m]` par `[5m]`, puis exécutez. Pour distinguer les deux courbes, réglez dans chaque requête **Options** › **Legend** › **Custom** : `30 minutes` et `5 minutes`.
             """, r"""
             La courbe sur 30 minutes monte régulièrement pendant la fenêtre et dépasse 6 dans la dernière demi-heure ; celle sur 5 minutes est plus irrégulière. Toutes deux retombent sous 1 après la fin de l'incident.
             """),
@@ -130,7 +132,9 @@ M6 = module(
             - l'heure où le **taux** d'erreurs franchit 2 % (le seuil de la règle du TP-GRA-05), c'est-à-dire une vitesse de 4 ;
             - l'heure où la vitesse sur 30 minutes dépasse **2**, en même temps que celle sur 5 minutes (une alerte à deux fenêtres, réglée pour un budget journalier).
 
-            Puis le nombre d'erreurs et le taux sur toute la fenêtre, en **Instant**, la fin de la période calée sur la fin de l'incident :
+            Survolez la courbe : l'infobulle donne l'heure et la valeur de chaque point.
+
+            Puis le nombre d'erreurs sur toute la fenêtre : calez la fin de la période sur la fin de l'incident, remplacez la requête A par celle-ci, supprimez la requête B (icône de corbeille de la requête), et dans **Options** de la requête A, choisissez **Type** : **Instant** ; la valeur s'affiche dans le tableau sous le graphique :
 
             ```text
             sum(increase(lab_http_requests_total{service="api-gateway", environment="production", status=~"5.."}[2h]))
@@ -143,7 +147,7 @@ M6 = module(
             ./lab.sh demarrer kibana
             ```
 
-            Dans **Discover**, période calée sur la fenêtre d'INC-06, mode ES|QL :
+            Cette commande arrête la branche Grafana : terminez les étapes Grafana avant. Ouvrez Kibana (http://localhost:5601), menu ☰ › **Discover**, **Query in ES|QL** (en haut à droite). Calez la période sur la fenêtre d'INC-06 (**Custom range**). Effacez l'éditeur, collez la requête, puis **Search** :
 
             ```text
             FROM lab-logs
@@ -155,7 +159,7 @@ M6 = module(
             | SORT tranche
             ```
 
-            Puis, sans `BY` pour le total de la fenêtre, et enfin les messages :
+            Le résultat s'affiche en tableau sous l'éditeur, une ligne par demi-heure. Recommencez en supprimant les lignes `BY tranche = …` et `SORT tranche` pour obtenir le total de la fenêtre, et enfin les messages :
 
             ```text
             FROM lab-logs
@@ -188,7 +192,7 @@ M6 = module(
             "Mon rapport compare Kibana, Grafana et les valeurs attendues, et explique les écarts",
         ], environnement=r"""
         - Le laboratoire installé, avec ses deux branches : on passe de l'une à l'autre avec `./lab.sh demarrer`.
-        - Les acquis des modules 4 et 5 : Discover et ES|QL, Explore et PromQL.
+        - Les acquis des modules 4 et 5 : Discover et ES|QL, Explore et PromQL. Les guides en images de ces modules (« Guide en images : Explore », « Guide en images : vues de données et Discover ») restent accessibles depuis leur sommaire.
         """, fichiers=[
             fichier("rapport-incident-inc06.md", "texte", "Modèle de rapport d'incident à compléter", MODELE_RAPPORT),
         ], solution=solution("Corrigé", r"""

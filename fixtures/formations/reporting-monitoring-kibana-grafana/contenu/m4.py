@@ -1,11 +1,13 @@
 """Module 4 : Kibana."""
 
-from outils import (approfondir, choix, encadre, etape, fiches, fichier_lab, lecon, module, pratique, question, quiz, references, scenario, solution, texte, vrai_faux)
+from outils import (approfondir, choix, diapo, diaporama, encadre, etape, fiches, fichier_lab, image, lecon, module, pratique, question, quiz, references, scenario, solution, texte, vrai_faux)
 
 AVANT_TP = r"""
 - La branche Kibana du laboratoire tourne : `./lab.sh demarrer kibana`, puis `./lab.sh verifier` jusqu'à « indexation OK ».
 - Kibana est ouvert sur http://localhost:5601 avec l'identifiant et le mot de passe écrits dans `.env` (par défaut `formation` / `formation-lab`).
 - Les horaires des incidents sont sous la main : `./lab.sh attendu`.
+- Le guide en images qui précède le TP montre chaque écran cité, avec des repères numérotés ; vous pouvez y revenir à tout moment depuis le sommaire du module.
+- Kibana 9.5 est en anglais : les noms de boutons et de menus sont écrits ici tels qu'ils apparaissent à l'écran.
 """
 
 M4 = module(
@@ -103,11 +105,88 @@ M4 = module(
             """, ["kibana-kql"]),
             references("kibana-discover", "kibana-kql"),
         ]),
+        diaporama("guide-discover", "Guide en images : vues de données et Discover", 9, [
+            diapo("kib-menu-gestion", "1. Ouvrir Stack Management", r"""
+            Menu principal de Kibana, déroulé jusqu'en bas. Repère 1 : le titre du groupe Management. Dessous : Dev Tools, Workflows, Integrations, Fleet, Osquery, Stack Monitoring, Cloud Connect, puis Stack Management (repère 2) et Streams.
+            """, r"""
+            Cliquez sur ☰, en haut à gauche, puis faites défiler le menu jusqu'en bas.
+
+            - ① le groupe **Management** ;
+            - ② **Stack Management** : la page d'administration de Kibana (vues de données, objets enregistrés, règles, connecteurs).
+            """),
+            diapo("kib-vues-de-donnees", "2. La page Data Views", r"""
+            Page Stack Management, colonne de gauche avec les sections Ingest, Data, Alerts and Insights, Cluster performance, Security et Kibana. Repère 1 : le lien Data Views, dans la section Kibana, en bas de la colonne. Au centre, la page vide « How do you want to explore your data? » avec deux cartes : Create a data view et son bouton Create data view (repère 2), et Query your data with ES|QL avec le bouton Try ES|QL.
+            """, r"""
+            - ① **Data Views**, tout en bas de la colonne de gauche (section **Kibana**) ;
+            - ② **Create data view**. Quand une vue existe déjà, la page affiche la liste des vues et un bouton **Create data view** en haut à droite.
+
+            La même colonne donne accès à **Rules** et **Connectors** (section *Alerts and Insights*) et à **Saved objects** (section *Kibana*), utilisés dans les TP suivants.
+            """),
+            diapo("kib-creer-vue", "3. Créer une vue de données", r"""
+            Volet « Create data view ». À gauche : le champ Name, rempli avec « Journaux applicatifs (lab-logs) » (repère 1) ; le champ Index pattern, avec lab-logs* (repère 2) ; la liste Timestamp field, sur @timestamp (repère 3). À droite, un bandeau vert « Your index pattern matches 1 source » et la liste Matching sources, qui contient l'index lab-logs (repère 4). En bas, le bouton bleu Save data view to Kibana (repère 5).
+            """, r"""
+            - ① **Name** : le nom affiché partout dans Kibana ;
+            - ② **Index pattern** : `lab-logs*` ;
+            - ③ **Timestamp field** : `@timestamp`, proposé d'office ;
+            - ④ à droite, la liste des index qui correspondent : si elle est vide, le motif est faux ou l'indexation n'a pas commencé (`./lab.sh verifier`) ;
+            - ⑤ **Save data view to Kibana**.
+            """),
+            diapo("kib-discover", "4. Discover", r"""
+            Discover. Repère 1 : la liste Data view, sur Journaux applicatifs (lab-logs). Repère 2 : la requête environment : "production" and status_code >= 500. Repère 3 : la période Last 24 hours. Repère 4 : Refresh. Repère 5 : No breakdown, au-dessus de l'histogramme à pics. Repère 6 : le nombre de documents, 1 591. Repère 7 : le champ service, à gauche. Repère 8 : la flèche d'ouverture de la première ligne.
+            """, r"""
+            Menu ☰ › **Discover**.
+
+            - ① **Data view** : la vue interrogée. Par défaut, Discover ouvre « All logs » : choisissez votre vue ;
+            - ② la **barre de requête** : tapez la requête KQL, puis Entrée ;
+            - ③ la **période** (diapositive 8) ;
+            - ④ **Refresh** relance la recherche ;
+            - ⑤ **No breakdown** : choisissez un champ (`service`) pour colorer les barres par valeur ;
+            - ⑥ le **nombre de documents** trouvés ;
+            - ⑦ la **liste des champs** : cliquez sur un nom pour voir ses valeurs (diapositive 6) ;
+            - ⑧ la **flèche** au début d'une ligne ouvre le document complet (diapositive 7).
+
+            Cliquer-glisser sur l'histogramme resserre la période sur la zone choisie.
+            """),
+            diapo("kib-discover-barre", "5. Discover : ES|QL, ouvrir, enregistrer", r"""
+            Haut de Discover, à droite. Repère 1 : le bouton Query in ES|QL. Repère 2 : le bouton ⋮ (trois points verticaux). Repère 3 : le bouton Save. À gauche, Share ; dessous, la période Last 24 hours et Refresh.
+            """, r"""
+            - ① **Query in ES|QL** : passe Discover en mode ES|QL (TP-KIB-02) ; **Switch to Classic** revient au mode KQL ;
+            - ② **⋮** : un menu dont **Open**, pour rouvrir une session Discover enregistrée ;
+            - ③ **Save** : enregistrer la session (requête, filtres, colonnes, tri) sous un nom.
+            """),
+            diapo("kib-discover-champ", "6. Les valeurs d'un champ", r"""
+            Discover, liste des champs à gauche. Le champ message (repère 1) est sélectionné ; une fenêtre (repère 2) affiche son titre, trois icônes (ajouter en colonne, filtrer, modifier), une description, la rubrique Top values avec « Unhandled exception while processing payment: NullPointerException in CardAuthorizer » à 100 %, « Calculated from 66 records », et un bouton Visualize.
+            """, r"""
+            - ① cliquez sur le **nom d'un champ** dans la liste de gauche ;
+            - ② la fenêtre montre ses **valeurs les plus fréquentes** (*Top values*). À droite de chaque valeur, ⊕ la transforme en filtre, ⊖ l'exclut. En haut, l'icône ⊕ ajoute le champ en **colonne** du tableau ; **Visualize** ouvre Lens.
+
+            Pour ajouter une colonne sans ouvrir la fenêtre, survolez le champ : un bouton ⊕ apparaît à droite de son nom.
+            """),
+            diapo("kib-discover-document", "7. Ouvrir un document", r"""
+            Discover avec, à droite, le volet « Document » ouvert. Repère 1 : la flèche de la première ligne du tableau, qui a ouvert le volet. Le volet a deux onglets, Table et JSON, une recherche, puis la liste Field / Value : _id, _index lab-logs, @timestamp, duration_ms 264.4, environment production, error_type UnhandledException, level error, message, route, service payment-service, status_code 500, et trace_id aa50874f1a30915ec36fafb905edf6c6 (repère 2).
+            """, r"""
+            - ① la **flèche** au début d'une ligne ouvre le volet **Document** ;
+            - ② chaque champ et sa valeur, ici le `trace_id`. Sélectionnez la valeur à la souris et copiez-la (Ctrl+C, ou Cmd+C sur Mac).
+
+            Survoler une ligne du volet affiche des boutons pour filtrer sur cette valeur ou ajouter le champ en colonne. La croix, en haut à droite du volet, le referme.
+            """),
+            diapo("kib-periode", "8. Choisir la période", r"""
+            Discover, sélecteur de période ouvert. Le champ de période est devenu une zone de saisie contenant « -24h » ; dessous, une liste (repère 1) avec les onglets Presets et Recent, et les choix Today, Yesterday, Last 1 minute, Last 15 minutes, Last 30 minutes, Last 1 hour, Last 3 hours (repère 2), puis Calendar et Custom range (repère 3). En bas, le fuseau GMT+01:00 – Europe/Paris.
+            """, r"""
+            Cliquez sur la période (le texte à côté de l'icône de calendrier).
+
+            - ① la zone devient modifiable : tapez une durée courte, comme `-24h` (24 heures) ou `-7d` (7 jours), puis Entrée ;
+            - ② ou cliquez sur une période toute faite (*Presets*) ;
+            - ③ **Custom range** : des dates de début et de fin précises, à la minute (fenêtre d'un incident).
+
+            Les dates s'affichent dans le fuseau du navigateur.
+            """),
+        ], obligatoire=False),
         pratique("tp-kib-01-explorer", "TP-KIB-01 : explorer les journaux et reconstituer INC-01", 20, r"""
         Créer les deux vues de données du laboratoire, retrouver dans Discover l'incident INC-01 (hausse des erreurs 500 de `payment-service`), en décrire la fenêtre, le volume et la cause apparente, suivre une requête de bout en bout par son `trace_id` et enregistrer la session de recherche.
         """, [
             etape("Créer les deux vues de données", r"""
-            Menu ☰ › **Stack Management** › **Data views** › **Create data view**, deux fois :
+            Diapositives 1 à 3 du guide en images : menu ☰ › **Stack Management** (tout en bas du menu) › **Data Views** (en bas de la colonne de gauche) › **Create data view**. Remplissez **Name** et **Index pattern**, vérifiez **Timestamp field**, puis **Save data view to Kibana**. Deux fois :
 
             | Name | Index pattern | Timestamp field |
             |---|---|---|
@@ -117,35 +196,35 @@ M4 = module(
             La vue des journaux compte 14 champs, celle des événements 9. `status_code` est de type *number*, `service` de type *string* (keyword).
             """),
             etape("Repérer les incidents dans l'histogramme", r"""
-            **Analytics › Discover**, vue des journaux, période **Last 24 hours**. Requête :
+            Diapositive 4 du guide en images. Menu ☰ › **Discover**. Dans la liste **Data view** (en haut à gauche), choisissez « Journaux applicatifs (lab-logs) ». Période : cliquez dessus, tapez `-24h`, Entrée. Dans la barre de requête, collez puis appuyez sur Entrée :
 
             ```text
             environment : "production" and status_code >= 500
             ```
 
-            Découpez l'histogramme par `service` (menu **No breakdown**). Comparez les pics avec la liste de `./lab.sh attendu`.
+            Cliquez sur **No breakdown**, au-dessus de l'histogramme, et choisissez `service` : les barres se colorent par service. Survolez une barre pour lire son heure et le détail par service. Comparez les pics avec la liste de `./lab.sh attendu`.
             """, r"""
             Plusieurs pics nets : celui d'INC-01 (`payment-service` et `api-gateway`), celui d'INC-03 (`customer-service`), et le plus haut, INC-05 (`api-gateway` seul). Un bruit de fond d'erreurs 500 isolées existe en dehors des incidents.
             """),
             etape("Isoler INC-01 et le chiffrer", r"""
-            Resserrez la période sur la fenêtre d'INC-01 (cliquer-glisser sur le pic, ou saisie des dates exactes dans le sélecteur de période). Ajoutez à la requête la restriction au service :
+            Resserrez la période sur la fenêtre d'INC-01 : cliquez-glissez sur le pic dans l'histogramme, ou, pour la précision, cliquez sur la période › **Custom range** et saisissez le début et la fin donnés par `./lab.sh attendu INC-01` (diapositive 8). Remplacez la requête par :
 
             ```text
             environment : "production" and status_code >= 500 and service : "payment-service"
             ```
 
-            Relevez le nombre de documents (en haut du tableau) et la valeur dominante du champ `message` (liste de gauche).
+            Relevez le nombre de documents (**Documents (N)**, au-dessus du tableau) et la valeur dominante du champ `message` : cliquez sur `message` dans la liste de gauche (diapositive 6).
             """, r"""
             Le nombre d'erreurs 500 de `payment-service` sur la fenêtre est celui que donne `./lab.sh attendu INC-01` (ligne « payment-service 500 », de l'ordre de 35). Le message est « Unhandled exception while processing payment: NullPointerException in CardAuthorizer ».
             """),
             etape("Suivre une requête de bout en bout", r"""
-            Ajoutez les colonnes `service`, `status_code`, `message` et `trace_id`. Ouvrez un document (↗), copiez son `trace_id`, puis cherchez sur 24 heures :
+            Ajoutez les colonnes `service`, `status_code`, `message` et `trace_id` : survolez chaque champ dans la liste de gauche et cliquez sur le ⊕ qui apparaît. Ouvrez un document avec la flèche au début de sa ligne (diapositive 7) et copiez la valeur de son `trace_id`. Remettez la période à `-24h`, puis cherchez :
 
             ```text
             trace_id : "collez-ici-la-valeur"
             ```
 
-            Recommencez avec le `transaction_id` du même document, dans la vue **Événements métier**.
+            Recommencez avec le `transaction_id` du même document : choisissez la vue **Événements métier (lab-events)** dans la liste **Data view** et cherchez `transaction_id : "la-valeur"`.
             """, r"""
             Deux lignes de journal partagent le `trace_id` : celle de `payment-service` (500, le message d'exception) et celle de l'`api-gateway` (500, « Upstream response relayed »). Côté événements, la transaction compte `transaction_initiee`, `contrat_cree` puis `transaction_refusee` avec le motif `erreur_technique`.
             """),
@@ -155,7 +234,7 @@ M4 = module(
             Environ une requête sur quatre en erreur (25 %), contre moins de 0,5 % en temps normal : l'incident est net.
             """),
             etape("Enregistrer la session", r"""
-            Remettez la requête de l'étape 3, gardez les colonnes, puis **Save** › « TP-KIB-01 — INC-01 erreurs de paiement ». Rouvrez-la depuis **Open** (dossier en haut de Discover) pour vérifier qu'elle restitue requête et colonnes.
+            Revenez à la vue des journaux, remettez la requête de l'étape 3, gardez les colonnes, puis **Save** (en haut à droite, diapositive 5) : titre « TP-KIB-01 — INC-01 erreurs de paiement », **Save**. Pour vérifier, ouvrez un nouvel onglet Discover (bouton **+** à côté de l'onglet en cours), puis **⋮** › **Open** et choisissez la session : elle restitue requête et colonnes.
             """, r"""
             La session rouvre la requête, les colonnes et le tri. La période n'est pas restaurée : elle suit le sélecteur.
             """),
@@ -166,8 +245,9 @@ M4 = module(
             "J'ai retrouvé les deux lignes de journal d'une même requête par son trace_id",
             "La session Discover « TP-KIB-01 » est enregistrée et se rouvre avec ses colonnes",
         ], environnement=AVANT_TP, solution=solution("Corrigé et pistes", r"""
-        - **Aucun document** : vérifiez la période (les incidents sont dans les 24 dernières heures) et l'orthographe des valeurs ; KQL respecte la casse sur les champs *keyword* (`Payment-Service` ne trouve rien).
-        - **Écart avec `./lab.sh attendu`** : les chiffres attendus portent sur l'environnement `production` et sur la fenêtre exacte de l'incident. Saisissez les dates de début et de fin dans le sélecteur (onglet *Absolute*), à la minute.
+        - **Aucun document** : vérifiez la vue choisie dans **Data view** (pas « All logs »), la période (les incidents sont dans les 24 dernières heures) et l'orthographe des valeurs ; KQL respecte la casse sur les champs *keyword* (`Payment-Service` ne trouve rien).
+        - **La liste Data view ne propose pas mes vues** : elles n'ont pas été enregistrées (bouton **Save data view to Kibana** du volet de création). Retournez dans **Stack Management** › **Data Views**.
+        - **Écart avec `./lab.sh attendu`** : les chiffres attendus portent sur l'environnement `production` et sur la fenêtre exacte de l'incident. Saisissez les dates de début et de fin dans le sélecteur (**Custom range**), à la minute.
         - **Pourquoi l'`api-gateway` compte-t-elle autant d'erreurs que `payment-service` ?** Elle relaie le statut du service appelé : chaque erreur apparaît deux fois, une par service traversé. Pour compter les erreurs « vues par les clients », on filtre sur `service : "api-gateway"` ; pour trouver leur origine, on exclut la passerelle.
         - **Requête de contrôle en ES|QL** (unité suivante) : `FROM lab-logs | WHERE service == "payment-service" AND status_code == 500 | STATS n = COUNT(*) BY message`.
         """), refs=["kibana-discover", "kibana-kql"]),
@@ -196,6 +276,8 @@ M4 = module(
             | `BUCKET(@timestamp, 5 minutes)` | Découper le temps en tranches, dans un `BY` |
             | `SORT`, `LIMIT`, `KEEP` | Trier, limiter, choisir les colonnes |
             """),
+            image("kib-esql", "Discover en mode ES|QL. En haut à gauche, le bouton bleu Search (repère 2) et la période Last 24 hours (repère 3) ; en haut à droite, Switch to Classic. Dessous, l'éditeur (repère 1) avec la fin de la requête : STATS … BY service, EVAL taux, SORT taux DESC. Résultat : un graphique en barres et trois groupes, customer-service (41 290 requêtes, 436 erreurs), payment-service (16 800, 66), contract-service (24 410, 69).",
+                  "Discover en mode ES|QL : ① l'éditeur de requête, ② Search pour l'exécuter, ③ la période."),
             texte(r"""
             ### Dans Discover
 
@@ -232,7 +314,9 @@ M4 = module(
         Utiliser ES|QL pour chiffrer trois incidents : la latence d'INC-02, la saturation d'INC-03 et ses conséquences sur la passerelle, la baisse du taux d'acceptation d'INC-04. Comparer chaque résultat aux chiffres de référence.
         """, [
             etape("Le tableau de bord de la journée en une requête", r"""
-            Discover › **Query in ES|QL**, période **Last 24 hours** :
+            1. Discover › **Query in ES|QL** (en haut à droite, diapositive 5 du guide précédent). Un éditeur de requête remplace la barre KQL.
+            2. Période : `-24h`.
+            3. Effacez le contenu de l'éditeur (Ctrl+A puis Suppr), collez la requête, puis cliquez sur le bouton bleu **Search** (ou Ctrl+Entrée) :
 
             ```text
             FROM lab-logs
@@ -425,20 +509,81 @@ M4 = module(
             """, ["kibana-dashboards"]),
             references("kibana-dashboards"),
         ]),
+        diaporama("guide-lens", "Guide en images : tableau de bord et Lens", 6, [
+            diapo("kib-tableau-ajout", "1. Ajouter un panneau", r"""
+            Tableau de bord neuf et vide, en mode édition. En haut à droite : Exit edit, Add (repère 1), ⋮ et Save (repère 4). À droite, le volet « Add to dashboard » : onglets New et From library, puis Visualization (repère 2), Visualization (query), Discover session, Maps, Alerts, Vega ; Controls avec Control (repère 3), Variable control, Time slider ; enfin Collapsible section, Markdown text, Image, Links.
+            """, r"""
+            Menu ☰ › **Dashboards** › **Create dashboard**.
+
+            - ① **Add** ouvre le volet *Add to dashboard* ;
+            - ② **Visualization** : une visualisation Lens (diapositives suivantes) ;
+            - ③ **Control** : une liste de valeurs qui filtre tout le tableau de bord ; choisissez la vue de données et le champ, puis **Save** ;
+            - ④ **Save** : enregistrer le tableau de bord.
+
+            L'onglet **From library** ajoute une visualisation déjà enregistrée. **Markdown text** ajoute un texte libre.
+            """),
+            diapo("kib-lens", "2. L'éditeur Lens", r"""
+            Éditeur Lens sur la visualisation « Latence P95 par service (ms) ». Repère 1 : la liste Data view, sur Journaux applicatifs (lab-logs). Repère 2 : la requête environment : "production" and not service : "api-gateway". Au centre, un graphique en courbes à trois séries avec deux pics. À droite : le type de graphique Line (repère 3), Horizontal axis @timestamp (repère 4), Vertical axis P95 de duration_ms (repère 5), Breakdown Top 5 values of service (repère 6). En haut à droite, Save (repère 7).
+            """, r"""
+            - ① **Data view** : la vue interrogée par ce panneau ;
+            - ② la **requête** propre au panneau (KQL) ;
+            - ③ le **type** de graphique : cliquez pour choisir *Metric*, *Line*, *Bar vertical stacked*, *Table*… ;
+            - ④ **Horizontal axis** : en général `@timestamp` ;
+            - ⑤ **Vertical axis** : la valeur calculée ; cliquez dessus pour la régler (diapositive suivante) ;
+            - ⑥ **Breakdown** : une courbe ou une couleur par valeur d'un champ ;
+            - ⑦ **Save** ; ouvert depuis un tableau de bord, le bouton s'appelle **Save and return** et ramène au tableau de bord.
+
+            Une dimension vide affiche **Add or drag-and-drop a field** : cliquez dessus pour la remplir.
+            """),
+            diapo("kib-lens-dimension", "3. Régler une dimension", r"""
+            Volet « Vertical axis » de Lens. Rubrique Method avec deux boutons : Quick function (sélectionné) et Formula (repère 3). Rubrique Functions : Average, Count, Counter rate, Cumulative sum, Differences, Last value, Maximum, Median, Minimum, Moving average, Percentile (repère 1, sélectionnée), Percentile rank, Standard deviation, Sum, Unique Count. Dessous, Field (repère 2) sur duration_ms, Percentile à 95, et Advanced. En bas, Close.
+            """, r"""
+            Cliquez sur une dimension (par exemple sous **Vertical axis**) :
+
+            - ① la **fonction** : *Count*, *Average*, *Percentile*… ;
+            - ② **Field** : le champ sur lequel elle porte ; pour *Percentile*, la valeur (95) se règle juste dessous ;
+            - ③ **Formula** : écrire un calcul (diapositive suivante).
+
+            Plus bas, **Appearance** règle le libellé (**Name**) et le format (**Value format**). **Close**, en bas, referme le volet.
+            """),
+            diapo("kib-lens-formule", "4. Une formule", r"""
+            Lens, visualisation de type Metric « Disponibilité » qui affiche 98.77 %. À droite, le volet « Primary metric » : Method sur Formula (repère 1), et le champ Formula (repère 2) qui contient 1 - count(kql='status_code >= 500') / count(). Plus bas, Appearance : Name « Disponibilité », Value format « Percent », Decimals 2.
+            """, r"""
+            - ① **Method** : **Formula** ;
+            - ② tapez la formule dans le champ ; une erreur s'affiche en rouge sous le champ tant qu'elle est incomplète.
+
+            Dans **Appearance**, juste dessous : **Name** (le libellé), **Value format** : **Percent**, **Decimals** : 2.
+            """),
+            diapo("kib-tableau-reference", "5. Le tableau de bord de référence", r"""
+            Tableau de bord « Plateforme transactionnelle — référence », hors mode édition. En haut à droite : Share, Export, ⋮, Edit ; dessous, la période Last 24 hours (repère 1). Panneaux : « Disponibilité api-gateway » à 98.77 %, « Requêtes par classe de statut » en barres empilées 2xx, 4xx, 5xx, « Latence P95 par service (ms) » en courbes, « Erreurs serveur : services et messages » en tableau (api-gateway, Upstream contract-service unavailable, 392…), et « Taux d'acceptation des transactions », en bas.
+            """, r"""
+            Le corrigé du TP, une fois importé. ① la **période** s'applique à tous les panneaux.
+
+            **Edit**, en haut à droite, passe en mode édition pour modifier ou déplacer les panneaux ; on en sort par **Exit edit** après avoir enregistré.
+            """),
+        ], obligatoire=False),
         pratique("tp-kib-03-tableau-de-bord", "TP-KIB-03 : le tableau de bord de la plateforme", 30, r"""
         Construire dans Kibana le tableau de bord « Plateforme transactionnelle » : disponibilité, requêtes par classe de statut, latence P95 par service, erreurs les plus fréquentes et taux d'acceptation des transactions, avec des contrôles et une période enregistrée. Puis le comparer au tableau de bord de référence.
         """, [
             etape("Créer le tableau de bord et ses contrôles", r"""
-            **Dashboards › Create dashboard**. **Add** › **Control** : une liste sur `environment` (vue des journaux), puis une sur `service`. Choisissez `production` dans le premier.
+            Diapositive 1 du guide en images.
+
+            1. Menu ☰ › **Dashboards** › **Create dashboard**.
+            2. **Add** › **Control**. Dans le volet : **Data view** « Journaux applicatifs (lab-logs) », **Field** `environment`, **Save**.
+            3. Recommencez avec le champ `service`.
+            4. Dans la liste **environment** qui apparaît en haut du tableau de bord, choisissez `production`.
+            5. **Save** tout de suite : titre « Plateforme transactionnelle », **Save**. Enregistrez ensuite après chaque panneau.
+            """, r"""
+            Deux listes en haut du tableau de bord ; la première vaut `production`.
             """),
             etape("Panneau 1 : disponibilité de l'api-gateway", r"""
-            **Add** › **Visualization**, vue des journaux, type **Metric**. Fonction **Formula** :
+            **Add** › **Visualization** : Lens s'ouvre (diapositive 2). **Data view** : la vue des journaux. Type de graphique : **Metric**. Cliquez sur **Add or drag-and-drop a field** sous **Primary metric**, **Method** : **Formula** (diapositive 4), et tapez :
 
             ```text
             1 - count(kql='status_code >= 500') / count()
             ```
 
-            Format **Percent**, 2 décimales, libellé « Disponibilité ». Requête du panneau : `service : "api-gateway"`. Titre du panneau : « Disponibilité api-gateway ». Ajoutez une couleur par seuil (*Color by value*) : rouge sous 99 %, orange sous 99,5 %, vert au-dessus.
+            Dans **Appearance** : **Name** « Disponibilité », **Value format** **Percent**, **Decimals** 2. Ajoutez une couleur par seuil (**Color by value** : **Dynamic**) : rouge sous 99 %, orange sous 99,5 %, vert au-dessus. **Close**. Requête du panneau, en haut de Lens : `service : "api-gateway"`. Puis **Save and return** : titre « Disponibilité api-gateway ».
             """, r"""
             Sur 24 heures, une valeur proche de la disponibilité de `./lab.sh attendu` (ligne « SLO api-gateway »), en rouge : l'objectif n'est pas tenu sur la journée.
             """),
@@ -446,31 +591,31 @@ M4 = module(
             Reprenez la démonstration de l'unité Lens : **Bar vertical stacked**, découpage **Filters** en `2xx`, `4xx`, `5xx`, requête `service : "api-gateway"`. Ou ajoutez-la depuis la bibliothèque si vous l'y avez enregistrée.
             """),
             etape("Panneau 3 : latence P95 par service", r"""
-            **Line**. Axe vertical : **Percentile** de `duration_ms`, 95. **Breakdown** : **Top values** de `service`, 5 valeurs. Requête : `not service : "api-gateway"`. Titre : « Latence P95 par service (ms) ».
+            **Add** › **Visualization**, type **Line**. **Horizontal axis** : `@timestamp`. **Vertical axis** : fonction **Percentile**, **Field** `duration_ms`, 95 (diapositive 3). **Breakdown** : **Top values** de `service`, 5 valeurs. Requête : `not service : "api-gateway"`. **Save and return**, titre « Latence P95 par service (ms) ». C'est l'écran de la diapositive 2.
             """, r"""
             Trois courbes. Les pics d'INC-02 (`contract-service`, autour d'une seconde) et d'INC-03 (`customer-service`, autour de 2 secondes) ressortent.
             """),
             etape("Panneau 4 : les erreurs serveur les plus fréquentes", r"""
-            **Table**. Lignes : **Top values** de `service`, puis **Top values** de `message.keyword` (10 valeurs). Métrique : **Count**, libellé « Erreurs ». Requête : `status_code >= 500 and not message : "relayed"` (on écarte les relais de la passerelle, qui doublent les erreurs).
+            **Add** › **Visualization**, type **Table**. **Rows** : **Top values** de `service`, puis une seconde ligne **Top values** de `message.keyword` (10 valeurs). Métrique : **Count**, libellé « Erreurs ». Requête : `status_code >= 500 and not message : "relayed"` (on écarte les relais de la passerelle, qui doublent les erreurs).
             """, r"""
             En tête : « Upstream contract-service unavailable » (INC-05, environ 580), puis les coupures de connexion d'INC-06 et l'épuisement du pool de connexions d'INC-03.
             """),
             etape("Panneau 5 : taux d'acceptation des transactions", r"""
-            Changez de vue de données dans Lens : **Événements métier (lab-events)**. Type **Line**, axe horizontal `@timestamp`, axe vertical **Formula** :
+            **Add** › **Visualization**, puis changez la **Data view** de Lens : **Événements métier (lab-events)**. Type **Line**, **Horizontal axis** `@timestamp`, **Vertical axis** en **Formula** :
 
             ```text
             count(kql='event_type : "transaction_acceptee"') / count(kql='event_type : "transaction_initiee"')
             ```
 
-            Format **Percent**. Ajoutez un calque **Reference lines** à 0,8 (« Seuil d'alerte métier »).
+            Format **Percent**. Ajoutez un calque de ligne de référence : bouton **+** en haut du panneau de configuration de droite (*Add layer*) › **Reference lines**, valeur 0,8, libellé « Seuil d'alerte métier ». **Save and return**.
             """, r"""
             Une courbe autour de 85 à 90 %, qui plonge sous la ligne de référence pendant INC-04 (autour de 60 %) et tombe à 0 pendant INC-05, où aucune transaction n'aboutit.
             """),
             etape("Mettre en page et enregistrer", r"""
-            Placez les indicateurs de synthèse en haut, les courbes au milieu, le tableau en bas. **Save** › « Plateforme transactionnelle », **Store time with dashboard** coché, période **Last 24 hours**.
+            Déplacez les panneaux en les saisissant par leur titre, redimensionnez-les par leur coin inférieur droit : les indicateurs de synthèse en haut, les courbes au milieu, le tableau en bas. Période : `-24h`. **Save** : cochez **Store time with dashboard**, puis **Save**. **Exit edit** pour quitter le mode édition.
             """),
             etape("Comparer avec la référence", r"""
-            Téléchargez `solutions/kibana/plateforme-transactionnelle.ndjson` (ci-dessus). **Stack Management › Saved objects › Import**, choisissez le fichier, option **Check for existing objects** › **Automatically overwrite conflicts**. Ouvrez « Plateforme transactionnelle — référence » et comparez panneau par panneau.
+            Téléchargez `solutions/kibana/plateforme-transactionnelle.ndjson` (bouton de téléchargement du fichier, ci-dessus). Menu ☰ › **Stack Management** › **Saved objects** (section *Kibana*) › **Import** : cliquez dans la zone **Select a file to import** et choisissez le fichier, gardez **Check for existing objects** › **Automatically overwrite conflicts**, puis **Import** et **Done**. Le guide en images du TP-KIB-05 montre ces écrans. Ouvrez **Dashboards** › « Plateforme transactionnelle — référence » (diapositive 5) et comparez panneau par panneau.
             """, r"""
             L'import crée deux vues de données (identifiants `lab-logs` et `lab-events`), deux sessions Discover, cinq visualisations et le tableau de bord de référence. Vos valeurs et les siennes concordent.
             """),
@@ -497,7 +642,7 @@ M4 = module(
             - un **[[connecteur]]** (*connector*) : une destination (un index, le journal du serveur Kibana, un e-mail, un webhook, une messagerie selon la licence) ;
             - une **action** : ce que la règle envoie au connecteur, et quand (à chaque vérification, au changement d'état, par résumé).
 
-            Les règles se gèrent dans **Stack Management › Alerts and Insights › Rules** ; les connecteurs, juste en dessous, dans **Connectors**.
+            Les règles se gèrent dans **Stack Management › Alerts and Insights › Rules** ; les connecteurs, juste en dessous, dans **Connectors**. Le formulaire d'une règle Elasticsearch query est une page en trois étapes : **Definition** (la requête, le seuil, la fréquence), **Actions** (les connecteurs à prévenir), **Details** (le nom de la règle, tout en bas), puis **Create rule**.
             """),
             texte(r"""
             ### Deux types de règles pour commencer
@@ -517,42 +662,107 @@ M4 = module(
             Dans le laboratoire, la licence gratuite limite les connecteurs à **Index** (écrire un document dans un index Elasticsearch) et **Server log** (écrire dans le journal de Kibana). C'est suffisant pour apprendre : un index d'alertes se consulte dans Discover et peut alimenter un tableau de bord d'historique des alertes. En production, on branche en plus la messagerie ou l'outil de gestion des incidents.
             """, "Licence gratuite"),
             encadre("exemple", r"""
-            1. **Connectors › Create connector › Index** : nom « Index lab-alertes », index `lab-alertes`, champ de temps `@timestamp` activé.
-            2. **Rules › Create rule › Elasticsearch query**. Nom « Passerelle : erreurs 5xx ».
-            3. Type de requête **KQL or Lucene**, vue des journaux, requête `service : "api-gateway" and status_code >= 500`.
-            4. Condition : *IS ABOVE* `20`, *FOR THE LAST* `5 minutes`. Vérification toutes les `1 minute`.
-            5. Action : connecteur « Index lab-alertes », fréquence *On status changes*, document :
+            1. **Connectors › Create connector**, cherchez « Index », carte **Index** : **Connector name** « Index lab-alertes », **Index** `lab-alertes`, **Save**.
+            2. **Rules › Create rule**, cherchez « Elasticsearch query », cliquez sur la carte.
+            3. **Definition** : type de requête **KQL or Lucene**, vue des journaux, requête `service : "api-gateway" and status_code >= 500`.
+            4. Condition : *IS ABOVE* `20`, *FOR THE LAST* `5 minutes`. Vérification toutes les `1 minute` (**Rule schedule**).
+            5. **Actions** › **Add action** : connecteur « Index lab-alertes », fréquence *On status changes*, document :
 
             ```json
             {"@timestamp": "{{date}}", "regle": "{{rule.name}}", "message": "{{context.message}}"}
             ```
 
-            6. `./lab.sh scenario INC-05`. En une à deux minutes, la règle passe à *Active* ; un document apparaît dans `lab-alertes`, avec un message du type « Document count is 45 in the last 5m… Alert when greater than 20 ».
+            6. **Details** › **Rule name** « Passerelle : erreurs 5xx », puis **Create rule**.
+            7. `./lab.sh scenario INC-05`. En une à deux minutes, la règle passe à *Active* ; un document apparaît dans `lab-alertes`, avec un message du type « Document count is 45 in the last 5m… Alert when greater than 20 ».
             """, "Démonstration : alerter sur les erreurs de la passerelle"),
             approfondir("Fréquence des actions et bruit", r"""
             Une règle vérifiée chaque minute peut envoyer une action à chaque vérification : soixante notifications par heure pour un seul incident. Les fréquences *On status changes* (au passage à actif, puis au retour à la normale) ou *On custom action intervals* (par exemple une fois par heure tant que c'est actif) limitent ce bruit. Les **maintenance windows** et la mise en sommeil (*snooze*) d'une règle font taire les alertes pendant une intervention prévue, sans désactiver la règle.
             """, ["kibana-alerting"]),
             references("kibana-alerting"),
         ]),
+        diaporama("guide-alertes-kibana", "Guide en images : connecteur et règles d'alerte Kibana", 7, [
+            diapo("kib-connecteur", "1. Le connecteur Index", r"""
+            Volet « Index connector » (Index data into Elasticsearch), compatibilité Alerting Rules et Security Solution. Champ Connector name, rempli avec « Index lab-alertes » (repère 1) ; champ Connector ID, index-lab-alertes ; rubrique Connector settings, Write to index, liste Index sur lab-alertes (repère 2). En bas : Back, Save & test et le bouton bleu Save (repère 3).
+            """, r"""
+            Menu ☰ › **Stack Management** › **Connectors** (section *Alerts and Insights*) › **Create connector**. Dans la fenêtre, tapez « Index » dans la recherche et cliquez sur la carte **Index**.
+
+            - ① **Connector name** : « Index lab-alertes » ;
+            - ② **Index** : tapez `lab-alertes`, puis cliquez sur la proposition `lab-alertes` qui apparaît sous le champ ;
+            - ③ **Save**.
+
+            Si Kibana propose l'interrupteur **Define time field for each document**, activez-le et choisissez `@timestamp`.
+            """),
+            diapo("kib-regle-type", "2. Choisir le type de règle", r"""
+            Fenêtre « Create new rule », par-dessus la page Rules. Boutons Rule type (sélectionné) et Template. La recherche contient « Elasticsearch query » (repère 1) ; un seul résultat, la carte Elasticsearch query, « Alert when matches are found during the latest query run », STACK ALERTS (repère 2).
+            """, r"""
+            **Stack Management** › **Rules** › **Create rule**.
+
+            - ① tapez « Elasticsearch query » dans la recherche ;
+            - ② cliquez sur la carte **Elasticsearch query**.
+
+            Kibana ouvre le formulaire de la règle, une page entière. Il commence par demander le type de requête : **KQL or Lucene**, **Query DSL** ou **ES|QL**.
+            """),
+            diapo("kib-regle-requete", "3. Étape Definition, en KQL", r"""
+            Formulaire « Elasticsearch query rule », étape 1 Definition. Repère 1 : le type de requête choisi, KQL or Lucene. Repère 2 : DATA VIEW Journaux applicatifs (lab-logs). Repère 3 : la requête service : "api-gateway" and status_code >= 500. Puis les expressions WHEN count(), OVER all documents, IS ABOVE 1000 (repère 4), FOR THE LAST 5 minutes (repère 5), SIZE 100. Repère 6 : Test query. Repère 7 : Rule schedule, Every 1 minute.
+            """, r"""
+            - ① le type de requête choisi ; la croix rouge, à droite, permet d'en changer ;
+            - ② **DATA VIEW** : cliquez et choisissez la vue des journaux ;
+            - ③ la requête KQL ;
+            - ④ **IS ABOVE** : cliquez sur l'expression ; une petite fenêtre permet de taper le seuil (`20`) ;
+            - ⑤ **FOR THE LAST** : la fenêtre de temps (`5 minutes`) ;
+            - ⑥ **Test query** : affiche combien de documents la requête trouve maintenant ;
+            - ⑦ **Rule schedule** : la fréquence de vérification (**Every** `1` **minute**).
+            """),
+            diapo("kib-regle-esql", "4. Étape Definition, en ES|QL", r"""
+            Même formulaire avec le type ES|QL. Repère 1 : l'éditeur, qui contient la requête FROM lab-events, WHERE environment == "production", STATS initiees et refusees, EVAL taux_refus, WHERE initiees >= 10 AND taux_refus > 25. Repère 2 : Test query. Repère 3 : Select a time field, liste vide (« Select a field »). Puis Select alert group, avec « Create an alert if matches are found » coché. Repère 4 : Set the time window, 5 minutes. Dessous, Rule schedule, Every 1 minute.
+            """, r"""
+            - ① l'**éditeur ES|QL** : collez la requête ;
+            - ② **Test query** : la requête doit s'exécuter sans erreur (en temps normal, elle ne renvoie aucune ligne) ;
+            - ③ **Select a time field** : choisissez `@timestamp` dans la liste. Tant qu'il manque, l'étape reste marquée d'une croix rouge ;
+            - ④ **Set the time window** : tapez `15`, unité **minutes**.
+
+            Gardez **Create an alert if matches are found** : l'alerte se déclenche dès que la requête renvoie au moins une ligne.
+            """),
+            diapo("kib-regle-fin", "5. Actions, nom et création", r"""
+            Bas du formulaire. Étape 2 Actions : « Add an action, Optional » et le bouton Add action (repère 1). Étape 3 Details : le champ Rule name, prérempli avec « Elasticsearch query rule » (repère 2), Tags, Investigation guide et Related dashboards. Tout en bas à droite, le bouton Create rule (repère 3), à côté de Show request ; à gauche, Cancel.
+            """, r"""
+            - ① **Add action** : choisissez le connecteur « Index lab-alertes », puis réglez la fréquence (*On status changes*) et le document à écrire ;
+            - ② **Rule name** : remplacez le nom proposé par celui du TP ;
+            - ③ **Create rule**.
+
+            Le bouton **Create rule** reste grisé tant qu'une étape porte une croix rouge : remontez la page pour voir ce qui manque.
+            """),
+        ], obligatoire=False),
         pratique("tp-kib-04-alertes", "TP-KIB-04 : alerter sur INC-05 et sur le taux de refus", 20, r"""
         Créer un connecteur vers un index d'alertes, deux règles (indisponibilité vue par la passerelle, et hausse des refus métier), les déclencher en rejouant INC-05 et INC-04, puis consulter l'historique des alertes dans Discover.
         """, [
             etape("Créer le connecteur", r"""
-            **Stack Management › Connectors › Create connector › Index**. Nom « Index lab-alertes », index `lab-alertes`, **Define time field for each document** activé (champ `@timestamp`).
+            Diapositive 1 du guide en images. Menu ☰ › **Stack Management** › **Connectors** › **Create connector**, recherche « Index », carte **Index**. **Connector name** « Index lab-alertes » ; **Index** : tapez `lab-alertes` et cliquez sur la proposition ; si l'interrupteur **Define time field for each document** est proposé, activez-le avec `@timestamp`. **Save**.
+            """, r"""
+            Le connecteur « Index lab-alertes » apparaît dans la liste des connecteurs.
             """),
             etape("Règle 1 : passerelle en erreur", r"""
-            **Rules › Create rule › Elasticsearch query**, nom « Passerelle : erreurs 5xx », comme dans la démonstration : requête `service : "api-gateway" and status_code >= 500`, plus de 20 documents sur 5 minutes, vérification chaque minute. Action vers « Index lab-alertes », fréquence **On status changes**, document :
+            Diapositives 2, 3 et 5 du guide en images.
+
+            1. **Stack Management** › **Rules** › **Create rule**, recherche « Elasticsearch query », carte **Elasticsearch query**.
+            2. Type de requête : **KQL or Lucene**.
+            3. **DATA VIEW** : « Journaux applicatifs (lab-logs) ». Requête : `service : "api-gateway" and status_code >= 500`.
+            4. **IS ABOVE** : `20` ; **FOR THE LAST** : `5 minutes` ; **Rule schedule** : **Every** `1` **minute**.
+            5. **Add action** : connecteur « Index lab-alertes ». Fréquence (**Action frequency**) : **On status changes**. Dans le champ **Document to index**, collez :
 
             ```json
             {"@timestamp": "{{date}}", "regle": "{{rule.name}}", "etat": "actif", "message": "{{context.message}}"}
             ```
 
-            Ajoutez une seconde action pour le groupe **Recovered**, avec `"etat": "retabli"`.
+            6. **Add action** une seconde fois, même connecteur ; dans la liste **Run when**, choisissez **Recovered**, et collez le même document avec `"etat": "retabli"`.
+            7. **Rule name** (étape 3, en bas) : « Passerelle : erreurs 5xx ». **Create rule**.
+            """, r"""
+            La règle apparaît dans la liste **Rules**, à l'état *OK* tant que la passerelle va bien.
             """),
             etape("Règle 2 : taux de refus métier, en ES|QL", r"""
             Un nombre de refus dépend de l'heure (la nuit, il y a peu de transactions) ; un **taux** de refus, non. Une règle Elasticsearch query peut reposer sur une requête ES|QL : elle se déclenche dès que la requête renvoie au moins une ligne.
 
-            **Create rule › Elasticsearch query**, nom « Souscription : taux de refus anormal », type de requête **ES|QL** :
+            **Create rule** › **Elasticsearch query** (diapositive 4 du guide en images), type de requête **ES|QL**. Dans l'éditeur, collez :
 
             ```text
             FROM lab-events
@@ -563,7 +773,7 @@ M4 = module(
             | WHERE initiees >= 10 AND taux_refus > 25
             ```
 
-            Champ de temps `@timestamp`, fenêtre de 15 minutes, vérification chaque minute. Même action vers l'index, avec `"regle": "{{rule.name}}"`.
+            **Test query** (aucune ligne en temps normal) ; **Select a time field** : `@timestamp` ; **Set the time window** : `15` minutes ; **Rule schedule** : chaque minute. **Add action** vers « Index lab-alertes », **On status changes**, avec le même document que la règle 1. **Rule name** « Souscription : taux de refus anormal », **Create rule**.
             """, r"""
             En temps normal, la plateforme refuse environ 10 % des transactions : la requête ne renvoie rien. Pendant INC-04, le taux dépasse 35 %. La condition `initiees >= 10` évite qu'une poignée de transactions nocturnes suffise à déclencher l'alerte.
             """),
@@ -572,7 +782,7 @@ M4 = module(
             ./lab.sh scenario INC-05
             ```
 
-            Ouvrez **Rules** et attendez une à deux minutes (bouton de rafraîchissement de la liste).
+            Ouvrez **Stack Management** › **Rules** et attendez une à deux minutes ; la colonne d'état (**Last response**) se met à jour quand on recharge la page (F5).
             """, r"""
             « Passerelle : erreurs 5xx » passe à **Active**. La règle 2 s'active aussi : pendant INC-05, aucun contrat ne peut être créé et chaque transaction est refusée pour `erreur_technique`.
             """),
@@ -590,7 +800,7 @@ M4 = module(
             La règle 1 passe à *Recovered* ; seule la règle 2 se déclenche avec INC-04 : la plateforme répond normalement, mais refuse trop.
             """),
             etape("Consulter l'historique", r"""
-            Créez une vue de données `lab-alertes*` (champ de temps `@timestamp`) et ouvrez-la dans Discover avec les colonnes `regle`, `etat`, `message`. Terminez par `./lab.sh scenario NORMAL`.
+            **Stack Management** › **Data Views** › **Create data view** : **Name** « Alertes », **Index pattern** `lab-alertes*`, **Timestamp field** `@timestamp`, **Save data view to Kibana**. Ouvrez Discover, choisissez la vue « Alertes », période `-24h`, et ajoutez les colonnes `regle`, `etat`, `message`. Terminez par `./lab.sh scenario NORMAL`.
             """, r"""
             Un document par changement d'état : la règle 1 active puis rétablie, la règle 2 active pendant INC-05 et pendant INC-04.
             """),
@@ -625,11 +835,33 @@ M4 = module(
             """, ["kibana-saved-objects"]),
             references("kibana-saved-objects"),
         ]),
+        diaporama("guide-objets-kibana", "Guide en images : exporter et importer des objets", 3, [
+            diapo("kib-objets", "1. La page Saved objects", r"""
+            Page « Saved Objects ». En haut à droite : Refresh, Import (repère 3) et Export 13 objects. Une recherche, les filtres Type et Tags, Delete et Export (repère 2). Le tableau liste les objets : vues de données, visualisations (Disponibilité api-gateway, Latence P95 par service…) et, en bas, « Plateforme transactionnelle — référence », dont la case est cochée (repère 1).
+            """, r"""
+            Menu ☰ › **Stack Management** › **Saved objects** (section *Kibana*).
+
+            - ① cochez les objets à exporter (la case au début de la ligne) ;
+            - ② **Export** : une fenêtre propose **Include related objects** (laissez-le activé), puis **Export** télécharge le fichier `.ndjson` ;
+            - ③ **Import** : charger un fichier `.ndjson` (diapositive suivante).
+
+            **Export N objects**, en haut à droite, exporte tous les objets d'un coup.
+            """),
+            diapo("kib-objets-import", "2. Importer", r"""
+            Volet « Import saved objects ». Repère 1 : la zone Select a file to import, avec une flèche et le mot Import. Rubrique Import options : Check for existing objects, sélectionné, avec deux sous-choix, Automatically overwrite conflicts (repère 2, sélectionné) et Request action on conflict ; puis Create new objects with random IDs. En bas : Cancel et le bouton Import (repère 3).
+            """, r"""
+            - ① cliquez dans la zone et choisissez le fichier `.ndjson` (ou glissez-le dessus) ;
+            - ② **Automatically overwrite conflicts** : un objet de même identifiant est remplacé, ce qui restaure exactement l'état exporté ;
+            - ③ **Import**, puis **Done** sur le compte rendu.
+
+            **Create new objects with random IDs** crée des copies au lieu d'écraser : utile pour importer un objet d'un collègue sans toucher au vôtre.
+            """),
+        ], obligatoire=False),
         pratique("tp-kib-05-exporter", "TP-KIB-05 : exporter, tout effacer, réimporter", 12, r"""
         Faire l'aller-retour complet de la configuration as code dans Kibana : exporter votre tableau de bord et ses dépendances, réinitialiser Elasticsearch et Kibana, puis tout restaurer par import.
         """, [
             etape("Exporter", r"""
-            **Stack Management › Saved objects**. Cochez votre tableau de bord « Plateforme transactionnelle » et votre session « TP-KIB-01 ». **Export**, **Include related objects** activé. Enregistrez le fichier dans le dossier du laboratoire, par exemple `sauvegardes/kibana-tp.ndjson`.
+            Diapositive 1 du guide en images. Menu ☰ › **Stack Management** › **Saved objects**. Cochez votre tableau de bord « Plateforme transactionnelle » et votre session « TP-KIB-01 — INC-01 erreurs de paiement » (tapez une partie du nom dans la recherche pour les retrouver). **Export**, **Include related objects** activé, **Export**. Le fichier `export.ndjson` arrive dans votre dossier de téléchargements : déplacez-le dans le dossier du laboratoire, sous `sauvegardes/kibana-tp.ndjson` (créez le dossier `sauvegardes`).
 
             Ouvrez le fichier dans un éditeur de texte : repérez la ligne `"type":"dashboard"` et son champ `panelsJSON`, puis les lignes `"type":"lens"` et `"type":"index-pattern"`.
             """),
@@ -644,7 +876,7 @@ M4 = module(
             Kibana repart de zéro : plus aucune vue de données, plus de tableau de bord. Les données des journaux, elles, ont été réindexées.
             """),
             etape("Réimporter", r"""
-            **Saved objects › Import**, votre fichier `kibana-tp.ndjson`. Ouvrez le tableau de bord.
+            Reconnectez-vous ; si Kibana affiche de nouveau « Welcome to Elastic », cliquez sur **Explore on my own**. Puis diapositive 2 du guide en images : menu ☰ › **Stack Management** › **Saved objects** › **Import**, choisissez `sauvegardes/kibana-tp.ndjson`, **Automatically overwrite conflicts**, **Import**, **Done**. Ouvrez le tableau de bord depuis **Dashboards**.
             """, r"""
             Le tableau de bord, ses visualisations et ses vues de données sont revenus à l'identique, avec les mêmes identifiants.
             """),

@@ -86,7 +86,7 @@
   {
    "id": 2,
    "type": "stat",
-   "title": "Scénario INC-05 actif ?",
+   "title": "État des services",
    "datasource": {
     "type": "prometheus",
     "uid": "lab-prometheus"

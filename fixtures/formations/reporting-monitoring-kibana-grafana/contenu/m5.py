@@ -1,11 +1,12 @@
 """Module 5 : Grafana."""
 
-from outils import (approfondir, association, choix, encadre, etape, fiches, fichier_lab, lecon, module, pratique, question, quiz, references, scenario, solution, texte, vrai_faux)
+from outils import (approfondir, association, choix, diapo, diaporama, encadre, etape, fiches, fichier_lab, lecon, module, pratique, question, quiz, references, scenario, solution, texte, vrai_faux)
 
 AVANT_TP = r"""
 - La branche Grafana du laboratoire tourne : `./lab.sh demarrer grafana`, puis `./lab.sh verifier` jusqu'à quatre « OK ».
 - Grafana est ouvert sur http://localhost:3000 avec l'identifiant et le mot de passe écrits dans `.env` (par défaut `formation` / `formation-lab`).
 - Les horaires des incidents sont sous la main : `./lab.sh attendu`.
+- Le guide en images qui précède le TP montre chaque écran cité, avec des repères numérotés ; vous pouvez y revenir à tout moment depuis le sommaire du module.
 """
 
 M5 = module(
@@ -67,11 +68,47 @@ M5 = module(
             """, ["prometheus-start"]),
             references("grafana-explore", "grafana-provisioning"),
         ]),
+        diaporama("guide-explore", "Guide en images : Explore", 4, [
+            diapo("gra-explore-prometheus", "1. Explore, avec une requête PromQL", r"""
+            Explore de Grafana. Repère 1 : la source, Prometheus. Repère 2 : Builder ou Code, sur Code. Repère 3 : le champ de requête, sum by (service) (rate(lab_http_requests_total…)). Repère 4 : le bouton bleu d'exécution. Repère 5 : la période (horloge). Repère 6 : Split. Repère 7 : Add. Repère 8 : Query history. Dessous, quatre courbes, une par service, sur 24 heures.
+            """, r"""
+            Dans le menu de gauche, cliquez sur **Explore** (icône de boussole).
+
+            - ① la **source** interrogée : cliquez et choisissez **Prometheus** (métriques) ou **Loki** (journaux) ;
+            - ② **Code** : écrire la requête soi-même (**Builder** la construit avec des listes) ;
+            - ③ le **champ de requête** : collez-y la requête du TP ;
+            - ④ le bouton bleu (flèche circulaire) **exécute** la requête ; **Maj + Entrée** dans le champ fait de même ;
+            - ⑤ la **période** : sur un écran étroit, Grafana n'affiche que l'horloge ; cliquez dessus pour choisir **Last 24 hours** ;
+            - ⑥ **Split** ouvre un second volet à droite ;
+            - ⑦ **Add** › **Add to dashboard** envoie la requête vers un tableau de bord ;
+            - ⑧ **Query history** : les requêtes déjà lancées, que l'on peut marquer d'une étoile.
+
+            Pour resserrer la période, cliquez-glissez horizontalement sur le graphique.
+            """),
+            diapo("gra-explore-split", "2. Deux volets : métriques à gauche, journaux à droite", r"""
+            Explore en deux volets. À gauche, la source Prometheus (repère 1) et la requête up{job="lab"} : quatre séries à 1, avec un creux à 0 d'une des séries. À droite, la source Loki (repère 2) et la requête {job="lab-app", service="api-gateway"} |= "unavailable" (repère 3), avec l'histogramme « Logs volume » qui montre un bloc de lignes en rouge et la liste des lignes de journal. Repère 4 : le sélecteur de période du volet gauche, synchronisé avec celui de droite.
+            """, r"""
+            Après **Split**, chaque volet a sa propre source et sa propre requête :
+
+            - ① à gauche, **Prometheus** ;
+            - ② à droite, cliquez sur la liste des sources du nouveau volet et choisissez **Loki** (sur un écran étroit, la liste n'affiche que le logo de la source) ;
+            - ③ la requête LogQL du volet droit ;
+            - ④ les deux volets partagent la **même période** : un cliquer-glisser sur un graphique resserre les deux.
+
+            Dans la liste des journaux (en bas à droite), cliquez sur une ligne pour afficher tous ses champs. la croix en haut du volet droit (infobulle *Close split pane*) referme le second volet.
+            """),
+        ], obligatoire=False),
         pratique("tp-gra-01-explorer", "TP-GRA-01 : explorer métriques et journaux", 15, r"""
         Prendre en main Explore : afficher le trafic et la disponibilité des services, retrouver INC-01 et INC-05 dans les métriques puis dans les journaux, et garder ses requêtes utiles.
         """, [
             etape("Le trafic des quatre services", r"""
-            **Explore**, source **Prometheus**, mode **Code**, **Last 24 hours** :
+            Diapositive 1 du guide en images :
+
+            1. Menu de gauche › **Explore**.
+            2. Liste des sources, en haut à gauche (repère ①) : **Prometheus**.
+            3. À droite de l'éditeur, cliquez sur **Code** (repère ②).
+            4. Période (repère ⑤) : **Last 24 hours**.
+            5. Collez la requête dans le champ (repère ③), puis cliquez sur le bouton bleu (repère ④) :
 
             ```text
             sum by (service) (rate(lab_http_requests_total{environment="production"}[$__rate_interval]))
@@ -84,26 +121,30 @@ M5 = module(
             sum by (service) (rate(lab_http_requests_total{environment="production", status=~"5.."}[$__rate_interval]))
             ```
 
-            Repérez le pic de `payment-service` et comparez son horaire avec INC-01 dans `./lab.sh attendu`.
+            Remplacez la requête précédente dans le même champ, puis exécutez. Repérez le pic de `payment-service` (survolez la courbe : une infobulle donne l'heure et la valeur) et comparez son horaire avec INC-01 dans `./lab.sh attendu`.
             """),
             etape("Les journaux d'INC-01", r"""
-            **Split**, volet de droite sur **Loki** :
+            Diapositive 2 du guide en images : cliquez sur **Split** (repère ⑥ de la diapositive 1). Dans le nouveau volet de droite, choisissez la source **Loki**, cliquez sur **Code**, collez la requête et exécutez :
 
             ```text
             {job="lab-app", service="payment-service"} | json | status_code >= 500
             ```
 
-            Resserrez la période sur le pic de gauche. Ouvrez une ligne : Grafana affiche tous ses champs JSON.
+            Resserrez la période sur le pic : dans le graphique de gauche, cliquez-glissez de part et d'autre du pic ; les deux volets suivent. Dans la liste des journaux à droite, cliquez sur une ligne : Grafana affiche tous ses champs JSON.
             """, r"""
             Les lignes portent le message « Unhandled exception while processing payment: NullPointerException in CardAuthorizer » ; l'histogramme des journaux a la même forme que le pic d'erreurs à gauche.
             """),
             etape("INC-05 dans les deux sources", r"""
-            À gauche, `up{job="lab"}` ; à droite, `{job="lab-app", service="api-gateway"} |= "unavailable"`, sur 24 heures. Resserrez sur le creux de `contract-service`.
+            À gauche, `up{job="lab"}` ; à droite, `{job="lab-app", service="api-gateway"} |= "unavailable"`, sur 24 heures (période : **Last 24 hours**). Resserrez sur le creux de `contract-service` : c'est exactement l'écran de la diapositive 2.
             """, r"""
             Le creux de `up` dure 15 minutes, exactement la fenêtre d'INC-05 ; les journaux de la passerelle montrent des erreurs 502 pendant ce temps.
             """),
             etape("Garder ses requêtes", r"""
-            Ouvrez **Query history** : vos requêtes y sont. Marquez d'une étoile les deux plus utiles. Puis, sur la requête du trafic, **Add** › **Add to dashboard** › **New dashboard** › **Open dashboard** : Grafana crée un tableau de bord avec ce panneau. Enregistrez-le dans le dossier *Laboratoire*, sous le nom « TP-GRA-01 — brouillon ».
+            1. Fermez le volet de droite : la croix en haut du volet (infobulle *Close split pane*).
+            2. Cliquez sur **Query history** (repère ⑧) : vos requêtes y sont, de la plus récente à la plus ancienne. Marquez d'une étoile (☆) les deux plus utiles, puis refermez l'historique.
+            3. Remettez la requête du trafic (étape 1) et exécutez-la.
+            4. **Add** (repère ⑦) › **Add to dashboard**. Dans la fenêtre, gardez **New dashboard**, puis cliquez sur **Open dashboard** : Grafana ouvre un tableau de bord neuf avec ce panneau.
+            5. Cliquez sur **Save** (en haut à droite). **Title** : « TP-GRA-01 — brouillon » ; **Folder** : **Laboratoire** ; puis **Save**.
             """),
         ], [
             "J'ai affiché le débit des quatre services en requêtes par seconde",
@@ -112,6 +153,8 @@ M5 = module(
             "J'ai envoyé une requête d'Explore vers un nouveau tableau de bord",
         ], environnement=AVANT_TP, solution=solution("Pistes", r"""
         - **`No data`** : vérifiez la source choisie (une requête PromQL ne marche pas sur Loki, et inversement) et la période.
+        - **Je ne trouve pas le sélecteur de période** : sur un écran étroit, Grafana le réduit à une horloge, à gauche de la flèche circulaire. Élargissez la fenêtre ou cliquez sur l'horloge.
+        - **Le champ de requête n'accepte pas le collage** : vous êtes en mode **Builder**. Cliquez sur **Code**, à droite de l'éditeur.
         - **`parse error`** dans Loki : un sélecteur de flux `{…}` est obligatoire au début de toute requête LogQL, avec au moins une étiquette.
         - **Pourquoi `$__rate_interval` ?** C'est une variable de Grafana qui choisit une fenêtre adaptée à la période affichée et à l'intervalle de lecture de Prometheus. Elle évite les courbes vides ou hachées. Détails dans l'unité suivante.
         """, ["grafana-explore"]), refs=["grafana-explore"]),
@@ -385,9 +428,9 @@ M5 = module(
             texte(r"""
             ### Créer et modifier
 
-            **Dashboards › New › New dashboard**. Grafana 13 ouvre un volet d'édition à droite : **Add › Panel** pour un panneau, **Add row** ou **Add tab** pour regrouper, **Variable** pour ajouter une variable. Sur un tableau de bord existant, le bouton **Edit** (en haut à droite) passe en mode édition ; survolez un panneau, menu ⋮ › **Edit** (ou touche `e`) pour ouvrir l'éditeur du panneau.
+            **Dashboards**, bouton bleu **New** en haut à droite, **New dashboard**. Grafana 13.4 ouvre un tableau de bord vide et, à droite, un volet **Add** : **Panel** pour un panneau, **Add row** ou **Add tab** pour regrouper, **Variable** pour ajouter une variable. Sur un tableau de bord existant, le bouton **Edit** (en haut à droite) passe en mode édition ; survolez un panneau, menu ⋮ › **Edit** (ou touche `e`) pour ouvrir l'éditeur du panneau.
 
-            L'éditeur de panneau a trois zones : l'aperçu en haut, les requêtes en bas, les options à droite, dont le choix de la **visualisation**.
+            Un panneau neuf est vide : cliquez sur **Configure visualization** pour ouvrir l'**éditeur de panneau**. Il a trois zones : l'aperçu en haut à gauche, la requête en bas, et à droite le choix de la **visualisation** (onglet **All visualizations**), puis ses options. **Back** revient au tableau de bord ; **Save** l'enregistre.
 
             | Visualisation | Pour |
             |---|---|
@@ -410,41 +453,126 @@ M5 = module(
 
             ### Les variables
 
-            Une variable de type **Query** lit ses valeurs dans une source : `label_values(lab_http_requests_total, service)`. On l'utilise dans les requêtes sous la forme `$service`. Avec **Multi-value** et **Include All option**, on écrit le filtre en expression régulière : `service=~"$service"`.
+            Une variable de type **Query** lit ses valeurs dans une source : `label_values(lab_http_requests_total, service)`. On l'utilise dans les requêtes sous la forme `$service`. Avec **Multi-value** et **Include All value**, on écrit le filtre en expression régulière : `service=~"$service"`.
+
+            Dans Grafana 13.4, la requête d'une variable se saisit dans une fenêtre à part : volet **Add** › **Variable** › **Query** ; dans le volet, **Name** et **Label**, puis **Open variable editor** ; dans la fenêtre, **Target data source** : Prometheus, **Query type** : **Classic query**, la requête, **Run query** pour voir les valeurs trouvées, et **Apply**.
 
             Une variable rend un tableau de bord réutilisable : un seul tableau de bord pour les quatre services et les deux environnements, au lieu de huit copies.
             """),
             encadre("exemple", r"""
-            1. **New dashboard** › **Variable** : type **Query**, nom `environnement`, source Prometheus, requête `label_values(lab_http_requests_total, environment)`. Enregistrer la variable, puis revenir au tableau de bord : une liste apparaît en haut.
-            2. **Add › Panel**. Requête, en mode Code, type **Instant** :
+            1. **New dashboard**, volet **Add** › **Variable** › **Query**. **Name** : `environnement`. **Open variable editor** : **Target data source** Prometheus, **Query type** **Classic query**, requête `label_values(lab_http_requests_total, environment)`, **Run query** (deux valeurs : `production` et `staging`), **Apply**. Une liste « environnement » apparaît en haut du tableau de bord.
+            2. Volet **Add** (bouton **+** en haut de la barre de droite, si le volet s'est refermé) › **Panel**, puis **Configure visualization**. Source **Prometheus**, **Code**, requête ci-dessous ; sous le champ, cliquez sur **Options** et choisissez **Type** : **Instant** :
 
             ```text
             1 - (sum(increase(lab_http_requests_total{service="api-gateway", environment="$environnement", status=~"5.."}[$__range]))
                  / sum(increase(lab_http_requests_total{service="api-gateway", environment="$environnement"}[$__range])))
             ```
 
-            3. Visualisation **Stat**. **Unit** : `Percent (0.0-1.0)`, **Decimals** : 2. **Thresholds** : rouge par défaut, orange à 0.99, vert à 0.995. Titre : « Disponibilité api-gateway ». Description : « Part des requêtes sans erreur 5xx. Objectif : 99,5 %. »
+            3. À droite, onglet **All visualizations**, tapez `Stat` dans la recherche et cliquez sur **Stat**. Les options s'affichent : la loupe (**Search options**) filtre la liste. **Unit** : `Percent (0.0-1.0)`, **Decimals** : 2. **Thresholds** : rouge par défaut, orange à 0.99, vert à 0.995. **Title** : « Disponibilité api-gateway ». **Description** : « Part des requêtes sans erreur 5xx. Objectif : 99,5 %. » **Back** pour revenir au tableau de bord.
             4. Changer la période : 1 heure en journée, la valeur passe au vert ; 24 heures, elle est rouge, à cause des incidents.
-            5. **Save** › titre, dossier *Laboratoire*.
+            5. **Save** (en haut à droite) › **Title**, **Folder** *Laboratoire*, **Save**.
             """, "Démonstration : la disponibilité avec seuils et variable"),
             approfondir("Pourquoi `$__range` et pas `24h` ?", r"""
             Avec `[$__range]`, la fenêtre suit le sélecteur de période : le même panneau donne la disponibilité de la dernière heure, du jour ou de la semaine. Avec `[24h]` écrit en dur, il afficherait toujours les 24 dernières heures, quelle que soit la période choisie, ce qui trompe le lecteur. Règle générale : dans un tableau de bord, une fenêtre de calcul se dérive de la période affichée ou s'écrit dans le titre (« sur 24 h glissantes »).
             """, ["grafana-variables"]),
             references("grafana-dashboards", "grafana-panels", "grafana-variables"),
         ]),
+        diaporama("guide-tableau-de-bord-grafana", "Guide en images : construire un tableau de bord Grafana", 8, [
+            diapo("gra-nouveau-tableau", "1. Un tableau de bord neuf", r"""
+            Tableau de bord neuf dans Grafana 13.4 (« New dashboard »), menu principal replié. À droite, le volet « Add » avec : Panel (repère 1), Add row (repère 2), Add tab, Filter and Group by, Variable (repère 3), Annotation query, Link. En haut à droite, le bouton bleu Save (repère 4).
+            """, r"""
+            **Dashboards** › bouton **New** › **New dashboard** ouvre cet écran.
+
+            - ① **Panel** : ajouter un panneau ;
+            - ② **Add row** : une ligne repliable, pour regrouper des panneaux (« Niveau de service »…) ;
+            - ③ **Variable** : ajouter une variable (liste en haut du tableau de bord) ;
+            - ④ **Save** : enregistrer le tableau de bord (titre et dossier à la première fois).
+
+            Si le volet **Add** se referme, rouvrez-le avec le bouton **+** en haut de la barre d'icônes de droite.
+            """),
+            diapo("gra-variable-type", "2. Variable : choisir le type", r"""
+            Volet de droite « Choose variable type » : une liste de cartes, Global or folder variable, Query (repère 1), Custom, Textbox, Constant.
+            """, r"""
+            Après **Variable**, Grafana demande le type. ① Choisissez **Query** : les valeurs viennent d'une requête sur une source de données.
+            """),
+            diapo("gra-variable-reglages", "3. Variable : nom, libellé, sélection multiple", r"""
+            Volet « Query variable ». Repère 1 : le champ Name, rempli avec « service ». Repère 2 : le champ Label, rempli avec « Service ». Repère 3 : le bouton bleu « Open variable editor », dans Query options. Repère 4 : l'interrupteur Multi-value. Repère 5 : l'interrupteur Include All value, dans Selection options.
+            """, r"""
+            - ① **Name** : le nom utilisé dans les requêtes (`service`, puis `$service`) ;
+            - ② **Label** : le libellé affiché au-dessus de la liste (« Service ») ;
+            - ③ **Open variable editor** : ouvre la fenêtre de la requête (diapositive suivante) ;
+            - ④ **Multi-value** : autoriser plusieurs valeurs à la fois ;
+            - ⑤ **Include All value** : ajouter le choix « All ».
+
+            Pour la variable `environnement`, laissez ④ et ⑤ désactivés.
+            """),
+            diapo("gra-variable-requete", "4. Variable : la requête", r"""
+            Fenêtre « Query variable: service ». En haut, « Preview of values » avec quatre valeurs : api-gateway, contract-service, customer-service, payment-service, et le bouton Run query (repère 4). Dessous : Target data source sur Prometheus (repère 1), Query type sur « Classic query » (repère 2), et le champ Classic Query qui contient label_values(lab_http_requests_total, service) (repère 3). En bas à droite, le bouton Apply (repère 5).
+            """, r"""
+            - ① **Target data source** : **Prometheus** ;
+            - ② **Query type** : choisissez **Classic query** dans la liste ;
+            - ③ tapez la requête, par exemple `label_values(lab_http_requests_total, service)` ;
+            - ④ **Run query** : la zone **Preview of values** affiche les valeurs trouvées ; une liste vide signale une faute de frappe ;
+            - ⑤ **Apply** : la variable est créée et sa liste apparaît en haut du tableau de bord.
+            """),
+            diapo("gra-panneau-vide", "5. Un panneau neuf", r"""
+            Tableau de bord en édition avec un panneau « New panel » vide qui affiche « No visualization configured » et le bouton « Configure visualization » (repère 1). À droite, le volet « Panel » avec le champ Title (repère 2).
+            """, r"""
+            Après **Panel**, un panneau vide apparaît.
+
+            - ① **Configure visualization** ouvre l'éditeur du panneau (diapositive suivante) ;
+            - ② **Title** : le titre du panneau, modifiable ici ou dans l'éditeur.
+            """),
+            diapo("gra-editeur-requete", "6. L'éditeur de panneau : la requête", r"""
+            Éditeur de panneau (« Edit panel »). En bas, la requête : source Prometheus (repère 1), Builder ou Code, sur Code (repère 2), la requête sum by (service) (rate(…)) (repère 3), la ligne Options repliée, avec Type: Range (repère 4). À droite, l'onglet All visualizations (repère 5). En haut à droite : Save (repère 7), Discard et Back (repère 6). En haut à gauche, l'aperçu.
+            """, r"""
+            - ① la **source** du panneau ;
+            - ② **Code**, pour coller la requête ;
+            - ③ le **champ de requête** ; **Run queries** (à gauche de **Builder**) l'exécute ;
+            - ④ **Options** : cliquez pour déplier ; **Type** : **Range** pour une courbe, **Instant** pour une valeur unique (panneaux **Stat**), **Legend** : **Custom** pour écrire `{{service}}` ; **Min interval** est dans **Query options**, au-dessus ;
+            - ⑤ **All visualizations** : choisir le type de panneau (diapositive suivante) ;
+            - ⑥ **Back** : revenir au tableau de bord, en gardant les modifications ;
+            - ⑦ **Save** : enregistrer tout le tableau de bord.
+            """),
+            diapo("gra-editeur-options", "7. L'éditeur de panneau : visualisation et options", r"""
+            Éditeur de panneau après le choix de la visualisation Stat. En haut du volet de droite, « Stat » et le lien Change (repère 1), puis la loupe « Search options » (repère 2), où l'on a tapé « Unit ». Repère 3 : l'option Unit, dans Standard options. L'aperçu affiche « No data », la requête n'étant pas encore saisie.
+            """, r"""
+            Dans **All visualizations**, tapez le nom (`Stat`, `Time series`, `Logs`…) et cliquez sur la carte.
+
+            - ① la visualisation choisie ; **Change** pour en prendre une autre ;
+            - ② la **loupe** (**Search options**) : tapez le nom d'une option pour la trouver sans faire défiler (`Unit`, `Decimals`, `Thresholds`, `Min`, `Max`, `Legend`…) ;
+            - ③ **Unit** : cliquez dans la liste et tapez `percent`, `seconds` ou `requests` pour filtrer.
+
+            Les seuils sont dans **Thresholds** : **+ Add threshold**, puis la valeur et la couleur de chaque palier.
+            """),
+            diapo("gra-import", "8. Importer un tableau de bord", r"""
+            Page « Import dashboard » de Grafana. Repère 1 : la zone « Upload dashboard JSON file », pour déposer un fichier. Repère 2 : la grande zone de texte « Import via dashboard JSON model », pour coller le contenu. Repère 3 : le bouton Load.
+            """, r"""
+            **Dashboards** › bouton **New** › **Import**.
+
+            - ① **Upload dashboard JSON file** : cliquez et choisissez le fichier téléchargé (ou glissez-le sur la zone) ;
+            - ② ou collez son contenu dans la zone de texte, puis ③ **Load**.
+
+            L'écran suivant demande le **Folder** (choisissez **Laboratoire**), puis **Import**.
+            """),
+        ], obligatoire=False),
         pratique("tp-gra-04-tableau-de-bord", "TP-GRA-04 : le tableau de bord de la plateforme", 30, r"""
         Construire dans Grafana le tableau de bord « Plateforme transactionnelle » : variables d'environnement et de service, indicateurs de niveau de service, courbes RED, saturation, transactions et journaux d'erreur. Puis le comparer au tableau de bord de référence, construit sur les mêmes principes que celui de Kibana.
         """, [
             etape("Les variables", r"""
-            **Dashboards › New › New dashboard**, puis deux variables de type **Query** (source Prometheus) :
+            Le guide en images qui précède ce TP montre chaque écran (diapositives 1 à 4).
 
-            | Nom | Libellé | Requête | Options |
-            |---|---|---|---|
-            | `environnement` | Environnement | `label_values(lab_http_requests_total, environment)` | valeur par défaut `production` |
-            | `service` | Service | `label_values(lab_http_requests_total, service)` | **Multi-value**, **Include All option** |
+            1. **Dashboards** › bouton **New** (en haut à droite) › **New dashboard**.
+            2. Dans le volet **Add** de droite : **Variable** › **Query**.
+            3. **Name** `environnement`, **Label** `Environnement`. Cliquez sur **Open variable editor**.
+            4. Dans la fenêtre : **Target data source** **Prometheus**, **Query type** **Classic query**, requête `label_values(lab_http_requests_total, environment)`, **Run query** (deux valeurs), **Apply**.
+            5. Recommencez pour la seconde variable (volet **Add** › **Variable** › **Query**) : **Name** `service`, **Label** `Service`, requête `label_values(lab_http_requests_total, service)`, et activez **Multi-value** et **Include All value** dans **Selection options**.
+            6. En haut du tableau de bord, choisissez `production` dans la liste **Environnement** et **All** dans **Service**.
+            """, r"""
+            Deux listes en haut du tableau de bord : **Environnement** (`production`, `staging`) et **Service** (**All** et les quatre services, plusieurs cochables à la fois).
             """),
             etape("Ligne 1 : le niveau de service", r"""
-            Ajoutez une ligne (**Add row**) « Niveau de service », puis quatre panneaux **Stat**, en requêtes **Instant** sur `[$__range]` :
+            Volet **Add** › **Add row** : une ligne « New row » apparaît et le volet de droite affiche ses réglages ; dans **Title**, tapez « Niveau de service ». Puis, pour chacun des quatre panneaux ci-dessous : bouton **Add panel** dans la ligne, puis **Configure visualization** ; source **Prometheus**, **Code**, la requête ; **Options** › **Type** : **Instant** ; visualisation **Stat** ; **Title**, **Unit** et **Thresholds** comme indiqué ; **Back**. Diapositives 5 à 7 du guide en images.
 
             - « Disponibilité api-gateway » : la requête de la démonstration, unité `Percent (0.0-1.0)`, seuils 0,99 et 0,995 ;
             - « Budget d'erreurs consommé » : le taux d'erreurs divisé par `(1 - 0.995)`, unité `Percent (0.0-1.0)`, seuils vert, orange à 0,75, rouge à 1 ;
@@ -454,29 +582,29 @@ M5 = module(
             Sur 24 heures : disponibilité et budget en rouge (plus de 300 % consommés), P95 autour de 0,25 s, 4 services joignables.
             """),
             etape("Ligne 2 : trafic, erreurs, latence", r"""
-            Trois panneaux **Time series**, filtrés par `environment="$environnement", service=~"$service"` :
+            Ajoutez une seconde ligne (volet **Add** › **Add row**, **Title** « Trafic, erreurs, latence »), puis, avec son bouton **Add panel**, trois panneaux **Time series** (visualisation par défaut), en **Type** **Range**, filtrés par `environment="$environnement", service=~"$service"` (remplacez `{…}` dans les requêtes par ce filtre). La légende `{{service}}` se règle dans **Options** › **Legend** › **Custom**, sous la requête :
 
             - « Requêtes par seconde » : `sum by (service) (rate(lab_http_requests_total{…}[$__rate_interval]))`, unité `requests/sec (rps)`, légende `{{service}}` ;
-            - « Taux d'erreurs 5xx » : le ratio erreurs sur total, `by (service)`, unité `Percent (0.0-1.0)`, seuil rouge à 0,05 affiché en ligne (**Thresholds** › **Show thresholds** : *As lines*) ;
+            - « Taux d'erreurs 5xx » : `sum by (service) (rate(lab_http_requests_total{environment="$environnement", service=~"$service", status=~"5.."}[$__rate_interval])) / sum by (service) (rate(lab_http_requests_total{environment="$environnement", service=~"$service"}[$__rate_interval]))`, unité `Percent (0.0-1.0)`, seuil rouge à 0,05 affiché en ligne (**Thresholds** : valeur `0.05` en rouge, puis **Show thresholds** : *As lines*) ;
             - « Latence P95 » : `histogram_quantile(0.95, sum by (service, le) (rate(lab_http_request_duration_seconds_bucket{…}[$__rate_interval])))`, unité `seconds (s)`.
             """),
             etape("Ligne 3 : ressources et métier", r"""
             - « Connexions à la base utilisées / taille du pool » : `max by (service) (lab_db_connections_in_use{…} / lab_db_connections_max{…})`, **Min** 0, **Max** 1 ;
-            - « Transactions terminées, par issue » : `sum by (outcome, reason) (increase(lab_business_transactions_total{environment="$environnement"}[$__interval]))`, style **Bars**, empilement **Normal**, et dans les options de requête **Min interval** `15m`.
+            - « Transactions terminées, par issue » : `sum by (outcome, reason) (increase(lab_business_transactions_total{environment="$environnement"}[$__interval]))`, options **Graph styles** › **Style** : **Bars** et **Stack series** : **Normal** (cherchez `Style` et `Stack` avec la loupe), et dans **Query options**, au-dessus de la requête, **Min interval** `15m`.
             """),
             etape("Ligne 4 : les journaux d'erreur", r"""
-            Un panneau **Logs**, source **Loki** :
+            Un panneau de visualisation **Logs**, source **Loki** (liste des sources, en haut de la requête) :
 
             ```text
             {job="lab-app", environment="$environnement", service=~"$service"} | json | level="error"
             ```
 
-            Options : **Time**, **Wrap lines**, ordre *Newest first*.
+            Options (loupe **Search options**) : **Time** activé, **Wrap lines** activé, **Order** : *Newest first*.
             """),
             etape("Enregistrer, puis comparer avec la référence", r"""
-            **Save** dans le dossier *Laboratoire*, sous le nom « TP-GRA-04 — Plateforme transactionnelle ».
+            **Save** (en haut à droite) : **Title** « TP-GRA-04 — Plateforme transactionnelle », **Folder** **Laboratoire**, **Save**. Puis **Exit edit** pour quitter le mode édition.
 
-            Téléchargez `solutions/grafana/plateforme-transactionnelle.json` (ci-dessus). **Dashboards › New › Import**, déposez le fichier, dossier *Laboratoire*, **Import**. Comparez les deux tableaux de bord panneau par panneau, et choisissez `payment-service` dans la variable *Service* sur les deux.
+            Téléchargez `solutions/grafana/plateforme-transactionnelle.json` (bouton de téléchargement du fichier, ci-dessus). **Dashboards** › **New** › **Import** (diapositive 8 du guide) : **Upload dashboard JSON file**, choisissez le fichier, **Folder** *Laboratoire*, **Import**. Comparez les deux tableaux de bord panneau par panneau, et choisissez `payment-service` dans la variable *Service* sur les deux.
             """, r"""
             Les valeurs concordent. La disponibilité de Grafana et celle du tableau de bord Kibana (TP-KIB-03) diffèrent de quelques centièmes de point : échantillons de 30 secondes et extrapolation d'un côté, comptage exact des documents de l'autre.
             """),
@@ -490,7 +618,9 @@ M5 = module(
             fichier_lab("solutions/grafana/plateforme-transactionnelle.json", "json", "Corrigé : le tableau de bord de référence, à importer (Dashboards › New › Import)"),
         ], solution=solution("Corrigé et pistes", r"""
         - **Une variable reste vide** : vérifiez la source de la variable (Prometheus) et cliquez sur **Run query** dans son éditeur pour voir les valeurs trouvées.
-        - **`service=~"$service"` ne filtre rien avec « All »** : c'est normal, *All* vaut l'ensemble des valeurs. Pour que *All* devienne `.*`, renseignez **Custom all value** : `.*`.
+        - **`service=~"$service"` ne filtre rien avec « All »** : c'est normal, *All* vaut l'ensemble des valeurs. Pour que *All* devienne `.*` (requête plus courte), renseignez **Custom all value** : `.*`, sous **Include All value**.
+        - **La variable ne propose rien** : dans la fenêtre de la variable, **Query type** doit être **Classic query** pour une requête `label_values(…)`.
+        - **Un panneau Stat affiche une courbe ou « No data » sur 24 heures** : vérifiez **Options** › **Type** : **Instant** sous la requête.
         - **Le panneau Stat affiche plusieurs valeurs** : la requête renvoie plusieurs séries (un `by` oublié ou de trop). Une valeur de synthèse se calcule avec `sum(…)` sans `by`.
         - **Import refusé, « dashboard with the same uid already exists »** : la référence a déjà été importée ; choisissez **Import (Overwrite)** ou changez l'uid dans l'écran d'import.
         - Le corrigé est volontairement proche du tableau de bord Kibana de référence : mêmes indicateurs, même ordre, pour comparer les deux outils au module 6.
@@ -515,7 +645,7 @@ M5 = module(
             texte(r"""
             ### Créer une règle
 
-            **Alerting › Alert rules › New alert rule** :
+            Menu de gauche **Alerting** › **Alert rules** › bouton bleu **New alert rule**. Le formulaire est une seule longue page, en six parties numérotées, qu'on remplit de haut en bas :
 
             1. **Nom** de la règle ;
             2. **Requête** (source, requête PromQL ou LogQL) et **condition** : *WHEN QUERY IS ABOVE* (ou *BELOW*) un seuil. Le mode avancé (*Advanced options*) expose les expressions intermédiaires : **Reduce** (ramener une série à une valeur), **Math**, **Threshold** ;
@@ -532,7 +662,7 @@ M5 = module(
             3. **New folder** « Alertes du laboratoire » ; étiquette `severite` = `critique`.
             4. **New evaluation group** « disponibilite », intervalle `1m` ; **Pending period** `1m`.
             5. Notifications : point de contact « Laboratoire (webhook) ».
-            6. Résumé : `{{ $labels.service }} ne répond plus à Prometheus`. **Save rule and exit**.
+            6. Résumé : `{{ $labels.service }} ne répond plus à Prometheus`. **Save**, en bas de la page.
             7. `./lab.sh scenario INC-05` : l'instance `contract-service` passe en *Pending*, puis en *Firing* une minute plus tard. Environ 30 secondes après, `./lab.sh notifications` affiche la notification reçue par le webhook, avec ses étiquettes et son résumé.
             """, "Démonstration : alerter sur un service injoignable"),
             approfondir("Alertes Grafana ou alertes Prometheus ?", r"""
@@ -540,14 +670,77 @@ M5 = module(
             """, ["grafana-alerting"]),
             references("grafana-alerting"),
         ]),
+        diaporama("guide-alertes-grafana", "Guide en images : créer une règle d'alerte et un silence", 6, [
+            diapo("gra-regles", "1. La liste des règles", r"""
+            Page « Alert rules » de Grafana. En haut à droite, le bouton bleu New alert rule (repère 1) et le menu More (repère 2). Dessous, la liste : la règle « Service injoignable » (repère 3), en rouge (Firing), étiquetée Provisioned, dans « Alertes du laboratoire › disponibilite », puis « Passerelle : taux d'erreurs 5xx », en orange (Pending).
+            """, r"""
+            Menu de gauche **Alerting** › **Alert rules**.
+
+            - ① **New alert rule** : créer une règle ;
+            - ② **More** › **Export all Grafana rules** : exporter toutes les règles (TP-GRA-06) ;
+            - ③ une règle : son nom, son état (cercle rouge *Firing*, orange *Pending*, vert *Normal*), son dossier et son groupe. Cliquez sur le nom pour voir ses instances (une par service).
+
+            La page ne se met pas à jour seule : rafraîchissez-la (touche F5) pour suivre les changements d'état. Cet écran a été pris pendant INC-05, avec les règles du corrigé.
+            """),
+            diapo("gra-regle-requete", "2. Nom, requête et condition", r"""
+            Haut du formulaire « New alert rule ». Partie 1 : le champ Name, rempli avec « Service injoignable » (repère 1). Partie 2 : la source Prometheus (repère 2), le choix Builder ou Code (repère 3), la requête up{job="lab"} (repère 4), le bloc Alert condition « WHEN QUERY IS ABOVE 0 » (repère 5) et le bouton Preview alert rule condition (repère 6). Dessous, le début de la partie 3, Add folder and labels.
+            """, r"""
+            - ① **Name** : le nom de la règle ;
+            - ② la **source** : Prometheus ;
+            - ③ **Code**, pour coller la requête ;
+            - ④ la **requête** ;
+            - ⑤ **Alert condition** : cliquez sur **IS ABOVE** pour choisir **IS BELOW** si besoin, puis tapez le seuil dans la case à droite ;
+            - ⑥ **Preview alert rule condition** : évalue tout de suite la règle et affiche chaque instance avec son état (*Normal* ou *Firing*).
+            """),
+            diapo("gra-regle-dossier", "3. Dossier, étiquettes, évaluation", r"""
+            Parties 3 et 4 du formulaire. Partie 3 « Add folder and labels » : la liste Select folder (repère 1), le bouton New folder (repère 2), le bouton Add labels (repère 3). Partie 4 « Set evaluation behavior » : la liste Select an evaluation group (repère 4), le bouton New evaluation group (repère 5), le champ Pending period, à 1m (repère 6).
+            """, r"""
+            - ① **Folder** : le dossier de la règle ; ② **New folder** le crée (« Alertes du laboratoire ») s'il n'existe pas encore ;
+            - ③ **Add labels** : ouvre le volet **Edit labels** ; dans la première case, tapez `severite` puis Entrée, dans la seconde `critique` puis Entrée, et **Save** ;
+            - ④ **Evaluation group** : le groupe, donc le rythme d'évaluation ; ⑤ **New evaluation group** le crée (**Evaluation group name** `disponibilite`, **Evaluation interval** `1m`, **Create**). Ce bouton reste grisé tant qu'aucun dossier n'est choisi en ① ;
+            - ⑥ **Pending period** : la durée pendant laquelle la condition doit rester vraie avant de passer en *Firing*.
+            """),
+            diapo("gra-regle-notification", "4. Notification, message, enregistrement", r"""
+            Parties 5 et 6 du formulaire. Partie 5 « Configure notifications » : la liste Contact point, vide (repère 1), et le lien View or create contact points. Partie 6 « Configure notification message » : le champ Summary (optional) (repère 2), puis Description et Runbook URL. Tout en bas, le bouton bleu Save (repère 3) et Cancel.
+            """, r"""
+            - ① **Contact point** : choisissez « Laboratoire (webhook) » dans la liste ;
+            - ② **Summary** : le résumé envoyé dans la notification ; il peut reprendre les étiquettes, par exemple `{{ $labels.service }} ne répond plus` ;
+            - ③ **Save**, tout en bas : la règle est créée et Grafana revient à la liste.
+
+            **Description** et **Runbook URL** (lien vers la procédure d'exploitation) sont facultatifs.
+            """),
+            diapo("gra-silence", "5. Poser un silence", r"""
+            Page « Silence alert rule ». Repère 1 : Silence start and end, avec les dates de début et de fin. Repère 2 : Duration, à 2h. Repère 3 : Matching labels, avec trois champs Label, Operator (=) et Value, et le bouton Add matcher. Repère 4 : Comment. Repère 5 : le bouton bleu Save silence.
+            """, r"""
+            Menu **Alerting** › **Silences** › **New silence**.
+
+            - ① **Silence start and end** : début et fin ; ② ou **Duration** : tapez `30m` ;
+            - ③ **Matching labels** : **Label** `service`, **Operator** `=`, **Value** `contract-service` ; **Add matcher** pour une condition de plus ;
+            - ④ **Comment** : pourquoi ce silence (« Maintenance simulée ») ;
+            - ⑤ **Save silence**.
+
+            Pour lever un silence avant son terme : **Alerting** › **Silences**, bouton **Unsilence** sur sa ligne.
+            """),
+        ], obligatoire=False),
         pratique("tp-gra-05-alertes", "TP-GRA-05 : alerter sur INC-05 et sur le taux d'erreurs", 20, r"""
         Créer deux règles d'alerte (indisponibilité d'un service, taux d'erreurs de la passerelle), les déclencher en rejouant INC-05 et INC-01, suivre leurs états, recevoir les notifications et poser un silence.
         """, [
             etape("Règle 1 : service injoignable", r"""
-            Reproduisez la démonstration de la leçon : « Service injoignable », `up{job="lab"}` *IS BELOW* `1`, dossier « Alertes du laboratoire », étiquette `severite=critique`, groupe « disponibilite » (1 minute), **Pending period** 1 minute, point de contact « Laboratoire (webhook) ».
+            Le guide en images qui précède ce TP montre chaque partie du formulaire.
+
+            1. Menu **Alerting** › **Alert rules** › **New alert rule**.
+            2. **Name** : « Service injoignable ».
+            3. Source **Prometheus**, **Code**, requête `up{job="lab"}`. **Alert condition** : cliquez sur **IS ABOVE**, choisissez **IS BELOW**, tapez `1`. Cliquez sur **Preview alert rule condition** : quatre instances *Normal*.
+            4. **New folder** : « Alertes du laboratoire », **Create** (si le dossier existe déjà, choisissez-le dans **Select folder**). **Add labels** : tapez `severite` puis Entrée dans la première case, `critique` puis Entrée dans la seconde, **Save**.
+            5. **New evaluation group** : **Evaluation group name** `disponibilite`, **Evaluation interval** `1m`, **Create**. **Pending period** : `1m`.
+            6. **Contact point** : « Laboratoire (webhook) ».
+            7. **Summary** : `{{ $labels.service }} ne répond plus à Prometheus`.
+            8. **Save**, tout en bas.
+            """, r"""
+            La règle apparaît dans la liste, dans « Alertes du laboratoire › disponibilite », à l'état *Normal* (cercle vert).
             """),
             etape("Règle 2 : taux d'erreurs de la passerelle", r"""
-            **New alert rule**, nom « Passerelle : taux d'erreurs 5xx ». Requête :
+            **New alert rule**, **Name** « Passerelle : taux d'erreurs 5xx ». Source **Prometheus**, **Code**, requête :
 
             ```text
             sum(rate(lab_http_requests_total{service="api-gateway", environment="production", status=~"5.."}[5m]))
@@ -555,7 +748,7 @@ M5 = module(
             sum(rate(lab_http_requests_total{service="api-gateway", environment="production"}[5m]))
             ```
 
-            Condition *IS ABOVE* `0.02` (2 %). Même dossier, étiquette `severite=majeure`, groupe « niveau-de-service » (1 minute), **Pending period** 2 minutes. Résumé : `Taux d'erreurs 5xx de la passerelle : {{ humanizePercentage $values.A.Value }}`.
+            **Alert condition** : *IS ABOVE* `0.02` (2 %). **Folder** : « Alertes du laboratoire » (choisissez-le dans la liste) ; étiquette `severite` = `majeure` ; **New evaluation group** `niveau-de-service`, intervalle `1m` ; **Pending period** `2m` ; **Contact point** « Laboratoire (webhook) » ; **Summary** : `Taux d'erreurs 5xx de la passerelle : {{ humanizePercentage $values.A.Value }}`. **Save**.
             """, r"""
             L'aperçu (*Preview*) donne une valeur sous 1 % en temps normal : la règle est *Normal*.
             """),
@@ -564,7 +757,7 @@ M5 = module(
             ./lab.sh scenario INC-05
             ```
 
-            Suivez **Alerting › Alert rules** (rafraîchissez), puis :
+            Suivez **Alerting › Alert rules** en rafraîchissant la page (F5) toutes les 30 secondes ; cliquez sur « Service injoignable » pour voir ses quatre instances. Dans le terminal :
 
             ```bash
             ./lab.sh notifications
@@ -573,7 +766,9 @@ M5 = module(
             « Service injoignable » : instance `contract-service` en *Pending*, puis *Firing* après une minute ; la notification arrive environ 30 secondes plus tard. La règle 2 s'active aussi : la passerelle renvoie des 502 pour tout ce qui concerne `contract-service`.
             """),
             etape("Poser un silence", r"""
-            **Alerting › Silences › New silence** : matcher `service` = `contract-service`, durée 30 minutes, commentaire « Maintenance simulée ». Les alertes restent *Firing* dans la liste des règles, mais plus aucune notification n'est envoyée pour ce service. Supprimez le silence (**Expire**) à la fin de l'étape.
+            Diapositive 5 du guide en images : **Alerting** › **Silences** › **New silence**. **Duration** `30m` ; **Matching labels** : **Label** `service`, **Operator** `=`, **Value** `contract-service` ; **Comment** « Maintenance simulée » ; **Save silence**.
+
+            Les alertes restent *Firing* dans la liste des règles, mais plus aucune notification n'est envoyée pour ce service (`./lab.sh notifications` n'affiche rien de nouveau). À la fin de l'étape, levez le silence : **Alerting** › **Silences**, **Unsilence** sur sa ligne.
             """),
             etape("Rejouer INC-01", r"""
             ```bash
@@ -620,8 +815,8 @@ M5 = module(
 
             ### Exporter depuis l'interface
 
-            - **Un tableau de bord** : bouton d'export (icône de téléchargement, à droite du tableau de bord) › **Export as code** › **Advanced options** : modèle **Classic**, format **JSON** › **Download file**. Le modèle *Classic* est celui que le fournisseur de fichiers du laboratoire lit.
-            - **Des règles d'alerte** : **Alerting › Alert rules › More › Export all Grafana rules**, format **YAML** : le fichier est directement au format de provisioning.
+            - **Un tableau de bord** : bouton d'export (icône de téléchargement, dans la barre d'icônes à droite du tableau de bord) › **Export as code** › **Advanced options** : modèle **Classic** › **Download file**, en bas du volet. Le modèle *Classic* est le JSON que le fournisseur de fichiers du laboratoire lit. Grafana 13 avertit alors « This dashboard uses the V2 schema… » : c'est sans conséquence pour nos tableaux de bord, qui n'utilisent ni onglets ni affichage conditionnel.
+            - **Des règles d'alerte** : **Alerting › Alert rules › More › Export all Grafana rules**, onglet **YAML** › **Download** : le fichier est directement au format de provisioning.
             """),
             encadre("a_retenir", r"""
             Les objets chargés par fichier sont marqués *Provisioned*. Une modification faite dans l'interface sur un tableau de bord provisionné est **écrasée** au prochain rechargement du fichier : le fichier fait foi. On modifie dans l'interface pour concevoir, puis on réexporte vers le fichier.
@@ -631,16 +826,48 @@ M5 = module(
             """, ["grafana-provisioning"]),
             references("grafana-provisioning"),
         ]),
+        diaporama("guide-export-grafana", "Guide en images : exporter un tableau de bord et des règles", 3, [
+            diapo("gra-export-menu", "1. Le bouton d'export d'un tableau de bord", r"""
+            Tableau de bord « Santé du laboratoire » ouvert. Dans la barre d'icônes verticale, à droite, l'icône d'export (une flèche vers le bas dans un plateau, repère 1) a ouvert un menu à deux entrées : Export as code (repère 2) et Export as image.
+            """, r"""
+            Le tableau de bord ouvert (pas en mode édition) :
+
+            - ① l'icône d'**export**, la première de la barre d'icônes de droite ;
+            - ② **Export as code** ouvre le volet d'export (diapositive suivante).
+            """),
+            diapo("gra-export-code", "2. Exporter au modèle Classic", r"""
+            Volet « Export dashboard ». Repère 1 : Advanced options, déplié. Repère 2 : Model, avec deux choix, Classic (sélectionné) et V2 Resource. Repère 3 : un avertissement sur fond orange, « This dashboard uses the V2 schema. Features like tabs and conditional rendering cannot be represented in the classic format and may be lost. »
+            """, r"""
+            - ① cliquez sur **Advanced options** pour déplier ;
+            - ② **Model** : **Classic** ;
+            - ③ l'avertissement est attendu : nos tableaux de bord n'ont ni onglets ni affichage conditionnel, rien n'est perdu.
+
+            Faites défiler le volet jusqu'en bas : **Download file** télécharge le JSON. Renommez-le ensuite comme le demande le TP.
+            """),
+            diapo("gra-regles-export", "3. Exporter les règles d'alerte", r"""
+            Volet « Export » des règles d'alerte, avec trois onglets : JSON, YAML (repère 1, sélectionné) et Terraform (HCL). Un encadré bleu indique « YAML format is only valid for File Provisioning ». Dessous, le début du fichier : apiVersion: 1, groups:, orgId: 1, name: disponibilite, folder: Alertes du laboratoire, interval: 1m.
+            """, r"""
+            **Alerting** › **Alert rules** › **More** › **Export all Grafana rules**.
+
+            - ① onglet **YAML** : le format de provisioning.
+
+            Les boutons **Copy code** et **Download** sont en bas du volet.
+            """),
+        ], obligatoire=False),
         pratique("tp-gra-06-as-code", "TP-GRA-06 : tableau de bord et alertes dans des fichiers", 15, r"""
         Passer votre tableau de bord et vos règles d'alerte en configuration as code : les exporter dans les dossiers provisionnés, effacer Grafana, et constater qu'ils reviennent seuls.
         """, [
             etape("Exporter le tableau de bord", r"""
-            Ouvrez « TP-GRA-04 — Plateforme transactionnelle ». Export › **Export as code** › **Advanced options** : **Classic**, **JSON** › **Download file**. Enregistrez le fichier sous `config/grafana/dashboards/plateforme-tp.json`, dans le dossier du laboratoire.
+            1. Ouvrez « TP-GRA-04 — Plateforme transactionnelle » (**Dashboards** › dossier **Laboratoire**).
+            2. Icône d'export, en haut de la barre d'icônes de droite › **Export as code** (diapositive 1 du guide).
+            3. **Advanced options** › **Model** : **Classic** (diapositive 2). L'avertissement « V2 schema » est attendu.
+            4. En bas du volet : **Download file**.
+            5. Déplacez le fichier téléchargé (il est dans votre dossier de téléchargements) vers le dossier du laboratoire, sous le nom `config/grafana/dashboards/plateforme-tp.json`.
 
             Ouvrez le fichier : repérez `"uid"` en haut, puis `"templating"` (les variables) et `"panels"`.
             """),
             etape("Exporter les règles d'alerte", r"""
-            **Alerting › Alert rules › More › Export all Grafana rules**, format **YAML** › **Download**. Enregistrez le fichier sous `config/grafana/alerting/regles.yaml`.
+            **Alerting** › **Alert rules** › **More** › **Export all Grafana rules**, onglet **YAML**, **Download** en bas du volet (diapositive 3 du guide). Déplacez le fichier téléchargé vers `config/grafana/alerting/regles.yaml`, dans le dossier du laboratoire.
             """),
             etape("Effacer Grafana", r"""
             ```bash

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Construit `../reporting-monitoring-kibana-grafana.formation.json`.
+"""Construit `../reporting-monitoring-kibana-grafana.formation.zip`.
 
 Le contenu est écrit en Python (`contenu/`), le markdown dans des chaînes brutes ;
 les fichiers des travaux pratiques sont lus dans `lab/`, le laboratoire lui-même,
@@ -7,15 +7,22 @@ testé tel quel avec Docker. Lancer depuis n'importe où :
 
     python3 fixtures/formations/reporting-monitoring-kibana-grafana/build.py
 
-Python 3.10 ou plus, sans dépendance. Le script refuse d'écrire le fichier si une
-référence citée n'existe pas, si une référence n'est citée nulle part ou si un
-terme balisé [[…]] manque au glossaire.
+L'archive (§ 1 du format) contient `formation.json` et les captures d'écran annotées
+de `assets/` (WebP), produites par `captures/` sur le laboratoire en marche et
+gardées telles quelles dans le dépôt. Elle est reproductible à l'octet près :
+entrées triées, dates fixes.
+
+Python 3.10 ou plus, sans dépendance. Le script refuse d'écrire l'archive si une
+référence citée n'existe pas, si une référence n'est citée nulle part, si un
+terme balisé [[…]] manque au glossaire, ou si une image de `assets/` n'est pas
+utilisée (ou l'inverse).
 """
 
 import json
 import os
 import re
 import sys
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "contenu"))
@@ -28,7 +35,8 @@ from m4 import M4  # noqa: E402
 from m5 import M5  # noqa: E402
 from m6 import M6  # noqa: E402
 
-OUTPUT = os.path.join(os.path.dirname(HERE), "reporting-monitoring-kibana-grafana.formation.json")
+OUTPUT = os.path.join(os.path.dirname(HERE), "reporting-monitoring-kibana-grafana.formation.zip")
+ASSETS = os.path.join(HERE, "assets")
 
 MODULES = [M1, M2, M3, M4, M5, M6]
 
@@ -36,7 +44,7 @@ FORMATION = {
     "format": "3s-formation",
     "formatVersion": "1.1",
     "id": "reporting-monitoring-kibana-grafana",
-    "version": "1.0.3",
+    "version": "1.1.0",
     "langue": "fr",
     "titre": "Reporting et monitoring avec Kibana et Grafana",
     "sousTitre": "Parcours autonome de niveau avancé, avec un laboratoire Docker local",
@@ -114,7 +122,34 @@ def check(formation):
     for path, value in walk(formation):
         if ".fichiers[" not in path and "\t" in value:
             errors.append(f"{path} : tabulation")
+    used = {v for p, v in walk(formation["modules"]) if p.endswith((".fichier", ".image")) and v.startswith("assets/")}
+    present = {"assets/" + n for n in os.listdir(ASSETS)} if os.path.isdir(ASSETS) else set()
+    for a in sorted(used - present):
+        errors.append(f"image absente : {a}")
+    for a in sorted(present - used):
+        errors.append(f"image jamais utilisée : {a}")
+    for path, value in walk(formation["modules"]):
+        if path.endswith(".alt") and len(value) > 500:
+            errors.append(f"{path} : texte de remplacement de plus de 500 caractères ({len(value)})")
     return errors
+
+
+def write_zip(formation):
+    """Archive déterministe : formation.json compressé, images stockées telles quelles."""
+    data = (json.dumps(formation, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    tmp = OUTPUT + ".tmp"
+    with zipfile.ZipFile(tmp, "w") as z:
+        info = zipfile.ZipInfo("formation.json", date_time=(2026, 12, 10, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = 0o644 << 16
+        z.writestr(info, data, compresslevel=9)
+        for name in sorted(os.listdir(ASSETS)):
+            info = zipfile.ZipInfo("assets/" + name, date_time=(2026, 12, 10, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_STORED
+            info.external_attr = 0o644 << 16
+            with open(os.path.join(ASSETS, name), "rb") as f:
+                z.writestr(info, f.read())
+    os.replace(tmp, OUTPUT)
 
 
 def main():
@@ -123,11 +158,11 @@ def main():
     if errors:
         print("\n".join(errors), file=sys.stderr)
         sys.exit(1)
-    with open(OUTPUT, "w", encoding="utf-8") as f:
-        json.dump(FORMATION, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    write_zip(FORMATION)
     n_act = sum(len(m["activites"]) for m in MODULES)
-    print(f"{os.path.relpath(OUTPUT)} : {len(MODULES)} modules, {n_act} activités, {FORMATION['dureeEstimeeMinutes']} minutes")
+    n_img = len(os.listdir(ASSETS))
+    size = os.path.getsize(OUTPUT) // 1024
+    print(f"{os.path.relpath(OUTPUT)} : {len(MODULES)} modules, {n_act} activités, {FORMATION['dureeEstimeeMinutes']} minutes, {n_img} images, {size} Ko")
     for m in MODULES:
         print(f"  {m['id']:<28} {m['dureeEstimeeMinutes']:>4} min  {len(m['activites'])} activités")
 

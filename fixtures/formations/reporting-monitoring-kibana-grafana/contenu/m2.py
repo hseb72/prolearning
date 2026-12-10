@@ -1,6 +1,6 @@
 """Module 2 : données et architecture, installation du laboratoire."""
 
-from outils import (approfondir, encadre, etape, fichier_lab, lecon, module, ordre, pratique, question, quiz, references, solution, texte, vrai_faux)
+from outils import (approfondir, diapo, diaporama, encadre, etape, fichier_lab, lecon, module, ordre, pratique, question, quiz, references, solution, texte, vrai_faux)
 
 M2 = module(
     "m2-donnees-architecture",
@@ -304,6 +304,120 @@ M2 = module(
             """, "Contrôle final"),
             references("wsl-install", "docker-desktop-windows", "docker-desktop-mac", "docker-desktop-licence", "docker-engine-install", "docker-linux-postinstall", "docker-proxy"),
         ], obligatoire=False),
+        lecon("lire-les-consignes", "Avant les TP : lire les consignes et se repérer dans les écrans", 5, [
+            texte(r"""
+            Ce parcours se suit seul, sans formateur. Les consignes des travaux pratiques sont donc écrites pour être suivies **à la lettre**, même si vous n'avez jamais ouvert Kibana ni Grafana. Quelques conventions, toujours les mêmes, rendent cela possible.
+
+            ### Les conventions d'écriture
+
+            | Dans une consigne | Signification |
+            |---|---|
+            | **Dashboards** (en gras, en anglais) | Le texte **exact** d'un menu, d'un bouton ou d'un champ, tel qu'il s'affiche à l'écran. Les deux outils sont en anglais : cherchez ce mot à l'écran, il y est. |
+            | **Dashboards › Laboratoire › Santé du laboratoire** | Des clics successifs : d'abord **Dashboards**, puis **Laboratoire**, puis **Santé du laboratoire**. |
+            | `environment : "production"` (police à chasse fixe) | Un texte à **taper** (ou à copier avec le bouton « Copier » du bloc de code), sans rien changer. |
+            | http://localhost:3000/d/lab-sante | Une adresse à ouvrir dans le navigateur ; souvent le chemin le plus court vers un écran. |
+            | `./lab.sh scenario INC-05` dans un bloc `bash` | Une commande à lancer dans un **terminal**, dans le dossier du laboratoire (`cd ~/reporting-monitoring-lab`). |
+            | ①, ②, ③ ou « repère 2 » | Le numéro d'un cadre orange sur la capture d'écran du guide en images. |
+
+            ### Les guides en images
+
+            Avant chaque TP qui utilise un écran nouveau, une activité « **Guide en images** » montre ces écrans, capturés sur le laboratoire lui-même, avec les mêmes versions que les vôtres (Grafana 13.4.0, Kibana 9.5.7). Chaque élément cité dans le TP y est entouré d'un cadre orange numéroté, et le commentaire dit quoi y faire. Ces guides sont facultatifs : un habitué de l'outil peut les passer. Pendant un TP, vous pouvez revenir au guide depuis le sommaire du module ; le TP garde vos cases cochées.
+            """),
+            encadre("a_retenir", r"""
+            Travaillez avec **deux fenêtres côte à côte** : le parcours d'un côté, le navigateur ouvert sur Kibana ou Grafana de l'autre, et un terminal à portée de main. Sur un seul écran, un deuxième onglet pour l'outil suffit.
+            """, "Organiser son écran"),
+            texte(r"""
+            ### Trois réflexes qui évitent la plupart des blocages
+
+            1. **La période.** Kibana et Grafana n'affichent que la période choisie en haut à droite (« Last 24 hours », « Last 30 minutes »…). Un écran vide est d'abord une question de période : élargissez-la à **Last 24 hours**.
+            2. **L'actualisation.** Un tableau de bord ne se recalcule que toutes les 30 secondes, ou quand on clique sur **Refresh** (flèche circulaire). Après avoir lancé un incident, attendez une à deux minutes, puis actualisez.
+            3. **Le compte.** Kibana et Grafana utilisent le même compte : identifiant `formation`, mot de passe `formation-lab`, sauf si vous les avez changés dans le fichier `.env` du laboratoire.
+            """),
+            encadre("attention", r"""
+            Une fenêtre ou un bandeau que le TP ne mentionne pas (nouveautés, visite guidée, « Welcome to Elastic ») se ferme sans risque : cliquez sur la croix, sur **Explore on my own**, **Skip** ou **Dismiss**. Il n'y a rien à configurer en dehors de ce que demandent les TP.
+            """),
+        ]),
+        diaporama("guide-premiers-pas", "Guide en images : premiers pas dans Grafana et Kibana", 6, [
+            diapo("gra-connexion", "1. Se connecter à Grafana", r"""
+            Page de connexion de Grafana, à l'adresse localhost:3000. Repère 1 : le champ « Email or username », rempli avec « formation ». Repère 2 : le champ « Password », rempli (caractères masqués). Repère 3 : le bouton bleu « Log in ».
+            """, r"""
+            Ouvrez http://localhost:3000.
+
+            - ① **Email or username** : tapez `formation` (la valeur écrite après `LAB_USER=` dans `.env`) ;
+            - ② **Password** : tapez `formation-lab` (la valeur écrite après `LAB_PASSWORD=`) ;
+            - ③ cliquez sur **Log in**.
+
+            « Invalid username or password » signifie presque toujours qu'on a tapé `LAB_USER` au lieu de `formation`.
+            """),
+            diapo("gra-accueil", "2. La page d'accueil de Grafana", r"""
+            Page d'accueil de Grafana après connexion. À gauche, le menu principal : Bookmarks, Starred, Dashboards (repère 1), Explore, Alerting, Connections, Administration. Au centre, « Good evening » et une zone « Alerts » qui affiche « All clear! No alerts are firing » (repère 2).
+            """, r"""
+            La page d'accueil ne liste pas les tableaux de bord : il faut passer par le menu de gauche.
+
+            - ① **Dashboards** : la liste des tableaux de bord, rangés par dossiers ;
+            - ② la zone **Alerts** affiche « All clear » : c'est **normal** jusqu'au module 5, où vous créerez les premières règles d'alerte. Elle ne réagit donc pas aux incidents pour l'instant.
+
+            Si le menu de gauche est caché, cliquez sur l'icône ☰ en haut à gauche, à côté du logo.
+            """),
+            diapo("gra-dossier-laboratoire", "3. Ouvrir le tableau de bord du laboratoire", r"""
+            Page Dashboards de Grafana. Repère 1 : l'entrée Dashboards du menu de gauche, sélectionnée. Dans la liste, le dossier « Laboratoire » (repère 2) est déplié et contient le tableau de bord « Santé du laboratoire » (repère 3), avec l'étiquette « laboratoire ».
+            """, r"""
+            - ① **Dashboards** dans le menu de gauche ;
+            - ② cliquez sur la petite flèche **›** devant le dossier **Laboratoire** pour le déplier (un clic sur le nom du dossier l'ouvre, ce qui marche aussi) ;
+            - ③ cliquez sur **Santé du laboratoire**.
+
+            Raccourci : l'adresse http://localhost:3000/d/lab-sante ouvre directement ce tableau de bord.
+            """),
+            diapo("gra-sante-normal", "4. Santé du laboratoire, en temps normal", r"""
+            Tableau de bord « Santé du laboratoire » sur les 24 dernières heures. Repère 1 : le sélecteur de période, « Last 24 hours ». Repère 2 : l'actualisation automatique, « 30s ». Repère 3 : le panneau « Cibles joignables », qui affiche 4 sur fond vert. Repère 4 : le panneau « État des services », qui affiche « Tous joignables » sur fond vert. Dessous, les courbes de requêtes par seconde et les barres de lignes de journal reçues par Loki.
+            """, r"""
+            - ① la **période** affichée : **Last 24 hours** par défaut ; cliquez dessus pour en choisir une autre ;
+            - ② l'**actualisation automatique** : toutes les 30 secondes ;
+            - ③ **Cibles joignables** : le nombre de services qui répondent à Prometheus, **4** en temps normal ;
+            - ④ **État des services** : « Tous joignables » en vert.
+
+            Les courbes montrent la journée simulée : creux la nuit, pics en fin de matinée et en milieu d'après-midi.
+            """),
+            diapo("gra-sante-inc05", "5. Le même tableau de bord pendant INC-05", r"""
+            Tableau de bord « Santé du laboratoire » réglé sur « Last 30 minutes » (repère 1), pendant l'incident INC-05. Le panneau « Cibles joignables » (repère 2) affiche 3 sur fond orange. Le panneau « État des services » (repère 3) affiche « Un service est injoignable » sur fond rouge.
+            """, r"""
+            Après `./lab.sh scenario INC-05`, attendez **une minute**, puis regardez le tableau de bord (il s'actualise seul toutes les 30 secondes, ou cliquez sur la flèche circulaire à droite de la période).
+
+            - ① passez la période à **Last 30 minutes** pour voir le présent de plus près (clic sur la période, puis **Last 30 minutes** dans la liste) ;
+            - ② **Cibles joignables** tombe à **3**, en orange ;
+            - ③ **État des services** passe au rouge : « Un service est injoignable ».
+
+            Aucune alerte ne s'affiche ailleurs dans Grafana : c'est attendu, les alertes viennent au module 5. Après `./lab.sh scenario NORMAL`, tout redevient vert en une minute environ.
+            """),
+            diapo("kib-connexion", "6. Se connecter à Kibana", r"""
+            Page « Welcome to Elastic » de Kibana, à l'adresse localhost:5601. Repère 1 : le champ « Username », rempli avec « formation ». Repère 2 : le champ « Password », rempli. Repère 3 : le bouton « Log in ».
+            """, r"""
+            Ouvrez http://localhost:5601 (Kibana met une à deux minutes à démarrer ; avant, la page affiche « Kibana server is not ready yet »).
+
+            - ① **Username** : `formation` ;
+            - ② **Password** : `formation-lab` ;
+            - ③ **Log in**.
+            """),
+            diapo("kib-bienvenue", "7. Le premier écran de Kibana", r"""
+            Écran « Welcome to Elastic » affiché à la première connexion, avec une carte « Start by adding integrations » et deux boutons : « Add integrations » et « Explore on my own » (repère 1).
+            """, r"""
+            À la première connexion, Kibana propose d'ajouter des intégrations. Le laboratoire n'en a pas besoin : les données sont déjà là.
+
+            ① Cliquez sur **Explore on my own**. Cet écran ne revient plus ensuite.
+            """),
+            diapo("kib-menu", "8. Le menu principal de Kibana", r"""
+            Kibana avec le menu principal ouvert. Repère 1 : le bouton ☰ en haut à gauche, qui ouvre et ferme le menu. Dans la section Analytics : Discover (repère 2), Dashboards (repère 3), Maps, Machine Learning et Visualize library (repère 4).
+            """, r"""
+            Tout part du menu principal :
+
+            - ① le bouton **☰**, en haut à gauche, ouvre le menu ;
+            - ② **Discover** : chercher dans les journaux (module 4) ;
+            - ③ **Dashboards** : les tableaux de bord ;
+            - ④ **Visualize library** : les visualisations enregistrées.
+
+            Le reste du menu (Elasticsearch, Observability, Security) ne sert pas dans ce parcours. Le module 4 montre comment atteindre **Stack Management**, tout en bas du menu.
+            """),
+        ], obligatoire=False),
         pratique("tp-installer-laboratoire", "TP : installer et vérifier le laboratoire", 25, r"""
         Installer le laboratoire sur votre poste, démarrer chacune des deux branches et vérifier que l'historique de 24 heures est arrivé partout. À la fin, vous savez piloter le laboratoire avec `./lab.sh` : démarrer, vérifier, activer un incident, revenir à la normale.
         """, [
@@ -368,24 +482,33 @@ M2 = module(
             `prometheus 4/4 cibles joignables`, `historique … présentes`, `loki` avec autant de lignes reçues que de lignes produites, `grafana version 13.4.0`. Les lignes de la branche Kibana affichent « non démarré » : c'est normal.
             """),
             etape("Ouvrir Grafana", r"""
-            Ouvrez http://localhost:3000 et connectez-vous avec les **valeurs** de `LAB_USER` et `LAB_PASSWORD` lues dans `.env`, et non avec ces noms : par défaut, identifiant `formation` et mot de passe `formation-lab`. `./lab.sh demarrer grafana` les rappelle aussi en fin de démarrage. Dans **Dashboards**, ouvrez le dossier **Laboratoire**, puis **Santé du laboratoire**.
+            Le guide en images qui précède ce TP montre chacun de ces écrans (diapositives 1 à 4).
+
+            1. Ouvrez http://localhost:3000 dans votre navigateur.
+            2. Connectez-vous avec les **valeurs** écrites dans `.env`, et non avec les noms des réglages : dans **Email or username**, tapez `formation` ; dans **Password**, tapez `formation-lab` ; cliquez sur **Log in**. `./lab.sh demarrer grafana` rappelle aussi ces deux valeurs en fin de démarrage.
+            3. La page d'accueil (« Good evening », « Welcome to Grafana ») ne liste pas les tableaux de bord. Dans le menu de gauche, cliquez sur **Dashboards**.
+            4. Dans la liste, dépliez le dossier **Laboratoire** (petite flèche devant son nom), puis cliquez sur **Santé du laboratoire**. Raccourci : http://localhost:3000/d/lab-sante.
             """, r"""
-            Quatre cibles joignables, des courbes de requêtes par seconde sur 24 heures (creux la nuit, pics en fin de matinée et en milieu d'après-midi), et des barres de lignes de journal reçues par Loki.
+            En haut à droite, la période **Last 24 hours** et l'actualisation **30s**. En haut à gauche, **Cibles joignables** affiche **4** sur fond vert et **État des services** affiche « Tous joignables » sur fond vert. Dessous, les courbes de requêtes par seconde (creux la nuit, pics en fin de matinée et en milieu d'après-midi) et les barres de lignes de journal reçues par Loki.
             """),
             etape("Rejouer un incident", r"""
-            Activez l'indisponibilité de `contract-service`, attendez une minute, puis rafraîchissez le tableau de bord.
+            Gardez le tableau de bord **Santé du laboratoire** ouvert dans le navigateur. Dans le terminal, depuis le dossier du laboratoire, activez l'indisponibilité de `contract-service` :
 
             ```bash
             ./lab.sh scenario INC-05
             ```
 
-            Revenez ensuite aux conditions normales :
+            1. Dans Grafana, cliquez sur la période (**Last 24 hours**), puis sur **Last 30 minutes** dans la liste de gauche : le présent devient lisible.
+            2. Attendez **une minute** : Prometheus doit constater deux fois de suite que le service ne répond plus. Le tableau de bord s'actualise seul toutes les 30 secondes ; pour forcer, cliquez sur la flèche circulaire à droite de la période.
+            3. Regardez les deux panneaux du haut (diapositive 5 du guide en images).
+
+            Revenez ensuite aux conditions normales et regardez les deux panneaux revenir au vert :
 
             ```bash
             ./lab.sh scenario NORMAL
             ```
             """, r"""
-            Pendant INC-05, « Cibles joignables » passe à 3 et le panneau voisin affiche « Un service est injoignable ». Après `NORMAL`, tout redevient vert en moins d'une minute.
+            Pendant INC-05, **Cibles joignables** passe à **3** sur fond orange et **État des services** affiche « Un service est injoignable » sur fond rouge. Rien ne change sur la page d'accueil, qui affiche toujours « All clear » : il n'existe encore aucune règle d'alerte, vous les créerez au module 5. Après `NORMAL`, les deux panneaux redeviennent verts en une minute environ.
             """),
             etape("Démarrer la branche Kibana", r"""
             ```bash
@@ -395,9 +518,14 @@ M2 = module(
 
             Elasticsearch démarre en une à deux minutes ; `ingest-es` indexe ensuite l'historique (deux à cinq minutes selon le poste). Relancez `./lab.sh verifier` jusqu'à ce que l'indexation soit « OK ».
 
-            Ouvrez http://localhost:5601 et connectez-vous avec le même compte (par défaut `formation` / `formation-lab`). Kibana propose une page d'accueil : vous n'avez rien à configurer pour l'instant.
+            Puis, dans le navigateur (diapositives 6 à 8 du guide en images) :
+
+            1. Ouvrez http://localhost:5601. Tant que Kibana démarre, la page affiche « Kibana server is not ready yet » : patientez et rechargez.
+            2. Connectez-vous avec le même compte : **Username** `formation`, **Password** `formation-lab`, bouton **Log in**.
+            3. À la première connexion, l'écran « Welcome to Elastic » propose d'ajouter des intégrations : cliquez sur **Explore on my own**.
+            4. Cliquez sur le bouton **☰** en haut à gauche : le menu principal s'ouvre, avec **Discover** et **Dashboards** dans la section **Analytics**. Vous n'avez rien à configurer pour l'instant ; le module 4 part de là.
             """, r"""
-            `elasticsearch joignable`, `indexation lab-logs …/…, lab-events …/…` avec les mêmes nombres que les lignes produites, `kibana état available`.
+            Dans le terminal : `elasticsearch joignable`, `indexation lab-logs …/…, lab-events …/…` avec les mêmes nombres que les lignes produites, `kibana état available`. Dans le navigateur : la page d'accueil de Kibana (« Welcome home ») et son menu ☰.
             """),
             etape("Lire les résultats attendus", r"""
             ```bash

@@ -8,6 +8,7 @@ import os
 import textwrap
 
 LAB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lab")
+ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
 
 
 def md(text):
@@ -34,11 +35,37 @@ def approfondir(titre, markdown, refs=None):
     return bloc
 
 
+def image(nom, alt, legende=None):
+    """Capture d'écran de `assets/` (produite par captures/annoter.py)."""
+    if not os.path.exists(os.path.join(ASSETS, nom + ".webp")):
+        raise FileNotFoundError(f"assets/{nom}.webp absent : lancez captures/annoter.py")
+    bloc = {"type": "image", "fichier": f"assets/{nom}.webp", "alt": md(alt)}
+    if legende:
+        bloc["legende"] = md(legende)
+    return bloc
+
+
 def references(*ids):
     return {"type": "references", "ids": list(ids)}
 
 
 # ---- activités --------------------------------------------------------------
+def diapo(nom, titre, alt, explication):
+    """Une diapositive d'un guide en images : capture annotée et commentaire."""
+    if not os.path.exists(os.path.join(ASSETS, nom + ".webp")):
+        raise FileNotFoundError(f"assets/{nom}.webp absent : lancez captures/annoter.py")
+    return {"image": f"assets/{nom}.webp", "alt": md(alt), "titre": titre, "explication": md(explication)}
+
+
+def diaporama(id_, titre, duree, diapos, obligatoire=None):
+    act = {"id": id_, "type": "diaporama", "titre": titre}
+    if obligatoire is not None:
+        act["obligatoire"] = obligatoire
+    act["dureeEstimeeMinutes"] = duree
+    act["diapos"] = diapos
+    return act
+
+
 def lecon(id_, titre, duree, blocs, obligatoire=None):
     act = {"id": id_, "type": "lecon", "titre": titre}
     if obligatoire is not None:
