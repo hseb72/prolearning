@@ -35,6 +35,7 @@ export const LABELS = {
     journal: 'Journal',
     ratings: 'Avis',
     reports: 'Signalements',
+    cursus: 'Cursus',
   },
   /** Administration › Journal : actions journalisées de l'espace actif. */
   journal: {
@@ -47,6 +48,7 @@ export const LABELS = {
       formation: 'Formations',
       course: 'Fiches',
       session: 'Sessions',
+      cursus: 'Cursus',
       user: 'Comptes',
       delegation: 'Suppléances',
       report: 'Signalements',
@@ -91,6 +93,9 @@ export const LABELS = {
       'session.update': 'Modification d’une session',
       'session.cancel': 'Annulation d’une session',
       'report.update': 'Traitement d’un signalement',
+      'cursus.create': 'Création d’un cursus',
+      'cursus.update': 'Modification d’un cursus',
+      'cursus.delete': 'Suppression d’un cursus',
     } as Record<string, string>,
     /** Noms lisibles des champs de détail ; les autres gardent leur nom technique. */
     keys: {
@@ -102,6 +107,8 @@ export const LABELS = {
       sessionId: 'session',
       id: 'identifiant',
       version: 'version',
+      publie: 'publié',
+      etapes: 'formations',
       action: 'décision',
       method: 'méthode',
       inscriptions: 'inscriptions',
@@ -453,6 +460,7 @@ export const LABELS = {
   learning: {
     eyebrow: 'Parcours en ligne',
     listTitle: 'Mon parcours en ligne',
+    formationsHeading: 'Toutes les formations en ligne',
     levelEyebrow: 'Niveau',
     levelLine: (points: number, toNext: number | null) =>
       `${points} point${points > 1 ? 's' : ''} d’expérience · ${
@@ -1211,6 +1219,110 @@ export const LABELS = {
     title: 'Page introuvable',
     text: 'L’adresse demandée ne correspond à aucune page.',
     back: 'Revenir à l’accueil',
+  },
+  /** Cursus : formations enchaînées par des prérequis conseillés (shared/cursus.ts). */
+  cursus: {
+    eyebrow: 'Cursus',
+    listHeading: 'Cursus',
+    listIntro:
+      'Plusieurs formations à suivre dans un ordre conseillé, pour couvrir un domaine de bout en bout.',
+    cardInfo: (done: number, total: number, available: number) =>
+      `${done}/${total} formation${total > 1 ? 's' : ''} terminée${total > 1 ? 's' : ''}` +
+      (available < total
+        ? ` · ${total - available} bientôt disponible${total - available > 1 ? 's' : ''}`
+        : ''),
+    open: 'Voir le cursus',
+    openLabel: (titre: string) => `Voir le cursus « ${titre} »`,
+    back: 'Retour',
+    backLabel: 'Mon parcours en ligne',
+    audience: 'Pour qui :',
+    statLabel: 'formations terminées',
+    finished: 'Cursus terminé : toutes ses formations sont faites. Bravo !',
+    advisory:
+      'Les prérequis sont conseillés : vous pouvez ouvrir une formation sans les avoir suivis.',
+    suggested: 'Conseillé maintenant :',
+    graphHeading: 'Vue d’ensemble',
+    graphLabel: (titre: string) =>
+      `Graphe du cursus « ${titre} » : chaque formation et celles à suivre avant elle. La liste par étapes qui suit donne les mêmes informations.`,
+    stepsHeading: 'Les formations, étape par étape',
+    level: (n: number) => `Étape ${n}`,
+    levelHint: 'Dans l’ordre de votre choix.',
+    status: {
+      terminee: 'Terminée',
+      'en-cours': 'En cours',
+      prete: 'Prête',
+      'a-venir': 'Prérequis à faire',
+      bientot: 'Bientôt disponible',
+    } as Record<string, string>,
+    after: 'Après :',
+    missing: 'Conseillé avant :',
+    modules: (done: number, total: number) => `${done}/${total} modules`,
+    start: 'Commencer',
+    resume: 'Continuer',
+    review: 'Revoir',
+    actionLabel: (action: string, titre: string) => `${action} : ${titre}`,
+    unavailable: 'Pas encore publiée',
+    draft: 'Brouillon : ce cursus n’est visible que de l’équipe formation.',
+    loading: 'Chargement…',
+    loadFailed: 'Impossible de charger le cursus.',
+    admin: {
+      title: 'Cursus',
+      intro:
+        'Un cursus enchaîne plusieurs formations indépendantes. Chaque formation peut avoir plusieurs prérequis, toujours conseillés ; une formation pas encore publiée s’affiche « bientôt disponible ».',
+      create: 'Nouveau cursus',
+      empty: 'Aucun cursus pour l’instant.',
+      published: 'Publié',
+      draft: 'Brouillon',
+      formations: (total: number, available: number) =>
+        `${total} formation${total > 1 ? 's' : ''} · ${available} publiée${available > 1 ? 's' : ''}`,
+      view: 'Voir',
+      edit: 'Modifier',
+      remove: 'Supprimer',
+      removeTitle: 'Supprimer ce cursus',
+      removeConfirm: (titre: string) =>
+        `« ${titre} » disparaîtra pour tous. Les formations et la progression des apprenants ne changent pas.`,
+      removed: 'Cursus supprimé.',
+      failed: 'L’opération a échoué. Réessayez.',
+      columns: { titre: 'Cursus', etat: 'État', formations: 'Formations', actions: 'Actions' },
+    },
+    form: {
+      back: 'Cursus',
+      newTitle: 'Nouveau cursus',
+      editTitle: (titre: string) => `Modifier « ${titre} »`,
+      id: 'Identifiant',
+      idHint:
+        'Lettres minuscules, chiffres et tirets (ex. cybersecurite). Il ne change plus ensuite.',
+      idTaken: 'Un cursus porte déjà cet identifiant.',
+      titre: 'Titre',
+      resume: 'Présentation',
+      public: 'Public visé',
+      publie: 'Publié : visible de tous dans « Mon parcours en ligne »',
+      steps: 'Formations du cursus',
+      stepsHint:
+        'L’ordre de la liste sert d’ordre de lecture à l’intérieur d’une étape. Les étapes se déduisent des prérequis.',
+      step: (n: number) => `Formation ${n}`,
+      formation: 'Identifiant de la formation',
+      formationHint:
+        'Choisissez une formation publiée dans l’espace, ou saisissez l’identifiant d’une formation à venir.',
+      titrePrevu: 'Titre prévu',
+      titrePrevuHint: 'Affiché tant que la formation n’est pas publiée.',
+      stepResume: 'Ce qu’elle apporte au cursus',
+      prerequis: 'À suivre avant',
+      noOther: 'Ajoutez d’autres formations pour choisir des prérequis.',
+      add: 'Ajouter une formation',
+      up: (n: number) => `Monter la formation ${n}`,
+      down: (n: number) => `Descendre la formation ${n}`,
+      removeStep: (n: number) => `Retirer la formation ${n}`,
+      preview: 'Étapes calculées',
+      problems: 'À corriger avant d’enregistrer :',
+      save: 'Enregistrer',
+      cancel: 'Annuler',
+      saved: 'Cursus enregistré.',
+      failed: 'L’enregistrement a échoué.',
+      loadFailed: 'Impossible de charger le cursus.',
+      published: 'publiée',
+      upcoming: 'à venir',
+    },
   },
   forbidden: {
     title: 'Accès non autorisé',

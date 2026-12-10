@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test';
+import { ADMIN, confirmDialog, expectNoHorizontalOverflow, login, openAdmin } from './support';
+
+/** Démonstration, en jouant le compte fictif donné. */
+async function playAs(page: Page, persona: string): Promise<void> {
+  await login(page, ADMIN);
+  const personas = (await (await page.request.get('/api/space/personas')).json()) as {
+    id: number;
+    displayName: string;
+  }[];
+  const id = personas.find((p) => p.displayName === persona)?.id;
+  expect(id, persona).toBeTruthy();
+  expect(
+    (await page.request.post('/api/space', { data: { space: 'demo', personaId: id } })).ok(),
+  ).toBe(true);
+}
+
+test.describe('cursus', () => {
+  test('un apprenant suit le cursus cybersécurité, étape par étape', async ({ page }, info) => {
+    await playAs(page, 'Emma Petit');
+    await page.goto('/parcours');
+    const section = page.getByRole('region', { name: 'Cursus' });
+    await expect(section).toContainText('0/11 formations terminées · 10 bientôt disponibles');
+    await section
+      .getByRole('link', {
+        name: 'Voir le cursus « Cybersécurité : du socle à la réponse aux incidents »',
+      })
+      .click();
+
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Cybersécurité : du socle à la réponse aux incidents',
+      }),
+    ).toBeVisible();
+    await expect(page.locator('.summary')).toContainText('Les prérequis sont conseillés');
+    for (const n of [1, 2, 3, 4]) {
+      await expect(
+        page.getByRole('heading', { level: 3, name: new RegExp(`^Étape ${n}`) }),
+      ).toBeVisible();
+    }
+    // Seule Kubernetes est publiée : c'est l'étape conseillée.
+    const step = (titre: string) =>
+      page
+        .locator('li.step')
+        .filter({ has: page.getByRole('heading', { level: 4, name: titre, exact: true }) });
+    await expect(step('Kubernetes : les fondamentaux')).toContainText('Prête');
+    await expect(step('Fondamentaux de la cybersécurité')).toContainText('Bientôt disponible');
+    await expect(step('Sécurité du cloud et des conteneurs')).toContainText(
+      'Après : Durcir les systèmes (Linux, Windows), Identités et accès, Kubernetes : les fondamentaux',
+    );
+    const graph = page.getByRole('img', { name: /Graphe du cursus/ });
+    if (info.project.name === 'mobile-375') await expect(graph).toBeHidden();
+    else await expect(graph).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+
+    await page.getByRole('link', { name: 'Commencer : Kubernetes : les fondamentaux' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Kubernetes : les fondamentaux' }),
+    ).toBeVisible();
+  });
+
+  test('l’équipe formation compose un cursus, sans boucle, puis le supprime', async ({
+    page,
+  }, info) => {
+    const id = `essai-${info.project.name}-${info.workerIndex}-${Date.now()}`;
+    await playAs(page, 'Bruno Lefèvre');
+    await openAdmin(page, 'Cursus');
+    await expect(page.getByRole('heading', { level: 1, name: 'Cursus' })).toBeVisible();
+    await page.getByRole('link', { name: 'Nouveau cursus' }).click();
+
+    await page.getByLabel('Identifiant', { exact: true }).fill(id);
+    await page.getByLabel('Titre', { exact: true }).fill(`Cursus d’essai ${id}`);
+    // Une formation publiée : son titre se remplit tout seul.
+    const first = page.getByRole('group', { name: 'Formation 1' });
+    await first.getByLabel('Identifiant de la formation').fill('togaf10');
+    await first.getByLabel('Identifiant de la formation').blur();
+    await expect(first.getByLabel('Titre prévu')).toHaveValue(
+      "Architecture d'entreprise avec TOGAF 10",
+    );
+
+    // Une formation à venir, après la première.
+    await page.getByRole('button', { name: 'Ajouter une formation' }).click();
+    const second = page.getByRole('group', { name: 'Formation 2' });
+    await second.getByLabel('Identifiant de la formation').fill('suite-a-venir');
+    await second.getByLabel('Identifiant de la formation').blur();
+    await second.getByLabel('Titre prévu').fill('La suite, à venir');
+    await second.getByRole('checkbox', { name: "Architecture d'entreprise avec TOGAF 10" }).check();
+    await expect(page.getByText('Étapes calculées')).toBeVisible();
+
+    // Une boucle est signalée et bloque l'enregistrement.
+    await first.getByRole('checkbox', { name: 'La suite, à venir' }).check();
+    await expect(page.getByText('Les prérequis forment une boucle')).toBeVisible();
+    await first.getByRole('checkbox', { name: 'La suite, à venir' }).uncheck();
+    await expectNoHorizontalOverflow(page);
+
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page).toHaveURL(new RegExp(`/cursus/${id}$`));
+    await expect(
+      page.getByText('Brouillon : ce cursus n’est visible que de l’équipe formation.'),
+    ).toBeVisible();
+    await expect(page.locator('li.step').filter({ hasText: 'La suite, à venir' })).toContainText(
+      'Bientôt disponible',
+    );
+
+    await openAdmin(page, 'Cursus');
+    const row = page.locator('li.row').filter({ hasText: `Cursus d’essai ${id}` });
+    await expect(row).toContainText('Brouillon · 2 formations · 1 publiée');
+    await row.getByRole('button', { name: /^Supprimer/ }).click();
+    await confirmDialog(page, 'Supprimer');
+    await expect(row).toHaveCount(0);
+  });
+});

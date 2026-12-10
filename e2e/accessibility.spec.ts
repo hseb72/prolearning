@@ -65,12 +65,13 @@ test.describe('accessibilité (axe, WCAG 2.1 AA)', () => {
   });
 
   test('parcours en ligne et lecteur', async ({ page }) => {
-    // Neuf écrans, chacun en clair et en sombre.
+    // Dix écrans, chacun en clair et en sombre.
     test.slow();
     await demoAs(page, 'Emma Petit');
     await audit(page, '/parcours', h1);
     await audit(page, '/reussites', h1);
     await audit(page, '/parcours/togaf10', h1);
+    await audit(page, '/cursus/cybersecurite', h1);
     for (const activity of [
       'probleme',
       'domaines-exercice',
@@ -94,6 +95,9 @@ test.describe('accessibilité (axe, WCAG 2.1 AA)', () => {
       'demandes',
       'signalements',
       'avis',
+      'cursus',
+      'cursus/nouveau',
+      'cursus/cybersecurite',
       'formations',
       'comptes',
       'donnees',

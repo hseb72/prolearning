@@ -5,6 +5,7 @@ import type { HealthReport } from '../../shared/health.js';
 import { DATABASE_NAMES } from '../../shared/spaces.js';
 import { registerAuthRoutes, type AuthSettings } from './auth/routes.js';
 import { registerCatalogRoutes } from './catalog-routes.js';
+import { registerCursusRoutes } from './cursus-routes.js';
 import { registerDelegationRoutes } from './delegation-routes.js';
 import { resolveContext, sessionToken } from './context.js';
 import type { Databases } from './databases.js';
@@ -99,6 +100,7 @@ export function buildApp({
   registerPublicationRoutes(app, databases, storage);
   registerLearningRoutes(app, storage);
   registerCatalogRoutes(app);
+  registerCursusRoutes(app);
   registerRequestRoutes(app);
   registerJournalRoutes(app);
   registerPrivacyRoutes(app);

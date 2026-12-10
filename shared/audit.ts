@@ -19,6 +19,7 @@ export const AUDIT_FAMILIES = [
   'formation',
   'course',
   'session',
+  'cursus',
   'user',
   'delegation',
   'report',

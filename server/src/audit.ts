@@ -24,7 +24,10 @@ export type AuditAction =
   | 'session.create'
   | 'session.update'
   | 'session.cancel'
-  | 'report.update';
+  | 'report.update'
+  | 'cursus.create'
+  | 'cursus.update'
+  | 'cursus.delete';
 
 export interface AuditEntry {
   actorId: number | null;

@@ -109,6 +109,7 @@ export class ComponentsPage {
     { id: 'sans-faute', earned: false },
     { id: 'stratege', earned: false },
     { id: 'parcours-termine', earned: false },
+    { id: 'cursus-termine', earned: false },
   ];
   protected readonly references: Reference[] = [
     {

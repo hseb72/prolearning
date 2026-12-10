@@ -66,6 +66,13 @@ describe.skipIf(!databasesAvailable)('jeu de démonstration et réinitialisation
       'llm-comprendre-utiliser',
       'kubernetes-fondamentaux',
     ]);
+    // Le cursus cybersécurité : onze étapes, dont seule Kubernetes est déjà publiée.
+    const cursus = (await get('/api/cursus/cybersecurite')).json();
+    expect(cursus.total).toBe(11);
+    expect(cursus.etapes.filter((s: Json) => s.disponible).map((s: Json) => s.formation)).toEqual([
+      'kubernetes-fondamentaux',
+    ]);
+    expect(cursus.niveaux.map((n: string[]) => n.length)).toEqual([2, 4, 4, 1]);
   });
 
   it('ne recharge pas une base déjà remplie au démarrage', async () => {
