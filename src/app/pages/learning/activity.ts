@@ -1,5 +1,15 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { LearnerFormationResponse } from '@shared/learning';
 import { AuthService } from '../../core/auth';
@@ -37,6 +47,10 @@ import { Slides } from '../../learning/activities/slides';
   styles: `
     .act {
       min-width: 0;
+      scroll-margin-top: 12px;
+    }
+    h1:focus {
+      outline: none;
     }
     h1 {
       font-size: clamp(22px, 3.4vw, 26px);
@@ -51,6 +65,9 @@ import { Slides } from '../../learning/activities/slides';
       padding-top: 16px;
       border-top: 1px solid var(--line);
     }
+    .fb .btn {
+      margin-top: 10px;
+    }
     .report {
       margin: 12px 0 0;
       text-align: right;
@@ -63,6 +80,9 @@ import { Slides } from '../../learning/activities/slides';
 export class LearningActivityPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** Activité affichée lors du dernier défilement (module/activité). */
+  private shownActivity: string | null = null;
   protected readonly mode = inject(READER_MODE);
   readonly formation = input.required<string>();
   readonly module = input.required<string>();
@@ -77,6 +97,24 @@ export class LearningActivityPage {
     effect(() => {
       this.activite();
       untracked(() => this.notice.set(null));
+    });
+
+    // En passant d'une activité à l'autre (« J'ai lu, continuer », activité suivante ou
+    // précédente, sommaire), on revient au début de la nouvelle activité : la page la
+    // remonte et le titre reçoit le focus, pour les lecteurs d'écran et le clavier.
+    afterRenderEffect(() => {
+      const c = this.current();
+      if (!c) return;
+      const shown = `${c.module.id}/${c.ctx.activity.id}`;
+      const first = this.shownActivity === null;
+      if (shown === this.shownActivity) return;
+      this.shownActivity = shown;
+      if (first) return;
+      const article = this.host.nativeElement.querySelector<HTMLElement>('article.act');
+      article?.scrollIntoView({ block: 'start' });
+      this.host.nativeElement
+        .querySelector<HTMLElement>('#activity-title')
+        ?.focus({ preventScroll: true });
     });
   }
 
@@ -132,8 +170,15 @@ export class LearningActivityPage {
    * continuer »), on passe à l'activité suivante quand il y en a une.
    */
   protected onProgress(result: ActivityProgress, advance = false): void {
-    this.notice.set(result.moduleTermine ? this.labels.moduleCompleted : null);
     const c = this.current();
+    const last = c !== null && c.moduleIndex === c.formation.modules.length - 1;
+    this.notice.set(
+      result.moduleTermine
+        ? last
+          ? this.labels.lastModuleCompleted
+          : this.labels.moduleCompleted
+        : null,
+    );
     if (advance && c?.next && !result.moduleTermine) {
       void this.router.navigate([this.mode.route, c.formation.id, c.module.id, c.next]);
     }

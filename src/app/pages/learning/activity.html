@@ -58,12 +58,15 @@
           · {{ labels.points(c.ctx.state.points) }}
         }
       </p>
-      <h1 id="activity-title">{{ c.ctx.activity.titre }}</h1>
+      <h1 id="activity-title" tabindex="-1">{{ c.ctx.activity.titre }}</h1>
 
       <div aria-live="polite">
         @if (notice(); as n) {
           <p class="fb good" role="status">
             <strong>{{ n }}</strong>
+            <a class="btn small" [routerLink]="[mode.route, c.formation.id]">{{
+              labels.backToModules
+            }}</a>
           </p>
         }
       </div>
@@ -115,6 +118,11 @@
             [routerLink]="[mode.route, c.formation.id, c.module.id, c.next]"
             >{{ labels.next }}</a
           >
+        } @else {
+          <!-- Fin du module : retour à la liste des modules du parcours. -->
+          <a class="btn small" [routerLink]="[mode.route, c.formation.id]">{{
+            labels.backToModules
+          }}</a>
         }
       </nav>
       @if (!mode.preview) {

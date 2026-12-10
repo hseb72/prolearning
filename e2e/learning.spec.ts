@@ -93,6 +93,13 @@ test.describe('parcours en ligne', () => {
           await page.getByRole('button', { name: 'J’ai lu, continuer' }).click();
           await expectStatus(page, activity.titre, 'Faite');
           advanced = activity !== module.activites.at(-1);
+          if (advanced) {
+            // On arrive au début de l'activité suivante, titre visible et focalisé.
+            const following = module.activites[module.activites.indexOf(activity) + 1]!;
+            const title = page.getByRole('heading', { level: 1, name: following.titre });
+            await expect(title).toBeFocused();
+            await expect(title).toBeInViewport();
+          }
           break;
         }
         case 'association': {
@@ -154,8 +161,10 @@ test.describe('parcours en ligne', () => {
       if (activity !== module.activites.at(-1) && !advanced) await next(page);
     }
 
-    // Retour au parcours : module terminé, points, niveau et badges.
-    await page.getByRole('link', { name: /Retour au parcours/ }).click();
+    // Fin du module : le message et le bas de l'activité ramènent aux modules.
+    const back = page.getByRole('link', { name: 'Revenir aux modules' });
+    await expect(back).toHaveCount(2);
+    await back.first().click();
     await expect(page.locator('app-stat').first()).toContainText('1/1');
     await expect(page.getByRole('link', { name: `Revoir : ${module.titre}` })).toBeVisible();
     const profile = page.getByRole('region', { name: 'Votre progression' });
