@@ -437,5 +437,104 @@
         }
       ]
     }
+  ],
+  "cursus": [
+    {
+      "id": "cybersecurite",
+      "titre": "Cybersécurité : du socle à la réponse aux incidents",
+      "resume": "Dix formations courtes, de quatre à six modules chacune, qui mènent des bases de la sécurité jusqu'à la détection et à la gestion d'un incident. Chacune se suit seule ; ensemble, elles forment un parcours complet. Les prérequis sont conseillés : vous pouvez ouvrir une formation sans les avoir suivis.",
+      "public": "Équipes techniques (développement, exploitation, architecture) et référents sécurité.",
+      "publie": true,
+      "etapes": [
+        {
+          "formation": "cyber-fondamentaux",
+          "titre": "Fondamentaux de la cybersécurité",
+          "resume": "Menaces, risques, hygiène numérique : le vocabulaire et les réflexes communs à tout le cursus.",
+          "prerequis": []
+        },
+        {
+          "formation": "cyber-reseaux",
+          "titre": "Réseaux et protocoles, vus par la sécurité",
+          "resume": "Ce qui circule sur un réseau, ce qu'on peut y voir et comment on le cloisonne.",
+          "prerequis": [
+            "cyber-fondamentaux"
+          ]
+        },
+        {
+          "formation": "cyber-systemes",
+          "titre": "Durcir les systèmes (Linux, Windows)",
+          "resume": "Réduire la surface d'attaque d'un poste ou d'un serveur : comptes, services, mises à jour, journaux.",
+          "prerequis": [
+            "cyber-fondamentaux"
+          ]
+        },
+        {
+          "formation": "cyber-identites",
+          "titre": "Identités et accès",
+          "resume": "Authentification forte, SSO, moindre privilège : qui accède à quoi, et comment on le prouve.",
+          "prerequis": [
+            "cyber-fondamentaux"
+          ]
+        },
+        {
+          "formation": "cyber-gouvernance",
+          "titre": "Gouvernance, risques et conformité",
+          "resume": "ISO 27001, NIS2, RGPD et analyse de risque EBIOS RM : le cadre dans lequel s'inscrit la sécurité.",
+          "prerequis": [
+            "cyber-fondamentaux"
+          ]
+        },
+        {
+          "formation": "cyber-cryptographie",
+          "titre": "Cryptographie appliquée",
+          "resume": "TLS, certificats, gestion des secrets : s'en servir correctement sans être cryptographe.",
+          "prerequis": [
+            "cyber-reseaux"
+          ]
+        },
+        {
+          "formation": "cyber-applications-web",
+          "titre": "Sécurité des applications web",
+          "resume": "Les failles les plus courantes (OWASP) et les pratiques de développement qui les évitent.",
+          "prerequis": [
+            "cyber-reseaux",
+            "cyber-identites"
+          ]
+        },
+        {
+          "formation": "kubernetes-fondamentaux",
+          "titre": "Kubernetes : les fondamentaux",
+          "resume": "La formation du catalogue sur Kubernetes, utile avant la sécurité des conteneurs.",
+          "prerequis": []
+        },
+        {
+          "formation": "cyber-cloud-conteneurs",
+          "titre": "Sécurité du cloud et des conteneurs",
+          "resume": "Images, droits, réseau et secrets dans un cluster ; responsabilités partagées avec le fournisseur.",
+          "prerequis": [
+            "cyber-systemes",
+            "cyber-identites",
+            "kubernetes-fondamentaux"
+          ]
+        },
+        {
+          "formation": "cyber-detection",
+          "titre": "Détection et supervision",
+          "resume": "Journaux, SIEM et alertes : voir une attaque à temps, sans se noyer dans le bruit.",
+          "prerequis": [
+            "cyber-reseaux",
+            "cyber-systemes"
+          ]
+        },
+        {
+          "formation": "cyber-incidents",
+          "titre": "Réponse aux incidents et gestion de crise",
+          "resume": "Qualifier, contenir, éradiquer, communiquer : la conduite d'un incident, jusqu'au retour d'expérience.",
+          "prerequis": [
+            "cyber-detection"
+          ]
+        }
+      ]
+    }
   ]
 }

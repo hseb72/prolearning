@@ -183,10 +183,17 @@ export async function learnerProfile(
     'SELECT COALESCE(SUM(bonus), 0) AS total, COUNT(*) AS modules FROM pl_module_completions WHERE user_id = $1',
     [userId],
   );
-  let formationsTerminees = 0;
+  const finished = new Set<string>();
   for (const formation of formations) {
-    if ((await formationProgress(db, userId, formation)).terminee) formationsTerminees++;
+    if ((await formationProgress(db, userId, formation)).terminee) finished.add(formation.id);
   }
+  // Un cursus publié est terminé quand toutes ses formations le sont (cf. shared/cursus.ts).
+  const cursus = await db.query<{ steps: { formation: string }[] }>(
+    'SELECT steps FROM pl_cursus WHERE published',
+  );
+  const cursusTermines = cursus.rows.filter(
+    (c) => c.steps.length > 0 && c.steps.every((s) => finished.has(s.formation)),
+  ).length;
   const t = totals.rows[0]!;
   const points = Number(t.points) + Number(bonus.rows[0]!.total);
   return {
@@ -197,7 +204,8 @@ export async function learnerProfile(
       modulesTermines: Number(bonus.rows[0]!.modules),
       quizParfaits: Number(t.perfect),
       scenariosTroisEtoiles: Number(t.stars),
-      formationsTerminees,
+      formationsTerminees: finished.size,
+      cursusTermines,
     }),
   };
 }

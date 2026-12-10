@@ -150,7 +150,7 @@ Prises avec le porteur du projet le 11 octobre 2026. Toute remise en cause passe
 ### Refonte de l'interface (charte du prototype validé)
 
 - Référence : `docs/ui/` (spécification, prototype, captures). Jetons, composants communs dans `src/app/ui/`, page interne `/administration/composants`.
-- Onglets : Catalogue · Sessions · Session sur mesure (managers) · Mes demandes · Mon équipe (managers) · Mon parcours en ligne · Administration (Demandes, Signalements, Avis, Formations, Comptes et rôles). Pas d'accueil : `/` ouvre le catalogue.
+- Onglets : Catalogue · Sessions · Session sur mesure (managers) · Mes demandes · Mon équipe (managers) · Mon parcours en ligne · Administration (Demandes, Signalements, Avis, Cursus, Formations, Comptes et rôles). Pas d'accueil : `/` ouvre le catalogue.
 - La fiche formation s'ouvre en dialogue (`/catalogue/:id`) ; la gestion des sessions est à `/catalogue/:id/sessions`.
 - Statuts affichés comme dans le prototype, validation manager conservée : « Envoyée · Validation manager · Décision ». Pas de liste d'attente.
 - Ni `alert()` ni `confirm()` : dialogue natif et toast. La réinitialisation de la démo est dans Administration › Formations.
@@ -213,6 +213,17 @@ Décidés avec le porteur du projet le 13 octobre 2026.
 - **Données personnelles** : avis et signalements figurent dans l'export. À la suppression d'un compte, ses avis partent ; ses signalements restent, sans auteur (« Compte supprimé »). Un signalement clos est purgé avec la même durée que les demandes clôturées.
 - La démonstration contient 6 avis (TOGAF 10 à 4,2 sur 5) et 3 signalements à différents stades.
 - Rien dans l'aperçu d'évaluation : ni avis ni signalement.
+
+### Cursus (10 décembre 2026)
+
+- Un **cursus** enchaîne plusieurs parcours en ligne indépendants (4 à 6 modules chacun) en un ensemble cohérent, dessiné comme un **graphe** : une formation peut avoir plusieurs prérequis, plusieurs formations peuvent partager le même. Chaque formation reste suivable seule.
+- Donnée de la plateforme, **propre à chaque espace** (`pl_cursus`, migration `013`), tenue par l'équipe formation dans Administration › Cursus (création, modification, brouillon ou publié, suppression ; journalisé `cursus.create`, `cursus.update`, `cursus.delete`). Le format d'échange ne change pas.
+- Règles (`shared/cursus.ts`, communes au front et à l'API) : prérequis **internes au cursus**, tous requis (ET seulement), **pas de boucle** (refusée avec le chemin de la boucle), 40 formations au plus. Une étape peut nommer une formation pas encore publiée dans l'espace : elle s'affiche « Bientôt disponible ».
+- Prérequis **conseillés, jamais bloquants** : on peut ouvrir une formation sans les avoir suivis ; la page indique « Conseillé avant : » ce qui manque. La progression est **calculée** à partir de celle des parcours, rien n'est stocké en plus. Une suggestion « Conseillé maintenant » désigne la formation en cours, sinon la première prête.
+- Affichage (`/cursus/:id`, section « Cursus » de « Mon parcours en ligne ») : liste **par étapes** (niveau = plus long chemin de prérequis), seule affichée sous 900 px ; au-dessus, au bureau, un **graphe SVG** (image annoncée par son titre, le détail est dans la liste ; rangées centrées, ordre par barycentre, une flèche qui saute des étapes passe dans un couloir réservé entre les cartes).
+- Badge commun **Cursus terminé**, sobre, quand toutes les formations d'un cursus publié sont terminées.
+- API : `GET /api/cursus`, `GET /api/cursus/:id`, et pour l'équipe formation `GET /api/cursus/:id/definition`, `PUT` et `DELETE /api/cursus/:id`.
+- Démonstration : cursus « Cybersécurité : du socle à la réponse aux incidents », 11 formations sur 4 étapes ; seule Kubernetes existe déjà, les dix formations cyber seront écrites une à une (relecture par un expert).
 
 ### Exploitation : continuité et identifiants (1er décembre 2026)
 

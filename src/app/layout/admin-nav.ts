@@ -30,6 +30,13 @@ import { LABELS } from '../labels';
         ariaCurrentWhenActive="page"
         >{{ labels.ratings }}</a
       >
+      <a
+        class="chipbtn"
+        routerLink="/administration/cursus"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        >{{ labels.cursus }}</a
+      >
       @if (isAdmin()) {
         <a
           class="chipbtn"

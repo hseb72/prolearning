@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type pg from 'pg';
 import { z } from 'zod';
+import { CURSUS_ID_PATTERN, cursusProblems } from '../../shared/cursus.js';
 import { COURSE_ID_PATTERN, MODALITES } from '../../shared/catalog.js';
 import { parisLocalToIso } from '../../shared/paris-time.js';
 import { REPORT_CATEGORIES, REPORT_STATUSES } from '../../shared/feedback.js';
@@ -94,6 +95,26 @@ const dataFile = z.object({
         formation: z.string(),
         etoiles: z.number().int().min(0).max(5),
         commentaire: z.string().default(''),
+      }),
+    )
+    .default([]),
+  /** Cursus : formations enchaînées, publiées ou à venir (cf. shared/cursus.ts). */
+  cursus: z
+    .array(
+      z.object({
+        id: z.string().regex(CURSUS_ID_PATTERN),
+        titre: z.string().min(1),
+        resume: z.string().default(''),
+        public: z.string().default(''),
+        publie: z.boolean(),
+        etapes: z.array(
+          z.object({
+            formation: z.string().regex(CURSUS_ID_PATTERN),
+            titre: z.string().min(1),
+            resume: z.string().default(''),
+            prerequis: z.array(z.string()).default([]),
+          }),
+        ),
       }),
     )
     .default([]),
@@ -396,6 +417,15 @@ export async function loadDemo(
             `INSERT INTO pl_formation_ratings (user_id, formation_id, formation_version, stars, comment)
              VALUES ($1, $2, $3, $4, $5)`,
             [account(a.compte).id, formation.id, formation.version, a.etoiles, a.commentaire],
+          );
+        }
+        for (const c of data.cursus) {
+          const problems = cursusProblems(c.etapes);
+          if (problems.length) throw new Error(`Cursus ${c.id} : ${problems.join(' ')}`);
+          await client.query(
+            `INSERT INTO pl_cursus (id, title, summary, audience, published, steps)
+             VALUES ($1, $2, $3, $4, $5, $6)`,
+            [c.id, c.titre, c.resume, c.public, c.publie, JSON.stringify(c.etapes)],
           );
         }
         for (const r of data.signalements) {

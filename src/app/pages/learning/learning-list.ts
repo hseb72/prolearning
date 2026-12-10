@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { CursusCard } from '@shared/cursus';
 import type { FormationCard } from '@shared/learning';
 import { AuthService } from '../../core/auth';
 import { LABELS } from '../../labels';
@@ -35,6 +36,30 @@ import { LearnerProfileCard } from './profile';
           </a>
         }
       </app-learner-profile>
+      @if (cursus.value()?.length) {
+        <section class="cursus" aria-labelledby="cursus-heading">
+          <h2 id="cursus-heading">{{ cursusLabels.listHeading }}</h2>
+          <p class="muted">{{ cursusLabels.listIntro }}</p>
+          <div class="grid">
+            @for (c of cursus.value(); track c.id) {
+              <article class="card cursus-card">
+                <p class="eyebrow">{{ cursusLabels.eyebrow }}</p>
+                <h3>{{ c.titre }}</h3>
+                <p class="small muted">
+                  {{ cursusLabels.cardInfo(c.terminees, c.total, c.disponibles) }}
+                </p>
+                <a
+                  class="btn small"
+                  [routerLink]="['/cursus', c.id]"
+                  [attr.aria-label]="cursusLabels.openLabel(c.titre)"
+                  >{{ cursusLabels.open }}</a
+                >
+              </article>
+            }
+          </div>
+        </section>
+        <h2>{{ labels.formationsHeading }}</h2>
+      }
       @if (!cards.value()?.length) {
         <app-empty class="card">{{ labels.empty }}</app-empty>
       } @else {
@@ -70,12 +95,37 @@ import { LearnerProfileCard } from './profile';
       }
     }
   `,
+  styles: `
+    .cursus {
+      margin: 24px 0 8px;
+    }
+    .cursus-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      h3,
+      p {
+        margin: 0;
+      }
+      .btn {
+        align-self: flex-start;
+        margin-top: auto;
+      }
+    }
+  `,
 })
 export class LearningListPage {
   private readonly auth = inject(AuthService);
   protected readonly labels = LABELS.learning;
   protected readonly shares = LABELS.shares;
   protected readonly rating = LABELS.feedback.rating;
+  protected readonly cursusLabels = LABELS.cursus;
+  protected readonly cursus = httpResource<CursusCard[]>(() => {
+    const me = this.auth.me();
+    return me
+      ? { url: '/api/cursus', params: { espace: me.space, compte: me.actor.id } }
+      : undefined;
+  });
   protected readonly cards = httpResource<FormationCard[]>(() => {
     const me = this.auth.me();
     return me

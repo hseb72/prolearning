@@ -61,6 +61,10 @@ export const BADGES = {
     nom: 'Parcours terminé',
     description: 'Tous les modules d’une formation terminés.',
   },
+  'cursus-termine': {
+    nom: 'Cursus terminé',
+    description: 'Toutes les formations d’un cursus terminées.',
+  },
 } as const;
 
 export type BadgeId = keyof typeof BADGES;
@@ -72,6 +76,8 @@ export interface BadgeFacts {
   quizParfaits: number;
   scenariosTroisEtoiles: number;
   formationsTerminees: number;
+  /** Cursus publiés dont toutes les formations sont terminées (0 si non fourni). */
+  cursusTermines?: number;
 }
 
 export function badgesFor(facts: BadgeFacts): BadgeId[] {
@@ -81,5 +87,6 @@ export function badgesFor(facts: BadgeFacts): BadgeId[] {
   if (facts.quizParfaits > 0) earned.push('sans-faute');
   if (facts.scenariosTroisEtoiles > 0) earned.push('stratege');
   if (facts.formationsTerminees > 0) earned.push('parcours-termine');
+  if ((facts.cursusTermines ?? 0) > 0) earned.push('cursus-termine');
   return earned;
 }

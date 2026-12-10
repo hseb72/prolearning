@@ -40,6 +40,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/learning/achievements').then((m) => m.AchievementsPage),
   },
   {
+    path: 'cursus/:id',
+    title: title(LABELS.cursus.eyebrow),
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/cursus/cursus').then((m) => m.CursusPage),
+  },
+  {
     path: 'parcours/:formation',
     title: title(LABELS.learning.title),
     canActivate: [authGuard],
@@ -139,6 +145,24 @@ export const routes: Routes = [
     title: title(LABELS.feedback.admin.reportsTitle),
     canActivate: [roleGuard('training')],
     loadComponent: () => import('./pages/feedback/reports').then((m) => m.ReportsPage),
+  },
+  {
+    path: 'administration/cursus',
+    title: title(LABELS.cursus.admin.title),
+    canActivate: [roleGuard('training')],
+    loadComponent: () => import('./pages/cursus/cursus-admin').then((m) => m.CursusAdminPage),
+  },
+  {
+    path: 'administration/cursus/nouveau',
+    title: title(LABELS.cursus.form.newTitle),
+    canActivate: [roleGuard('training')],
+    loadComponent: () => import('./pages/cursus/cursus-form').then((m) => m.CursusFormPage),
+  },
+  {
+    path: 'administration/cursus/:id',
+    title: title(LABELS.cursus.admin.title),
+    canActivate: [roleGuard('training')],
+    loadComponent: () => import('./pages/cursus/cursus-form').then((m) => m.CursusFormPage),
   },
   {
     path: 'administration/avis',
