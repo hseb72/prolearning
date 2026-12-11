@@ -1,0 +1,3045 @@
+{
+  "format": "3s-formation",
+  "formatVersion": "1.1",
+  "id": "cyber-reseaux",
+  "version": "1.0.0",
+  "langue": "fr",
+  "titre": "Réseaux et protocoles, vus par la sécurité",
+  "sousTitre": "Cursus Cybersécurité, étape 2",
+  "theme": "Cybersécurité",
+  "resume": "Ce qui circule sur un réseau, ce qu'on peut y voir et comment on le cloisonne. Cinq modules pour comprendre les couches, les adresses et les ports, les faiblesses d'ARP, de DHCP et du DNS, ce que TLS protège ou non, comment découper le réseau en zones et écrire des règles de pare-feu, comment accéder à distance sans s'exposer, et quels signaux surveiller. Quatre travaux pratiques sans installation : observer son poste, lire une capture, corriger des règles de pare-feu, créer une paire de clés SSH. Le fil rouge : Logivia, le transporteur fictif du cursus, qui remet son réseau à plat.",
+  "public": "Équipes techniques (développement, exploitation, architecture) et référents sécurité qui veulent raisonner sur les flux réseau",
+  "prerequis": "La formation « Fondamentaux de la cybersécurité » est conseillée. Aucune connaissance réseau préalable n'est exigée. Pour les travaux pratiques : un terminal (PowerShell sous Windows, Terminal sous macOS ou Linux), sans droits d'administrateur.",
+  "objectifs": [
+    "Situer protocoles et équipements dans les couches du modèle TCP/IP, et associer les principaux ports à leurs services",
+    "Observer les connexions, les services à l'écoute et les résolutions DNS de son poste",
+    "Expliquer les faiblesses d'ARP, de DHCP et du DNS, et ce que TLS protège ou laisse visible",
+    "Reconnaître les protocoles en clair et lire un extrait de capture réseau",
+    "Proposer un découpage en zones et relire des règles de pare-feu",
+    "Décrire un accès à distance maîtrisé : VPN, bastion, zéro confiance, clés SSH, Wi-Fi séparé",
+    "Reconnaître dans les journaux réseau les signaux de balisage, d'exfiltration et de mouvement latéral"
+  ],
+  "dureeEstimeeMinutes": 297,
+  "niveau": "intermediaire",
+  "motsCles": [
+    "cybersécurité",
+    "réseau",
+    "TCP/IP",
+    "DNS",
+    "TLS",
+    "pare-feu",
+    "cloisonnement",
+    "VPN",
+    "bastion",
+    "SSH",
+    "Wi-Fi",
+    "journalisation"
+  ],
+  "auteurs": [
+    {
+      "nom": "3S - Pro Learning",
+      "role": "Conception pédagogique"
+    }
+  ],
+  "dateRevision": "2026-12-11",
+  "prochaineRevision": "2027-06-11",
+  "droits": "Formation interne 3S - Pro Learning, rédigée avec ses propres mots à partir des publications officielles (ANSSI, IETF, IANA, NIST) citées en référence. Logivia, ses salariés, ses réseaux et les incidents décrits sont fictifs ; les exemples utilisent l'extension réservée `.example`, les plages d'adresses privées et de documentation, et des adresses MAC de documentation. Les noms de protocoles, de produits et d'organismes cités appartiennent à leurs détenteurs.",
+  "progression": {
+    "deblocage": "sequentiel",
+    "seuilReussite": 0.75
+  },
+  "references": [
+    {
+      "id": "rfc1918",
+      "titre": "RFC 1918 : Address Allocation for Private Internets",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc1918",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les trois plages d'adresses IPv4 privées.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "iana-ports",
+      "titre": "Service Name and Transport Protocol Port Number Registry",
+      "source": "IANA",
+      "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le registre officiel des ports et des services.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc8446",
+      "titre": "RFC 8446 : The Transport Layer Security (TLS) Protocol Version 1.3",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "La spécification de TLS 1.3, dont l'extension SNI et la négociation.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-ad",
+      "titre": "Recommandations de sécurité relatives à Active Directory",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-de-securite-relatives-active-directory",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Durcissement des environnements Windows, dont la désactivation des protocoles de découverte.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "wireshark-doc",
+      "titre": "Documentation de Wireshark et tshark",
+      "source": "Wireshark Foundation",
+      "url": "https://www.wireshark.org/docs/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Guide de l'analyseur de trafic et de sa version en ligne de commande.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-interconnexion",
+      "titre": "Recommandations relatives à l'interconnexion d'un système d'information à Internet",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-relatives-linterconnexion-dun-si-internet",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Architecture de passerelle, DMZ, filtrage et exposition maîtrisée.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-hygiene",
+      "titre": "Guide d'hygiène informatique",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Les 42 mesures de base, dont le cloisonnement et l'administration.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-admin",
+      "titre": "Recommandations relatives à l'administration sécurisée des systèmes d'information",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-relatives-ladministration-securisee-des-si",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Réseau et postes d'administration dédiés, bastions.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-openssh",
+      "titre": "Recommandations pour un usage sécurisé d'OpenSSH",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/usage-securise-dopenssh",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Algorithmes, authentification par clé, configuration du client et du serveur.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "openssh-keygen",
+      "titre": "ssh-keygen(1)",
+      "source": "OpenBSD (projet OpenSSH)",
+      "url": "https://man.openbsd.org/ssh-keygen",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Page de manuel de la commande de gestion des clés.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "nist-zta",
+      "titre": "SP 800-207 : Zero Trust Architecture",
+      "source": "NIST",
+      "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Principes et modèles d'architecture « zéro confiance ».",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-wifi",
+      "titre": "Recommandations de sécurité relatives aux réseaux Wi-Fi",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-de-securite-relatives-aux-reseaux-wifi",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Authentification, séparation des réseaux, configuration des postes et des bornes.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-journalisation",
+      "titre": "Recommandations de sécurité pour la mise en œuvre d'un système de journalisation",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-de-securite-pour-la-mise-en-oeuvre-dun-systeme-de-journalisation",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Collecte, horodatage, centralisation, protection et conservation des journaux.",
+      "consulteLe": "2026-12-11"
+    }
+  ],
+  "glossaire": [
+    {
+      "terme": "Adresse MAC",
+      "definition": "Identifiant d'une interface réseau sur le réseau local (Ethernet, Wi-Fi), par exemple `00:00:5e:00:53:01`."
+    },
+    {
+      "terme": "ARP",
+      "definition": "Protocole qui trouve l'adresse MAC correspondant à une adresse IP sur le réseau local. Il n'authentifie pas les réponses."
+    },
+    {
+      "terme": "Balisage",
+      "definition": "Contact régulier, à intervalle fixe, d'un logiciel malveillant avec son serveur de commande (*beaconing*)."
+    },
+    {
+      "terme": "Bastion",
+      "definition": "Serveur dédié par lequel passent toutes les sessions d'administration ; il authentifie, autorise et journalise.",
+      "references": [
+        "anssi-admin"
+      ]
+    },
+    {
+      "terme": "DHCP",
+      "definition": "Protocole qui distribue automatiquement leur configuration (adresse IP, passerelle, DNS) aux appareils qui arrivent sur le réseau."
+    },
+    {
+      "terme": "DMZ",
+      "definition": "Zone exposée qui accueille les services joignables depuis Internet, avec des flux minimaux vers l'intérieur.",
+      "references": [
+        "anssi-interconnexion"
+      ]
+    },
+    {
+      "terme": "DNS",
+      "definition": "Système qui traduit les noms de domaine en adresses IP."
+    },
+    {
+      "terme": "DNSSEC",
+      "definition": "Extension du DNS qui signe les réponses pour en garantir l'intégrité. Elle ne chiffre pas les requêtes."
+    },
+    {
+      "terme": "Exfiltration",
+      "definition": "Sortie non autorisée de données vers l'extérieur de l'organisation."
+    },
+    {
+      "terme": "Matrice des flux",
+      "definition": "Tableau des échanges nécessaires entre zones, avec leur justification et leur responsable ; référence des règles de pare-feu."
+    },
+    {
+      "terme": "Mouvement latéral",
+      "definition": "Déplacement d'un attaquant d'une machine compromise vers d'autres machines du réseau."
+    },
+    {
+      "terme": "NAT",
+      "definition": "Traduction d'adresses qui permet à des machines d'adresse privée de sortir sur Internet sous une adresse publique."
+    },
+    {
+      "terme": "Pare-feu",
+      "definition": "Équipement ou logiciel qui autorise ou refuse les connexions selon des règles (source, destination, port, protocole)."
+    },
+    {
+      "terme": "Port",
+      "definition": "Numéro (de 0 à 65535) qui désigne le service avec lequel on converse sur une machine.",
+      "references": [
+        "iana-ports"
+      ]
+    },
+    {
+      "terme": "SNI",
+      "definition": "Extension de TLS par laquelle le client indique en clair le nom du site demandé (*Server Name Indication*).",
+      "references": [
+        "rfc8446"
+      ]
+    },
+    {
+      "terme": "SSH",
+      "definition": "Protocole d'administration à distance chiffré, qui authentifie le serveur par sa clé d'hôte et l'utilisateur de préférence par une paire de clés.",
+      "references": [
+        "anssi-openssh"
+      ]
+    },
+    {
+      "terme": "TLS",
+      "definition": "Protocole qui chiffre une connexion et authentifie le serveur par un certificat ; base de HTTPS.",
+      "references": [
+        "rfc8446"
+      ]
+    },
+    {
+      "terme": "VLAN",
+      "definition": "Réseau logique créé sur un équipement physique partagé. Il sépare, mais ne filtre pas."
+    },
+    {
+      "terme": "VPN",
+      "definition": "Tunnel chiffré entre un appareil et le réseau de l'organisation (IPsec, TLS, WireGuard)."
+    },
+    {
+      "terme": "Zone",
+      "definition": "Ensemble de machines de même sensibilité et de mêmes besoins, séparé des autres par un pare-feu."
+    }
+  ],
+  "modules": [
+    {
+      "id": "r1-ce-qui-circule",
+      "titre": "Ce qui circule sur un réseau",
+      "resume": "Le minimum de réseau pour raisonner en sécurité : les couches, les adresses IP et MAC, les ports et les services, TCP et UDP, et ce qui se passe réellement quand on ouvre un site. TP : observer les connexions, les services à l'écoute et les résolutions DNS de son propre poste.",
+      "objectifs": [
+        "Situer un protocole ou un équipement dans les couches du modèle TCP/IP",
+        "Reconnaître les plages d'adresses privées et expliquer les limites de la NAT",
+        "Associer les principaux ports à leurs services",
+        "Décrire les étapes de l'ouverture d'un site web et ce qu'elles laissent voir",
+        "Lister les connexions et les services à l'écoute de son poste"
+      ],
+      "dureeEstimeeMinutes": 59,
+      "activites": [
+        {
+          "id": "couches-et-adresses",
+          "type": "lecon",
+          "titre": "Couches, adresses et ports : le minimum à savoir",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Logivia, suite",
+              "markdown": "Vous retrouvez **Logivia**, le transporteur fictif de la formation « Fondamentaux de la cybersécurité ». Après le premier semestre, Nadia Benali, la responsable de la sécurité, s'attaque au **réseau** : il a grandi au fil des années, sans plan d'ensemble.\n\n- **Julien Roche**, administrateur systèmes et réseaux, le connaît par cœur, mais il est seul.\n- **Hugo Perrin**, alternant, rejoint l'équipe pour un an. Il a de bonnes bases en développement, moins en réseau : il pose les questions que vous vous posez peut-être.\n- **Karim Haddad**, chef d'équipe à l'entrepôt de Mâcon, dont les terminaux portables passent par le Wi-Fi.\n- **Léa Fontaine**, qui développe le portail de suivi des colis, hébergé chez un prestataire."
+            },
+            {
+              "type": "texte",
+              "markdown": "Hugo demande à Julien par où commencer. Réponse : « Par savoir **qui parle à qui, et comment**. Tout le reste en découle. »\n\n### Un réseau, c'est un empilement de couches\n\nPour qu'une information aille d'une machine à une autre, plusieurs mécanismes se superposent. Chacun ne s'occupe que de sa partie et s'appuie sur celui du dessous. On utilise en pratique le modèle **TCP/IP**, en quatre couches :\n\n| Couche | Rôle | Exemples | Adresse utilisée |\n|---|---|---|---|\n| **Application** | Ce que veut faire le logiciel | HTTP, DNS, SMTP, SSH | Un nom (`portail.logivia.example`) |\n| **Transport** | Une conversation entre deux programmes | TCP, UDP | Un **port** (443, 53…) |\n| **Réseau** | Acheminer d'un réseau à l'autre | IP (v4 et v6), ICMP | Une **adresse IP** |\n| **Accès au réseau** | Transmettre sur le câble ou les ondes | Ethernet, Wi-Fi | Une **[[adresse MAC]]** |\n\nOn parle aussi du modèle **OSI**, en sept couches, surtout pour le vocabulaire : on dit d'un pare-feu qu'il filtre « en couche 3 » (adresses IP) ou « en couche 7 » (contenu applicatif).\n\n**Schéma : chaque couche emballe les données de la couche du dessus (encapsulation).**\n\n```text\n\n ┌───────────────────────┐\n │ Données (requête HTTP)│\n └───────────────────────┘\n     + en-tête TCP\n     (ports source et\n      destination)\n     + en-tête IP\n     (adresses IP)\n     + en-tête Ethernet\n     (adresses MAC)\n         │\n         ▼\n   sur le câble ou\n   par le Wi-Fi\n```\n\nPour la sécurité, retenez qu'un équipement ne « voit » que les couches qu'il sait lire : un commutateur regarde les adresses MAC, un routeur les adresses IP, un pare-feu classique les adresses et les ports, un proxy le contenu applicatif."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Les adresses IP\n\nUne adresse **IPv4** s'écrit en quatre nombres de 0 à 255 : `10.20.0.15`. Une partie désigne le réseau, le reste la machine ; on l'indique avec un suffixe : `10.20.0.0/24` désigne les 256 adresses de `10.20.0.0` à `10.20.0.255`.\n\nTrois plages sont **privées** : elles ne circulent pas sur Internet et servent à l'intérieur des organisations et des foyers :\n\n- `10.0.0.0/8` ;\n- `172.16.0.0/12` ;\n- `192.168.0.0/16`.\n\nPour sortir sur Internet, une machine privée passe par un équipement qui **traduit** son adresse en une adresse publique : c'est la **[[NAT]]**. Effet de bord utile : de l'extérieur, on ne peut pas joindre directement une machine privée… sauf si quelqu'un a ouvert une redirection de port. Attention : la NAT n'est **pas** un dispositif de sécurité en soi, et elle n'empêche rien en sortie.\n\nL'**IPv6** (`2001:db8::15`) offre assez d'adresses pour que chaque machine en ait une publique. Elle est souvent activée par défaut sur les postes et les téléphones, même quand personne n'y pense : un réseau « IPv4 seulement » sur le papier peut avoir du trafic IPv6 que personne ne filtre.\n\n### Les ports et les services\n\nUne machine fait tourner plusieurs services. Le **port** (de 0 à 65535) désigne celui à qui l'on parle. Les plus courants ont un numéro convenu :\n\n| Port | Service |\n|---|---|\n| 22 | SSH (administration à distance chiffrée) |\n| 25 | SMTP (envoi d'e-mails entre serveurs) |\n| 53 | DNS (traduction des noms en adresses) |\n| 80 / 443 | HTTP / HTTPS (web) |\n| 445 | SMB (partage de fichiers Windows) |\n| 3389 | RDP (bureau à distance Windows) |\n\nUn port « ouvert » sur une machine, c'est un programme qui attend des connexions : **une porte d'entrée possible**. La règle de base est donc simple : **aucun service à l'écoute sans raison, et aucun service accessible de plus loin que nécessaire.**"
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Quatre couches : application, transport (ports), réseau (adresses IP), accès (adresses MAC).\n- Plages privées : `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`. La NAT n'est pas une protection.\n- IPv6 est souvent actif sans qu'on le sache : il faut le filtrer aussi, ou le désactiver en connaissance de cause.\n- Un port ouvert est une porte : n'ouvrir que le nécessaire, au plus près."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les plages réservées et la documentation",
+              "markdown": "Les plages privées sont définies par la RFC 1918. D'autres plages sont réservées à la **documentation** et aux exemples, et ne sont jamais attribuées : `192.0.2.0/24`, `198.51.100.0/24` et `203.0.113.0/24` en IPv4 (RFC 5737), `2001:db8::/32` en IPv6 (RFC 3849). Cette formation les utilise pour les adresses « publiques » de ses exemples, et l'extension `.example` pour les noms de domaine : rien de ce que vous lirez ne désigne une vraie machine.\n\nLa liste officielle des ports et des services est tenue par l'IANA. Un numéro de port n'est qu'une convention : rien n'empêche un attaquant de faire écouter un serveur web sur le port 53 pour passer un pare-feu peu regardant.",
+              "references": [
+                "rfc1918",
+                "iana-ports"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tcp-udp-et-connexions",
+          "type": "lecon",
+          "titre": "TCP, UDP et ce qui se passe quand on ouvre un site",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Deux façons de converser\n\n- **TCP** établit une **connexion** avant d'échanger. Il garantit que tout arrive, dans l'ordre, et redemande ce qui se perd. Il sert au web, à la messagerie, à SSH, à la plupart des applications.\n- **UDP** envoie des messages **sans connexion** ni garantie. C'est plus léger et plus rapide ; il sert au DNS, à la voix et à la vidéo, à la synchronisation de l'heure (NTP), et à certains VPN.\n\nL'ouverture d'une connexion TCP se fait en trois temps, la **poignée de main** :\n\n**Schéma : la poignée de main TCP entre un poste et un serveur.**\n\n```text\n\n Poste            Serveur\n   │  SYN            │\n   │ ──────────────▶ │\n   │  SYN-ACK        │\n   │ ◀────────────── │\n   │  ACK            │\n   │ ──────────────▶ │\n   │ connexion établie│\n```\n\nCette mécanique a deux conséquences pour la sécurité :\n\n- un **pare-feu à états** retient les connexions établies : il laisse passer les réponses à une connexion sortante autorisée, sans règle supplémentaire ;\n- un **balayage de ports** consiste à envoyer des SYN sur de nombreux ports et à noter ceux qui répondent SYN-ACK. C'est ainsi que les robots trouvent, en quelques minutes, un RDP ouvert sur Internet."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Ce qui se passe quand vous ouvrez un site\n\nHugo tape `https://portail.logivia.example` dans son navigateur. En une fraction de seconde :\n\n1. Le poste demande au **DNS** l'adresse IP de `portail.logivia.example` (UDP, port 53).\n2. Le poste ouvre une **connexion TCP** vers cette adresse, port 443 (poignée de main).\n3. Poste et serveur négocient une session **TLS** : le serveur présente son certificat, ils conviennent de clés de chiffrement.\n4. Le navigateur envoie sa requête **HTTP**, chiffrée dans la session TLS, et reçoit la page.\n\nChaque étape est une occasion d'attaque, et une occasion d'observation : la requête DNS révèle le nom du site, la connexion TCP l'adresse du serveur, la négociation TLS le nom demandé et le certificat. Le contenu, lui, est chiffré. Le module 2 détaille ce que chacun protège."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Chez Logivia : « pourquoi le portail est-il lent le lundi ? »",
+              "markdown": "Léa Fontaine soupçonnait le serveur. Julien a regardé les journaux réseau : chaque lundi à 8 h, un logiciel de l'entrepôt ouvrait des milliers de connexions TCP vers le portail sans jamais les refermer proprement. Rien de malveillant, mais la même méthode (qui parle à qui, combien, quand) sert à repérer une attaque. Vous la retrouverez au module 5."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- TCP : connexion, fiabilité, poignée de main SYN, SYN-ACK, ACK. UDP : messages sans connexion.\n- Ouvrir un site : DNS, connexion TCP, négociation TLS, requête HTTP.\n- Chaque étape laisse des traces observables, même quand le contenu est chiffré."
+            }
+          ]
+        },
+        {
+          "id": "ports-et-services",
+          "type": "association",
+          "titre": "Ports et services",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque port à son service habituel.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "22",
+              "droite": "SSH : administration à distance chiffrée"
+            },
+            {
+              "id": "p2",
+              "gauche": "25",
+              "droite": "SMTP : envoi d'e-mails entre serveurs"
+            },
+            {
+              "id": "p3",
+              "gauche": "53",
+              "droite": "DNS : traduction des noms en adresses"
+            },
+            {
+              "id": "p4",
+              "gauche": "443",
+              "droite": "HTTPS : web chiffré"
+            },
+            {
+              "id": "p5",
+              "gauche": "445",
+              "droite": "SMB : partage de fichiers Windows"
+            },
+            {
+              "id": "p6",
+              "gauche": "3389",
+              "droite": "RDP : bureau à distance Windows"
+            }
+          ],
+          "explication": "Ces numéros sont des conventions, reconnues par tous les outils. Les ports 445 et 3389 n'ont rien à faire ouverts sur Internet : ce sont des cibles privilégiées des robots d'attaque."
+        },
+        {
+          "id": "ouvrir-un-site",
+          "type": "ordre",
+          "titre": "Dans quel ordre ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Remettez dans l'ordre les étapes de l'ouverture de https://portail.logivia.example.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Le poste demande au DNS l'adresse IP du nom portail.logivia.example"
+            },
+            {
+              "id": "e2",
+              "texte": "Le poste envoie un SYN vers cette adresse, port 443"
+            },
+            {
+              "id": "e3",
+              "texte": "Le serveur répond SYN-ACK, le poste confirme par ACK"
+            },
+            {
+              "id": "e4",
+              "texte": "Le serveur présente son certificat et la session TLS se négocie"
+            },
+            {
+              "id": "e5",
+              "texte": "Le navigateur envoie la requête HTTP, chiffrée, et reçoit la page"
+            }
+          ],
+          "explication": "Il faut l'adresse avant de se connecter, la connexion avant de chiffrer, et le chiffrement avant d'envoyer la requête : c'est l'empilement des couches, du bas vers le haut."
+        },
+        {
+          "id": "tp-observer-ses-connexions",
+          "type": "pratique",
+          "titre": "TP : observer les connexions et les résolutions DNS de son poste",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **lister les connexions réseau** de votre poste et les **services qui y écoutent**, relier une connexion au programme qui l'a ouverte, et **interroger le DNS** pour voir à quelle adresse correspond un nom. Ce sont les gestes de base de tout diagnostic réseau, et de toute investigation.",
+          "environnement": "- Votre poste de travail, avec un terminal : **PowerShell** sous Windows, **Terminal** sous macOS ou Linux. Aucun droit d'administrateur n'est nécessaire, aucun outil à installer.\n- Un navigateur ouvert sur un site de votre choix.\n- Règle de prudence : vous **observez** uniquement votre propre poste. Ne balayez pas d'autres machines ni le réseau de votre organisation : c'est une action qui doit être autorisée par écrit, même avec de bonnes intentions.\n- Le fichier `releve-connexions.txt`, pour noter vos observations.",
+          "fichiers": [
+            {
+              "nom": "releve-connexions.txt",
+              "langage": "texte",
+              "description": "La grille à remplir au fil des étapes.",
+              "contenu": "RELEVE - TP : observer les connexions de son poste\n\n1. CONNEXIONS ETABLIES\n   Nombre de connexions etablies ...........................\n   Une connexion vers le port 443 : adresse distante .......\n   Programme qui l'a ouverte (si visible) ..................\n\n2. SERVICES A L'ECOUTE\n   Ports a l'ecoute sur toutes les interfaces (0.0.0.0, ::, *)\n   .........................................................\n   Ports a l'ecoute seulement en local (127.0.0.1, ::1) ...\n   .........................................................\n   Un service que vous ne savez pas expliquer ? ............\n\n3. DNS\n   Nom interroge ...........................................\n   Adresse(s) IPv4 obtenue(s) ..............................\n   Adresse(s) IPv6 obtenue(s) ..............................\n   Serveur DNS qui a repondu ...............................\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Lister les connexions établies",
+              "markdown": "Ouvrez un site dans votre navigateur, puis, dans le terminal :\n\n**Windows PowerShell**\n\n```bash\nGet-NetTCPConnection -State Established | Sort-Object RemotePort | Format-Table LocalPort, RemoteAddress, RemotePort, OwningProcess\n```\n\n**macOS**\n\n```bash\nlsof -nP -iTCP -sTCP:ESTABLISHED\n```\n\n**Linux**\n\n```bash\nss -tnp state established\n```\n\nRepérez une connexion vers le **port 443** (HTTPS) et notez l'adresse distante.",
+              "resultat": "Plusieurs lignes s'affichent, dont une ou plusieurs vers le port 443 (souvent beaucoup plus que vous ne l'imaginiez : messagerie, synchronisation, mises à jour…). L'adresse distante est publique."
+            },
+            {
+              "titre": "Relier une connexion à un programme",
+              "markdown": "Sous **macOS**, `lsof` affiche déjà le nom du programme en première colonne. Sous **Linux**, `ss -p` l'indique pour vos propres programmes.\n\nSous **Windows**, la colonne `OwningProcess` donne un numéro de processus. Retrouvez son nom :\n\n```bash\nGet-Process -Id 1234\n```\n\nRemplacez `1234` par le numéro relevé.",
+              "resultat": "Vous identifiez le programme (navigateur, client de messagerie, outil de synchronisation…) qui a ouvert la connexion. Certains processus système peuvent rester anonymes sans droits d'administrateur : c'est normal."
+            },
+            {
+              "titre": "Lister les services à l'écoute",
+              "markdown": "**Windows PowerShell**\n\n```bash\nGet-NetTCPConnection -State Listen | Sort-Object LocalPort | Format-Table LocalAddress, LocalPort, OwningProcess\n```\n\n**macOS**\n\n```bash\nlsof -nP -iTCP -sTCP:LISTEN\n```\n\n**Linux**\n\n```bash\nss -tlnp\n```\n\nDistinguez deux cas :\n\n- un service qui écoute sur `127.0.0.1` ou `::1` n'est joignable **que depuis votre poste** ;\n- un service qui écoute sur `0.0.0.0`, `::` ou `*` est joignable **depuis le réseau**, si le pare-feu du poste le permet.",
+              "resultat": "Vous obtenez une liste de ports à l'écoute. Sous Windows, on trouve presque toujours 135 et 445 (services Windows) ; ailleurs, souvent des services locaux sur 127.0.0.1. Notez ceux qui écoutent sur toutes les interfaces."
+            },
+            {
+              "titre": "Interroger le DNS",
+              "markdown": "Demandez l'adresse d'un nom, par exemple celui du site ouvert à l'étape 1 :\n\n```bash\nnslookup www.wikipedia.org\n```\n\n`nslookup` existe sous Windows, macOS et Linux. Sous PowerShell, vous pouvez aussi utiliser :\n\n```bash\nResolve-DnsName www.wikipedia.org\n```\n\nNotez le serveur DNS qui a répondu (première ligne de `nslookup`) et les adresses obtenues.",
+              "resultat": "Le serveur DNS de votre réseau répond avec une ou plusieurs adresses IPv4, et souvent aussi IPv6. Pour un grand site, plusieurs adresses ou un nom intermédiaire (« alias ») apparaissent : la même adresse ne sert pas tout le monde."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai listé les connexions établies de mon poste et repéré une connexion vers le port 443"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai relié au moins une connexion au programme qui l'a ouverte"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai listé les services à l'écoute et distingué ceux qui ne sont joignables que localement"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai obtenu l'adresse d'un nom avec nslookup et noté le serveur DNS qui a répondu"
+            },
+            {
+              "id": "v5",
+              "texte": "Je sais qu'observer mon propre poste est permis, mais que balayer d'autres machines doit être autorisé"
+            }
+          ],
+          "solution": {
+            "titre": "Repères et dépannage",
+            "markdown": "**Pourquoi tant de connexions ?** Un poste moderne en ouvre en permanence : messagerie, agenda, stockage en ligne, mises à jour, télémétrie, extensions du navigateur. C'est pour cela qu'on surveille plutôt les connexions **inhabituelles** (destination nouvelle, port rare, volume anormal) que les connexions en général.\n\n**Les ports 135 et 445 sous Windows** servent aux services de partage et d'administration de Windows. Ils doivent être bloqués par le pare-feu du poste depuis les réseaux non fiables (Wi-Fi public) et ne jamais être exposés à Internet.\n\n**Un service inconnu à l'écoute** : notez le programme et demandez à votre support. Ce n'est pas forcément un problème (un logiciel de visioconférence, un outil de développement), mais c'est exactement le genre de question qu'il faut savoir poser.\n\n**Dépannage.**\n\n- *`Get-NetTCPConnection` introuvable* : vous êtes dans l'invite de commandes classique ; ouvrez PowerShell, ou utilisez `netstat -ano`.\n- *`ss` introuvable sous Linux* : utilisez `netstat -tnp` (paquet `net-tools`).\n- *`nslookup` ne répond pas* : votre réseau impose peut-être un serveur DNS particulier ; notez le message d'erreur et réessayez depuis un autre réseau."
+          },
+          "nettoyage": "Rien à remettre en état : toutes les commandes de ce TP ne font que lire. Supprimez le relevé si vous ne souhaitez pas le garder.",
+          "references": [
+            "iana-ports"
+          ]
+        },
+        {
+          "id": "fiches-r1",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Les quatre couches TCP/IP",
+              "verso": "Application, transport (ports), réseau (adresses IP), accès au réseau (adresses MAC)."
+            },
+            {
+              "recto": "Les trois plages IPv4 privées",
+              "verso": "`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`."
+            },
+            {
+              "recto": "La NAT protège-t-elle ?",
+              "verso": "Pas en soi : elle masque les adresses internes, mais n'empêche rien en sortie et une redirection de port suffit à exposer un service."
+            },
+            {
+              "recto": "IPv6 sur un réseau « IPv4 seulement »",
+              "verso": "Souvent actif par défaut sur les postes : à filtrer aussi, ou à désactiver en connaissance de cause."
+            },
+            {
+              "recto": "La poignée de main TCP",
+              "verso": "**SYN**, **SYN-ACK**, **ACK**."
+            },
+            {
+              "recto": "TCP ou UDP ?",
+              "verso": "TCP : connexion et fiabilité (web, SSH). UDP : messages sans connexion (DNS, voix, NTP)."
+            },
+            {
+              "recto": "Ouvrir un site, dans l'ordre",
+              "verso": "DNS, connexion TCP, négociation TLS, requête HTTP."
+            },
+            {
+              "recto": "Écoute sur 127.0.0.1 ou sur 0.0.0.0 ?",
+              "verso": "127.0.0.1 : joignable du poste seul. 0.0.0.0 : joignable depuis le réseau."
+            }
+          ]
+        },
+        {
+          "id": "quiz-r1",
+          "type": "quiz",
+          "titre": "Quiz du module 1",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quelle couche utilise les numéros de port ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La couche transport (TCP, UDP)"
+                },
+                {
+                  "id": "b",
+                  "texte": "La couche réseau (IP)"
+                },
+                {
+                  "id": "c",
+                  "texte": "La couche d'accès au réseau (Ethernet, Wi-Fi)"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucune, ce sont des conventions du navigateur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les ports identifient les programmes qui conversent ; ils figurent dans l'en-tête TCP ou UDP."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Laquelle de ces adresses est privée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "`172.20.4.10`"
+                },
+                {
+                  "id": "b",
+                  "texte": "`172.32.4.10`"
+                },
+                {
+                  "id": "c",
+                  "texte": "`8.8.8.8`"
+                },
+                {
+                  "id": "d",
+                  "texte": "`203.0.113.10`"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La plage `172.16.0.0/12` va de 172.16.0.0 à 172.31.255.255. `203.0.113.0/24` est réservée à la documentation, pas aux réseaux privés."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "La NAT empêche toute connexion depuis Internet vers les machines internes, donc elle remplace un pare-feu.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "La NAT n'est pas conçue pour la sécurité : une redirection de port expose un service, IPv6 peut la contourner, et elle ne filtre rien en sortie."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Dans quel ordre se déroule la poignée de main TCP ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "SYN, SYN-ACK, ACK"
+                },
+                {
+                  "id": "b",
+                  "texte": "ACK, SYN, SYN-ACK"
+                },
+                {
+                  "id": "c",
+                  "texte": "SYN, ACK, FIN"
+                },
+                {
+                  "id": "d",
+                  "texte": "HELLO, CERT, DONE"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le poste demande (SYN), le serveur accepte (SYN-ACK), le poste confirme (ACK)."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Quel protocole utilise principalement UDP ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "DNS"
+                },
+                {
+                  "id": "b",
+                  "texte": "SSH"
+                },
+                {
+                  "id": "c",
+                  "texte": "HTTPS en HTTP/1.1"
+                },
+                {
+                  "id": "d",
+                  "texte": "SMB"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les requêtes DNS courantes passent en UDP sur le port 53 ; SSH, SMB et HTTP/1.1 utilisent TCP."
+            },
+            {
+              "id": "q6",
+              "type": "choix_multiple",
+              "enonce": "Lesquels de ces services ne devraient jamais être exposés directement sur Internet ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "SMB (445)"
+                },
+                {
+                  "id": "b",
+                  "texte": "RDP (3389)"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le site web public en HTTPS (443)"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une base de données PostgreSQL (5432)"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "d"
+              ],
+              "explication": "Partage de fichiers, bureau à distance et bases de données sont des services internes, cibles favorites des robots. Seul le site public a vocation à être joint par tous."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Un service écoute sur `127.0.0.1:5432`. Qui peut s'y connecter ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Seulement les programmes du poste lui-même"
+                },
+                {
+                  "id": "b",
+                  "texte": "Toutes les machines du réseau local"
+                },
+                {
+                  "id": "c",
+                  "texte": "Tout Internet"
+                },
+                {
+                  "id": "d",
+                  "texte": "Personne"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "`127.0.0.1` est l'adresse de bouclage : elle désigne le poste lui-même."
+            },
+            {
+              "id": "q8",
+              "type": "vrai_faux",
+              "enonce": "Quand le contenu d'une connexion est chiffré par TLS, on ne peut plus rien observer d'utile sur le réseau.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Le nom demandé au DNS, l'adresse et le port du serveur, le volume et l'horaire des échanges restent visibles. C'est précieux pour la détection."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Un robot envoie des SYN sur des milliers de ports d'une adresse et note ceux qui répondent. Comment s'appelle cette technique ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un balayage de ports"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une attaque par saturation"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un empoisonnement DNS"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une usurpation ARP"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est un balayage de ports (*port scan*) : il révèle les services à l'écoute. Les robots balaient Internet en permanence."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi faut-il penser à IPv6 sur un réseau prévu « en IPv4 seulement » ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les postes l'activent souvent par défaut, et un trafic non filtré peut passer à côté des règles"
+                },
+                {
+                  "id": "b",
+                  "texte": "IPv6 est toujours plus vulnérable qu'IPv4"
+                },
+                {
+                  "id": "c",
+                  "texte": "IPv6 désactive le pare-feu du poste"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas nécessaire"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le risque n'est pas IPv6 en soi, mais un protocole actif que personne ne surveille ni ne filtre."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r2-protocoles",
+      "titre": "Les protocoles essentiels et leurs faiblesses",
+      "resume": "ARP, DHCP, DNS, TLS : ce que chacun garantit, ce qu'il laisse passer et comment on l'attaque. Les protocoles qui transmettent encore des mots de passe en clair, et leurs remplaçants. TP : lire une capture réseau de l'entrepôt de Logivia et y repérer identifiants en clair, usurpation ARP et balisage DNS.",
+      "objectifs": [
+        "Expliquer pourquoi ARP et DHCP permettent de se placer au milieu du trafic, et comment s'en protéger",
+        "Décrire les usages offensifs et défensifs du DNS, et ce qu'apportent DNSSEC, DoT et DoH",
+        "Dire ce que TLS protège et ce qu'il laisse visible",
+        "Reconnaître les protocoles en clair et citer leurs remplaçants chiffrés",
+        "Lire un extrait de capture réseau et y repérer des anomalies"
+      ],
+      "dureeEstimeeMinutes": 69,
+      "activites": [
+        {
+          "id": "reseau-local-arp-dhcp",
+          "type": "lecon",
+          "titre": "Le réseau local : ARP, DHCP et la confiance par défaut",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Les protocoles du réseau local ont été conçus à une époque où l'on faisait confiance à tous ceux qui étaient branchés. Ils n'authentifient presque rien. Toute machine présente sur le même réseau peut donc mentir à ses voisines.\n\n### ARP : qui a cette adresse IP ?\n\nSur un réseau local, une machine qui veut joindre `10.20.0.1` (la passerelle) doit connaître son adresse MAC. Le protocole [[ARP]] sert à cela : elle crie à tout le réseau : « Qui a `10.20.0.1` ? » La passerelle répond avec son adresse MAC, que la machine garde en mémoire.\n\nRien ne vérifie la réponse. Un attaquant présent sur le réseau peut répondre à la place de la passerelle, ou envoyer spontanément de fausses réponses : c'est l'**usurpation ARP** (*ARP spoofing*). Les machines lui envoient alors leur trafic, qu'il lit, modifie ou relaie : il s'est placé **au milieu**.\n\n**Schéma : une usurpation ARP place l'attaquant entre le poste et la passerelle.**\n\n```text\n\n Avant :\n Poste ────────▶ Passerelle\n\n Après :\n Poste ──▶ Attaquant\n             │ « Je suis la\n             │ passerelle »\n             ▼\n           Passerelle\n```\n\n### DHCP : qui me donne une adresse ?\n\nÀ son arrivée sur le réseau, un appareil demande sa configuration : adresse IP, passerelle, serveur DNS. Le premier serveur [[DHCP]] qui répond gagne. Un **serveur DHCP pirate** (ou simplement une box branchée par erreur) peut donc distribuer une fausse passerelle ou un faux serveur DNS à tout le réseau.\n\n### Les parades\n\n- Les commutateurs administrables savent n'accepter les réponses DHCP que sur les ports prévus (*DHCP snooping*) et vérifier la cohérence des réponses ARP (*inspection ARP dynamique*).\n- Le contrôle d'accès au réseau (802.1X) n'autorise que les appareils authentifiés à se brancher.\n- Le **cloisonnement** (module 3) limite le nombre de machines qui partagent un même réseau local, donc les victimes possibles.\n- Le **chiffrement** des échanges ([[TLS]], [[SSH]]) rend le trafic intercepté illisible et inaltérable, même quand l'attaquant est « au milieu »."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : la box de l'entrepôt",
+              "markdown": "Un lundi, la moitié des terminaux de l'entrepôt de Mâcon n'accède plus au logiciel de gestion. Julien découvre qu'un prestataire a branché une box 4G sur une prise réseau pour dépanner une imprimante. La box distribuait ses propres adresses par DHCP, avec elle-même comme passerelle : les terminaux qui l'avaient interrogée en premier sortaient par la 4G.\n\nCe n'était pas une attaque, mais un attaquant aurait pu faire exactement la même chose. Julien active le DHCP snooping sur les commutateurs de l'entrepôt."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- ARP et DHCP font confiance à tout le réseau local : n'importe quelle machine branchée peut mentir.\n- Usurpation ARP et faux serveur DHCP permettent de se placer **au milieu** du trafic.\n- Parades : fonctions de sécurité des commutateurs, 802.1X, cloisonnement, et chiffrement de bout en bout."
+            }
+          ]
+        },
+        {
+          "id": "dns-et-web",
+          "type": "lecon",
+          "titre": "DNS et HTTPS : ce qui est protégé, et ce qui ne l'est pas",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Le DNS, annuaire d'Internet\n\nLe DNS traduit un nom (`portail.logivia.example`) en adresse IP. Le poste interroge un **résolveur** (celui de l'entreprise ou du fournisseur d'accès), qui interroge à son tour les serveurs qui font autorité pour ce domaine, puis garde la réponse en cache.\n\nLe DNS intéresse les attaquants à plusieurs titres :\n\n- **Détourner** : fausser une réponse (résolveur compromis, faux serveur DHCP, empoisonnement de cache) envoie la victime vers un faux site, même si elle a tapé la bonne adresse.\n- **Prendre le contrôle d'un domaine** : un compte volé chez le bureau d'enregistrement du domaine permet de modifier toutes ses adresses. C'est pourquoi ce compte mérite une double authentification robuste.\n- **Communiquer en douce** : un logiciel malveillant peut faire passer des données dans des noms de domaine interrogés (`a8f3c2.x7q.example`) ; le DNS sort presque toujours, même des réseaux les plus fermés.\n\nEt pour le défenseur, le DNS est une mine d'or : les **journaux du résolveur** montrent quelles machines ont cherché quels noms, et quand."
+            },
+            {
+              "type": "encadre",
+              "variante": "definition",
+              "titre": "DNSSEC, DoT, DoH",
+              "markdown": "- **[[DNSSEC]]** ajoute une **signature** aux réponses DNS : le résolveur peut vérifier qu'elles viennent bien du propriétaire du domaine. Il protège l'**intégrité**, pas la confidentialité : les requêtes restent lisibles.\n- **DNS chiffré** (DNS sur TLS, *DoT*, ou sur HTTPS, *DoH*) protège la **confidentialité** entre le poste et le résolveur. Revers pour l'entreprise : un navigateur réglé sur un résolveur public chiffré échappe à ses journaux et à ses filtres. Les organisations configurent donc les postes pour utiliser leur propre résolveur."
+            },
+            {
+              "type": "texte",
+              "markdown": "### HTTPS : ce que TLS protège\n\nQuand un site est en HTTPS, la session **TLS** apporte trois garanties :\n\n- **confidentialité** : personne sur le trajet ne lit le contenu (pages, formulaires, mots de passe, cookies) ;\n- **intégrité** : personne ne peut le modifier sans que ce soit détecté ;\n- **authentification du serveur** : le certificat prouve que le serveur détient bien le nom demandé, à condition que le navigateur ne signale aucune erreur.\n\n### Ce que TLS ne protège pas\n\n| Reste visible sur le réseau | Pourquoi |\n|---|---|\n| L'adresse IP et le port du serveur | Nécessaires à l'acheminement |\n| Le **nom du site** demandé | Envoyé en clair au début de la négociation (extension [[SNI]]), et souvent déjà visible dans la requête DNS |\n| Les horaires, la durée et le volume des échanges | Nécessaires au transport |\n\nEt surtout, TLS ne dit **rien de l'honnêteté du site** : une page d'hameçonnage a, elle aussi, un certificat valide pour son propre nom. Le cadenas signifie « connexion chiffrée avec le serveur de ce nom », pas « site digne de confiance »."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "Ne jamais passer outre un avertissement de certificat",
+              "markdown": "Si le navigateur affiche « Votre connexion n'est pas privée » ou une erreur de certificat sur un site que vous utilisez d'habitude, **arrêtez-vous** et prévenez le support. C'est exactement ce que voit une victime quand un attaquant s'est placé au milieu. Cliquer sur « Continuer quand même » annule toutes les garanties de TLS."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Pourquoi le nom du site reste visible",
+              "markdown": "Un même serveur héberge souvent des centaines de sites ; il doit savoir lequel est demandé **avant** de choisir le certificat à présenter. Le navigateur l'indique donc en clair au début de la négociation TLS : c'est l'extension **SNI** (*Server Name Indication*). Une évolution, **ECH** (*Encrypted Client Hello*), chiffre cette information ; son déploiement progresse chez les grands hébergeurs et navigateurs, mais n'est pas généralisé.\n\nPour les équipes de sécurité, cela a une conséquence pratique : on peut filtrer ou journaliser les noms de sites sans déchiffrer le trafic. Le déchiffrement par un proxy d'entreprise est possible techniquement, mais il soulève des questions juridiques et de confiance (données personnelles, sites de santé ou de banque) et doit être encadré.\n\nLa formation « Cryptographie appliquée » du cursus détaille TLS et les certificats.",
+              "references": [
+                "rfc8446"
+              ]
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Le DNS peut être détourné, servir à exfiltrer des données, et ses journaux sont précieux pour la détection.\n- DNSSEC protège l'intégrité des réponses ; DoT et DoH, leur confidentialité.\n- TLS protège le contenu (confidentialité, intégrité) et authentifie le serveur ; l'adresse, le nom du site et le volume restent visibles.\n- Le cadenas ne prouve pas qu'un site est honnête. Un avertissement de certificat, on s'arrête."
+            }
+          ]
+        },
+        {
+          "id": "protocoles-en-clair",
+          "type": "lecon",
+          "titre": "Les protocoles en clair et les services trop bavards",
+          "dureeEstimeeMinutes": 8,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Certains protocoles anciens transmettent tout **en clair**, mots de passe compris. Ils restent très présents dans les réseaux internes : équipements anciens, imprimantes, automates, scripts écrits il y a quinze ans.\n\n| Protocole en clair | Remplaçant chiffré |\n|---|---|\n| Telnet (23) : administration à distance | SSH (22) |\n| FTP (21) : transfert de fichiers | SFTP (sur SSH) ou HTTPS |\n| HTTP (80) : interfaces web d'administration | HTTPS (443) |\n| POP3, IMAP, SMTP sans chiffrement | Les mêmes avec TLS |\n| LDAP (389) avec authentification simple | LDAPS (636) ou LDAP avec StartTLS |\n| SNMP v1 et v2c : supervision, « communauté » en clair | SNMP v3, avec authentification et chiffrement |\n\nToute personne capable de lire le trafic (usurpation ARP, port de commutateur en miroir, Wi-Fi mal protégé, machine compromise) récupère les identifiants au passage. Et ces identifiants ouvrent souvent bien d'autres portes, car ils sont réutilisés."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Les services trop bavards\n\nD'autres protocoles ne transmettent pas de mot de passe en clair, mais en disent trop :\n\n- les **protocoles de découverte** (LLMNR, NetBIOS, mDNS) font crier aux postes Windows et Mac des noms à tout le réseau local quand le DNS ne répond pas ; un attaquant peut y répondre et récupérer des empreintes de mots de passe ;\n- les **bannières** des services annoncent leur nom et leur version exacte, ce qui aide un attaquant à choisir la faille à exploiter ;\n- les interfaces d'administration laissées accessibles à tout le réseau, souvent avec le mot de passe d'usine."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : l'inventaire de Hugo",
+              "markdown": "Julien confie à Hugo l'inventaire des protocoles en clair, à partir des journaux du pare-feu interne et des équipements. Résultat après une semaine : les terminaux de l'entrepôt envoient leurs inventaires en **FTP** avec un compte unique, trois imprimantes ont une interface d'administration en **HTTP** avec le mot de passe d'usine, et la supervision utilise **SNMP v2c** avec la communauté `public`.\n\nIls planifient le passage en SFTP et en SNMP v3, changent les mots de passe des imprimantes et réservent leurs interfaces d'administration au réseau d'administration (module 3)."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Telnet, FTP, HTTP, LDAP simple, SNMP v1/v2c : identifiants en clair sur le réseau. Chacun a un remplaçant chiffré.\n- Désactiver les protocoles de découverte inutiles (LLMNR, NetBIOS) et masquer les versions.\n- Un réseau interne n'est pas un réseau de confiance : on y chiffre aussi."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Pourquoi LLMNR et NetBIOS sont recommandés à la désactivation",
+              "markdown": "Quand un poste Windows ne trouve pas un nom par le DNS (une faute de frappe dans un chemin de partage, par exemple), il demande à tout le réseau local par LLMNR ou NetBIOS : « Quelqu'un est-il `serveurr` ? » Un attaquant présent répond « oui, c'est moi » ; le poste tente alors de s'authentifier auprès de lui et lui transmet une empreinte du mot de passe de l'utilisateur, que l'attaquant peut tenter de casser ou de relayer vers un autre serveur.\n\nLes guides de durcissement, dont ceux de l'ANSSI pour les environnements Active Directory, recommandent de désactiver ces protocoles quand le DNS de l'organisation fonctionne correctement. La formation « Durcir les systèmes » revient sur ces réglages.",
+              "references": [
+                "anssi-ad"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "protocole-et-remplacant",
+          "type": "association",
+          "titre": "Le bon remplaçant",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque protocole en clair à son remplaçant chiffré.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Telnet",
+              "droite": "SSH"
+            },
+            {
+              "id": "p2",
+              "gauche": "FTP",
+              "droite": "SFTP"
+            },
+            {
+              "id": "p3",
+              "gauche": "HTTP",
+              "droite": "HTTPS"
+            },
+            {
+              "id": "p4",
+              "gauche": "LDAP avec authentification simple",
+              "droite": "LDAPS"
+            },
+            {
+              "id": "p5",
+              "gauche": "SNMP v2c",
+              "droite": "SNMP v3"
+            }
+          ],
+          "explication": "Chaque remplaçant chiffre l'ensemble de l'échange, identifiants compris, et authentifie le serveur. Les anciennes versions ne devraient plus circuler, même sur un réseau interne."
+        },
+        {
+          "id": "tp-lire-une-capture",
+          "type": "pratique",
+          "titre": "TP : lire une capture réseau",
+          "dureeEstimeeMinutes": 25,
+          "objectif": "À la fin de ce TP, vous saurez lire un **extrait de capture réseau** et y reconnaître une connexion normale (DNS, poignée de main TCP, TLS), des **identifiants transmis en clair**, une **usurpation ARP** et des **requêtes DNS suspectes**. Vous proposerez pour chaque constat une gravité et une mesure.",
+          "environnement": "- Un éditeur de texte pour lire la capture et remplir la grille. Aucun outil réseau n'est nécessaire : la capture est fournie sous forme de texte, comme l'affiche l'outil `tshark` (la version en ligne de commande de Wireshark).\n- Pour l'étape 4, un moyen de **décoder du Base64** : la commande fournie (PowerShell, macOS ou Linux), sans site web.\n- La capture est **fictive** : elle a été écrite pour la formation, avec des adresses de documentation. Dans la vraie vie, capturer le trafic d'un réseau demande une autorisation écrite : on y voit des données personnelles et des secrets.",
+          "fichiers": [
+            {
+              "nom": "capture-entrepot.txt",
+              "langage": "texte",
+              "description": "L'extrait de capture du réseau de l'entrepôt de Mâcon, 28 trames.",
+              "contenu": "CAPTURE RESEAU - ENTREPOT DE MACON - extrait du mardi 8 decembre 2026\nPort du commutateur en miroir sur le reseau de l'entrepot (10.20.0.0/24).\nPasserelle legitime : 10.20.0.1, adresse MAC 00:00:5e:00:53:01.\nResolveur DNS de Logivia : 10.10.0.53.\nLes adresses MAC des terminaux reprennent le dernier nombre de leur adresse IP\n(ex. 10.20.0.41 -> 00:00:5e:00:53:41). ff:ff:ff:ff:ff:ff = diffusion a tout le reseau.\nFormat : numero  heure  source -> destination  protocole  resume\n\n  1  09:14:02.118  00:00:5e:00:53:41 -> ff:ff:ff:ff:ff:ff  ARP   Who has 10.20.0.1? Tell 10.20.0.41\n  2  09:14:02.119  00:00:5e:00:53:01 -> 00:00:5e:00:53:41  ARP   10.20.0.1 is at 00:00:5e:00:53:01\n  3  09:14:05.402  10.20.0.41 -> 10.10.0.53      DNS   Standard query A wms.logivia.example\n  4  09:14:05.404  10.10.0.53 -> 10.20.0.41      DNS   Standard query response A 10.10.0.20\n  5  09:14:05.410  10.20.0.41 -> 10.10.0.20      TCP   51544 -> 443 [SYN]\n  6  09:14:05.411  10.10.0.20 -> 10.20.0.41      TCP   443 -> 51544 [SYN, ACK]\n  7  09:14:05.411  10.20.0.41 -> 10.10.0.20      TCP   51544 -> 443 [ACK]\n  8  09:14:05.415  10.20.0.41 -> 10.10.0.20      TLS   Client Hello (SNI=wms.logivia.example)\n  9  09:14:05.421  10.10.0.20 -> 10.20.0.41      TLS   Server Hello, Certificate\n 10  09:14:05.430  10.20.0.41 -> 10.10.0.20      TLS   Application Data\n 11  09:15:30.006  10.20.0.57 -> 10.10.0.30      TCP   49822 -> 21 [SYN]\n 12  09:15:30.012  10.10.0.30 -> 10.20.0.57      FTP   Response: 220 Serveur FTP inventaires\n 13  09:15:30.020  10.20.0.57 -> 10.10.0.30      FTP   Request: USER entrepot\n 14  09:15:30.031  10.10.0.30 -> 10.20.0.57      FTP   Response: 331 Password required\n 15  09:15:30.040  10.20.0.57 -> 10.10.0.30      FTP   Request: PASS Macon2024!\n 16  09:15:30.052  10.10.0.30 -> 10.20.0.57      FTP   Response: 230 Login successful\n 17  09:15:30.061  10.20.0.57 -> 10.10.0.30      FTP   Request: STOR inventaire-T57.csv\n 18  09:16:11.700  00:00:5e:00:53:88 -> ff:ff:ff:ff:ff:ff  ARP   Gratuitous ARP for 10.20.0.1 (Reply)  10.20.0.1 is at 00:00:5e:00:53:88\n 19  09:16:11.701  00:00:5e:00:53:88 -> ff:ff:ff:ff:ff:ff  ARP   Gratuitous ARP for 10.20.0.1 (Reply)  10.20.0.1 is at 00:00:5e:00:53:88\n 20  09:16:12.705  00:00:5e:00:53:88 -> ff:ff:ff:ff:ff:ff  ARP   Gratuitous ARP for 10.20.0.1 (Reply)  10.20.0.1 is at 00:00:5e:00:53:88\n 21  09:16:40.233  10.20.0.63 -> 10.20.0.30      HTTP  GET /admin/config HTTP/1.1  Authorization: Basic YWRtaW46YWRtaW4=\n 22  09:16:40.240  10.20.0.30 -> 10.20.0.63      HTTP  HTTP/1.1 200 OK (text/html)  Server: PrintServ/2.1\n 23  09:20:00.002  10.20.0.88 -> 10.10.0.53      DNS   Standard query TXT q1x9f2a7c3.c2.x7q.example\n 24  09:21:00.004  10.20.0.88 -> 10.10.0.53      DNS   Standard query TXT q1x9f2a7c4.c2.x7q.example\n 25  09:22:00.001  10.20.0.88 -> 10.10.0.53      DNS   Standard query TXT q1x9f2a7c5.c2.x7q.example\n 26  09:23:00.003  10.20.0.88 -> 10.10.0.53      DNS   Standard query TXT q1x9f2a7c6.c2.x7q.example\n 27  09:23:14.880  10.20.0.41 -> 10.10.0.53      DNS   Standard query A www.transports-partenaire.example\n 28  09:23:14.884  10.10.0.53 -> 10.20.0.41      DNS   Standard query response A 198.51.100.24\n"
+            },
+            {
+              "nom": "grille-capture.txt",
+              "langage": "texte",
+              "description": "La grille à remplir.",
+              "contenu": "GRILLE D'ANALYSE - TP : lire une capture reseau\n\nPour chaque constat : numeros de trames, ce que vous voyez, gravite (faible / moyenne / forte),\net ce que vous proposez.\n\nA. Connexion normale au logiciel de gestion d'entrepot (trames 1 a 10)\n   Etapes reconnues ......................................................\n   Que voit-on du contenu ? ..............................................\n\nB. Transfert d'inventaire (trames 11 a 17)\n   Constat ...............................................................\n   Gravite ......  Proposition ...........................................\n\nC. Messages ARP de 10.20.0.88 (trames 18 a 20)\n   Constat ...............................................................\n   Gravite ......  Proposition ...........................................\n\nD. Interface d'une imprimante (trames 21 et 22)\n   Constat (indice : decodez la valeur apres \"Basic\") .....................\n   Gravite ......  Proposition ...........................................\n\nE. Requetes DNS de 10.20.0.88 (trames 23 a 26)\n   Constat (regardez l'heure, le nom et le type) .........................\n   Gravite ......  Proposition ...........................................\n\nF. Quelle machine faut-il isoler en premier, et pourquoi ? ..................\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Reconnaître une connexion normale",
+              "markdown": "Ouvrez `capture-entrepot.txt`. Lisez l'en-tête : il donne l'adresse MAC de la **passerelle légitime** et l'adresse du **résolveur DNS** de Logivia.\n\nSuivez les trames 1 à 10 : le terminal `10.20.0.41` se connecte au logiciel de gestion d'entrepôt. Retrouvez les étapes vues au module 1 : résolution ARP de la passerelle, requête DNS, poignée de main TCP, négociation TLS, données chiffrées. Remplissez la partie A.",
+              "resultat": "Trames 1-2 : ARP, réponse de la passerelle légitime. Trames 3-4 : DNS. Trames 5-7 : SYN, SYN-ACK, ACK. Trames 8-9 : négociation TLS, avec le nom `wms.logivia.example` visible (SNI). Trame 10 : données chiffrées, contenu illisible."
+            },
+            {
+              "titre": "Repérer des identifiants en clair",
+              "markdown": "Examinez les trames 11 à 17. Quel protocole est utilisé, et que voit-on passer ? Remplissez la partie B.",
+              "resultat": "Le terminal `10.20.0.57` envoie un inventaire en **FTP**. L'identifiant `entrepot` et le mot de passe `Macon2024!` passent **en clair** (trames 13 et 15) : quiconque voit ce trafic peut les réutiliser."
+            },
+            {
+              "titre": "Détecter l'usurpation ARP",
+              "markdown": "Examinez les trames 18 à 20. Quelle machine les envoie (voir la convention des adresses MAC dans l'en-tête) ? Comparez l'adresse MAC annoncée pour `10.20.0.1` à celle de la passerelle légitime indiquée dans l'en-tête. Remplissez la partie C.",
+              "resultat": "La machine d'adresse MAC `…:53:88`, c'est-à-dire `10.20.0.88`, annonce spontanément, et à répétition, que `10.20.0.1` est à **sa** propre adresse MAC (`…:53:88`) au lieu de `…:53:01`. C'est une **usurpation ARP** : elle cherche à recevoir le trafic destiné à la passerelle."
+            },
+            {
+              "titre": "Décoder l'authentification de l'imprimante",
+              "markdown": "La trame 21 contient un en-tête `Authorization: Basic` suivi d'une valeur. L'authentification « Basic » de HTTP n'est pas un chiffrement : c'est un simple encodage **Base64** de `identifiant:mot de passe`. Décodez-la :\n\n**Windows PowerShell**\n\n```bash\n[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('YWRtaW46YWRtaW4='))\n```\n\n**macOS ou Linux**\n\n```bash\necho 'YWRtaW46YWRtaW4=' | base64 --decode\n```\n\nSous macOS, si `--decode` n'est pas reconnu, utilisez `base64 -D`. Remplissez la partie D (la trame 22 donne aussi une information sur le logiciel du serveur).",
+              "resultat": "La valeur décodée est `admin:admin` : l'interface d'administration de l'imprimante `10.20.0.30` est en **HTTP**, avec le **mot de passe d'usine**. La réponse annonce aussi le logiciel et sa version (`PrintServ/2.1`)."
+            },
+            {
+              "titre": "Analyser les requêtes DNS et conclure",
+              "markdown": "Examinez les trames 23 à 26 : l'heure de chaque requête, le nom demandé, le type de requête (`TXT`), et la machine qui les envoie. Comparez avec la trame 27, une requête ordinaire.\n\nRemplissez la partie E, puis la partie F : quelle machine isoler en premier ?",
+              "resultat": "La même machine `10.20.0.88` interroge **toutes les minutes pile** des sous-domaines aléatoires de `c2.x7q.example`, en type `TXT` (qui permet de recevoir du texte en réponse). C'est la signature typique d'un logiciel malveillant qui **contacte son serveur de commande** par le DNS. Cumulé à l'usurpation ARP, `10.20.0.88` est la machine à isoler en priorité."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai reconnu, dans une connexion normale, les étapes DNS, TCP et TLS, et constaté que le contenu est chiffré"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai trouvé l'identifiant et le mot de passe FTP transmis en clair"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai identifié l'usurpation ARP de la passerelle par la machine 10.20.0.88"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai décodé l'authentification Basic de l'imprimante et trouvé le mot de passe d'usine"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai repéré les requêtes DNS régulières vers des sous-domaines aléatoires et compris ce qu'elles suggèrent"
+            },
+            {
+              "id": "v6",
+              "texte": "J'ai désigné la machine à isoler en premier et justifié ce choix"
+            }
+          ],
+          "solution": {
+            "titre": "Grille corrigée",
+            "markdown": "**A. Connexion normale.** ARP (1-2), DNS (3-4), TCP (5-7), TLS (8-9), données chiffrées (10). On voit le nom du service (SNI), les adresses, l'heure ; pas le contenu.\n\n**B. FTP en clair.** Gravité **forte** : le compte `entrepot` est partagé par tous les terminaux, et son mot de passe peut servir ailleurs. Proposition : passer en SFTP, un compte par terminal ou un certificat, changer le mot de passe immédiatement.\n\n**C. Usurpation ARP.** Gravité **forte** : `10.20.0.88` tente de se placer au milieu du trafic de l'entrepôt. Proposition : isoler la machine, activer l'inspection ARP dynamique et le DHCP snooping sur les commutateurs.\n\n**D. Imprimante.** `admin:admin` en HTTP, logiciel et version annoncés. Gravité **moyenne** (forte si l'imprimante est joignable depuis d'autres réseaux). Proposition : changer le mot de passe, passer l'interface en HTTPS, la réserver au réseau d'administration, mettre à jour le logiciel.\n\n**E. DNS suspect.** Requêtes à intervalle fixe d'une minute, noms aléatoires, type TXT, toujours vers le même domaine inconnu : balisage (*beaconing*) d'un logiciel malveillant vers son serveur de commande. Gravité **forte**. Proposition : isoler la machine, bloquer le domaine au résolveur, chercher dans les journaux DNS les autres machines qui l'ont interrogé.\n\n**F.** `10.20.0.88`, qui cumule l'usurpation ARP et le balisage DNS : elle est très probablement compromise. On l'**isole du réseau sans l'éteindre** et on alerte l'équipe sécurité (formation « Fondamentaux », module 5).\n\n**À noter.** Le chiffrement n'empêche pas l'analyse : même sans lire le contenu des trames 8 à 10, on aurait pu repérer une destination anormale. Et sans capture, les **journaux du résolveur DNS** auraient suffi à révéler les trames 23 à 26."
+          },
+          "nettoyage": "Rien à remettre en état. Supprimez les deux fichiers si vous ne souhaitez pas les garder.",
+          "references": [
+            "wireshark-doc"
+          ]
+        },
+        {
+          "id": "fiches-r2",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Usurpation ARP",
+              "verso": "Une machine du réseau local prétend être la passerelle et reçoit le trafic des autres : elle se place **au milieu**."
+            },
+            {
+              "recto": "Faux serveur DHCP",
+              "verso": "Distribue une fausse passerelle ou un faux DNS. Parade : *DHCP snooping* sur les commutateurs."
+            },
+            {
+              "recto": "DNSSEC ou DNS chiffré ?",
+              "verso": "**DNSSEC** : intégrité des réponses (signature). **DoT / DoH** : confidentialité entre le poste et le résolveur."
+            },
+            {
+              "recto": "Ce que TLS protège",
+              "verso": "Le contenu (confidentialité, intégrité) et l'identité du serveur."
+            },
+            {
+              "recto": "Ce que TLS laisse voir",
+              "verso": "L'adresse et le port du serveur, le **nom du site** (SNI), les horaires et volumes."
+            },
+            {
+              "recto": "Le cadenas du navigateur",
+              "verso": "Connexion chiffrée avec le serveur de ce nom. **Pas** une preuve que le site est honnête."
+            },
+            {
+              "recto": "Protocoles en clair et remplaçants",
+              "verso": "Telnet → SSH, FTP → SFTP, HTTP → HTTPS, LDAP → LDAPS, SNMP v2c → v3."
+            },
+            {
+              "recto": "Authentification « Basic » de HTTP",
+              "verso": "Un simple encodage Base64 de `identifiant:mot de passe`. Lisible par quiconque voit le trafic."
+            },
+            {
+              "recto": "Balisage DNS",
+              "verso": "Requêtes régulières vers des sous-domaines aléatoires d'un même domaine : un logiciel malveillant contacte son serveur."
+            }
+          ]
+        },
+        {
+          "id": "quiz-r2",
+          "type": "quiz",
+          "titre": "Quiz du module 2",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Pourquoi une usurpation ARP est-elle possible ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "ARP ne vérifie pas qui répond : toute machine du réseau local peut annoncer n'importe quelle adresse"
+                },
+                {
+                  "id": "b",
+                  "texte": "ARP transmet les mots de passe en clair"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les adresses MAC sont chiffrées"
+                },
+                {
+                  "id": "d",
+                  "texte": "ARP ne fonctionne qu'en Wi-Fi"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "ARP a été conçu sans authentification. Les commutateurs administrables peuvent vérifier la cohérence des réponses (inspection ARP dynamique)."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Une box 4G branchée par erreur distribue des adresses sur le réseau. Quelle fonction des commutateurs l'aurait neutralisée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le *DHCP snooping*, qui n'accepte les réponses DHCP que sur les ports prévus"
+                },
+                {
+                  "id": "b",
+                  "texte": "La NAT"
+                },
+                {
+                  "id": "c",
+                  "texte": "DNSSEC"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le protocole SNMP"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le DHCP snooping désigne les ports autorisés à répondre aux demandes DHCP : les autres réponses sont ignorées."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Qu'apporte DNSSEC ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La vérification que les réponses DNS n'ont pas été falsifiées"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le chiffrement des requêtes DNS"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le blocage des sites malveillants"
+                },
+                {
+                  "id": "d",
+                  "texte": "La protection contre l'hameçonnage"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "DNSSEC signe les réponses : il protège leur intégrité. Les requêtes restent lisibles ; c'est le rôle de DoT et DoH de les chiffrer."
+            },
+            {
+              "id": "q4",
+              "type": "choix_multiple",
+              "enonce": "Sur une connexion HTTPS, qu'est-ce qui reste visible pour quelqu'un qui observe le réseau ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'adresse IP du serveur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le nom du site demandé, en général"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le volume et les horaires des échanges"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le mot de passe saisi dans le formulaire"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Le contenu est chiffré, mais l'acheminement exige l'adresse, la négociation révèle le nom (SNI), et le transport laisse voir volumes et horaires."
+            },
+            {
+              "id": "q5",
+              "type": "vrai_faux",
+              "enonce": "Un site affichant un cadenas dans la barre d'adresse est forcément légitime.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Le cadenas prouve que la connexion est chiffrée avec le serveur de ce nom. Une page d'hameçonnage obtient sans difficulté un certificat pour son propre nom."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Votre navigateur affiche une erreur de certificat sur la messagerie de l'entreprise, que vous utilisez tous les jours. Que faites-vous ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Je m'arrête et je préviens le support"
+                },
+                {
+                  "id": "b",
+                  "texte": "Je clique sur « Continuer quand même », je connais ce site"
+                },
+                {
+                  "id": "c",
+                  "texte": "Je change de navigateur"
+                },
+                {
+                  "id": "d",
+                  "texte": "Je vide le cache et je recommence"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est ce que voit une victime quand un attaquant est placé au milieu. Passer outre annule les garanties de TLS."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Quel est le remplaçant chiffré de Telnet ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "SSH"
+                },
+                {
+                  "id": "b",
+                  "texte": "SFTP"
+                },
+                {
+                  "id": "c",
+                  "texte": "SNMP v3"
+                },
+                {
+                  "id": "d",
+                  "texte": "LDAPS"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "SSH remplace Telnet pour l'administration à distance ; SFTP, qui s'appuie sur SSH, remplace FTP."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Dans une capture, vous lisez `Authorization: Basic YWRtaW46YWRtaW4=`. Qu'en concluez-vous ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'identifiant et le mot de passe circulent en clair, simplement encodés en Base64"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le mot de passe est chiffré de façon sûre"
+                },
+                {
+                  "id": "c",
+                  "texte": "C'est une empreinte du mot de passe, impossible à retrouver"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien, c'est un en-tête technique sans importance"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le Base64 est un encodage, pas un chiffrement : n'importe qui le décode. Ici : `admin:admin`. Sans HTTPS, c'est lisible par tous."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Une machine interroge toutes les minutes des noms comme `q1x9f2a7c3.c2.x7q.example`. Que suggère ce comportement ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un logiciel malveillant qui contacte son serveur de commande par le DNS"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une mise à jour normale du système"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un utilisateur qui navigue beaucoup"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une panne du résolveur DNS"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Régularité parfaite, noms aléatoires, domaine inconnu : c'est un balisage. Les journaux du résolveur DNS permettent de le repérer."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi recommande-t-on de désactiver LLMNR et NetBIOS sur les postes Windows ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un attaquant du réseau local peut répondre à leurs requêtes et récupérer des empreintes de mots de passe"
+                },
+                {
+                  "id": "b",
+                  "texte": "Ils ralentissent le DNS"
+                },
+                {
+                  "id": "c",
+                  "texte": "Ils transmettent les fichiers en clair"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ils sont incompatibles avec IPv6"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Quand le DNS échoue, le poste demande à tout le réseau local ; l'attaquant répond et le poste tente de s'authentifier auprès de lui."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r3-cloisonner",
+      "titre": "Cloisonner le réseau",
+      "resume": "Découper le réseau en zones selon la sensibilité et les besoins, puis n'autoriser que les flux nécessaires : VLAN, pare-feu, DMZ, réseau d'administration, réseau des invités. Comment écrire et relire des règles de pare-feu, et pourquoi filtrer aussi en sortie. TP : relire et corriger les règles de l'entrepôt de Logivia.",
+      "objectifs": [
+        "Expliquer pourquoi un réseau plat facilite le mouvement latéral",
+        "Proposer un découpage en zones et y placer serveurs, postes, objets et invités",
+        "Distinguer le rôle des VLAN et celui du pare-feu",
+        "Appliquer la première correspondance et repérer une règle masquée",
+        "Rédiger des règles au plus juste, avec un refus par défaut et un filtrage en sortie"
+      ],
+      "dureeEstimeeMinutes": 64,
+      "activites": [
+        {
+          "id": "zones-et-segmentation",
+          "type": "lecon",
+          "titre": "Découper le réseau en zones",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Le réseau de Logivia a longtemps été **plat** : postes des bureaux, terminaux de l'entrepôt, serveurs, imprimantes et caméras partageaient le même grand réseau. Pratique : tout le monde voit tout. Dangereux pour la même raison : une machine compromise voit, elle aussi, tout le monde.\n\nDans l'attaque racontée en formation « Fondamentaux », les attaquants ont exploré le réseau pendant dix jours avant d'atteindre l'annuaire et les sauvegardes. Le **cloisonnement** vise à rendre ce déplacement (le *mouvement latéral*) difficile, lent et visible.\n\n### Le principe : des zones, et des flux autorisés entre elles\n\nOn regroupe les machines qui ont le **même niveau de sensibilité** et les **mêmes besoins** dans une zone. Entre les zones, un équipement de filtrage (pare-feu) n'autorise que les échanges nécessaires.\n\nLe plan de Nadia et Julien pour Logivia :\n\n| Zone | Contenu | Adresses |\n|---|---|---|\n| **Serveurs** | Logiciel de gestion, messagerie interne, fichiers, DNS | `10.10.0.0/24` |\n| **Entrepôt** | Terminaux portables, imprimantes d'étiquettes | `10.20.0.0/24` |\n| **Paie et RH** | Serveur de paie, dossiers du personnel | `10.30.0.0/24` |\n| **Administration** | Postes et bastion des administrateurs | `10.40.0.0/24` |\n| **Bureaux** | Postes des salariés | `10.50.0.0/24` |\n| **Invités** | Wi-Fi des visiteurs et des chauffeurs : Internet seulement | `10.60.0.0/24` |\n| **Zone exposée** ([[DMZ]]) | Ce qui doit être joint depuis Internet : relais de messagerie, frontal du VPN | Adresses dédiées |\n\n**Schéma : les zones de Logivia et le pare-feu qui les relie.**\n\n```text\n\n          Internet\n             │\n       ┌─────┴─────┐\n       │ Pare-feu  │──── DMZ\n       └─────┬─────┘\n   ┌───┬───┬─┴─┬───┬───┐\n   │   │   │   │   │   │\n Serv Entr Paie Adm Bur Inv\n```\n\n### Comment on sépare\n\n- Les **[[VLAN]]** découpent un même équipement physique (commutateur, borne Wi-Fi) en plusieurs réseaux logiques. C'est économique, mais un VLAN seul ne filtre rien : c'est le **pare-feu** entre les VLAN qui applique les règles.\n- Pour les zones les plus sensibles (administration, systèmes industriels), on peut aller jusqu'à des équipements physiquement séparés.\n- À l'intérieur d'une zone, le **pare-feu de chaque poste** limite aussi ce qui peut lui parler : deux postes de bureau n'ont presque jamais besoin de communiquer directement. On parle de **micro-segmentation**."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un réseau plat laisse une machine compromise voir tout le reste.\n- On regroupe par sensibilité et par besoin, et on filtre **entre** les zones.\n- Les VLAN séparent, le pare-feu filtre.\n- Zones à part pour l'**administration**, les **invités**, et ce qui est **exposé à Internet** (DMZ)."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Le cas des systèmes industriels et des objets connectés",
+              "markdown": "Les automates d'un entrepôt automatisé, les caméras, les badgeuses ou la gestion technique du bâtiment ont souvent des logiciels anciens, rarement mis à jour, parfois impossibles à mettre à jour sans l'accord du fabricant. On ne peut pas les durcir comme un poste ; on les **isole** dans leur propre zone, avec des flux très restreints, et on surveille ces flux de près.\n\nL'ANSSI a publié des recommandations sur l'interconnexion d'un système d'information à Internet, qui décrivent l'architecture d'une passerelle (DMZ, relais, filtrage), et un guide d'hygiène dont plusieurs mesures portent sur le cloisonnement.",
+              "references": [
+                "anssi-interconnexion",
+                "anssi-hygiene"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "regles-de-pare-feu",
+          "type": "lecon",
+          "titre": "Écrire et relire des règles de pare-feu",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Un pare-feu examine chaque nouvelle connexion et la compare à une liste de **règles**. Une règle dit : pour telle **source**, vers telle **destination**, sur tel **port et protocole**, **accepter** ou **refuser**.\n\n### Quatre principes\n\n1. **Première correspondance.** Les règles sont lues de haut en bas ; la première qui correspond à la connexion s'applique, les suivantes sont ignorées. Une règle large placée trop haut **masque** les règles plus précises placées en dessous.\n2. **Refus par défaut.** La dernière règle refuse tout ce qui n'a pas été explicitement autorisé. On décrit ce qui est permis, pas ce qui est interdit.\n3. **Au plus juste.** Une source, une destination et un port précis valent mieux que « tout ». Chaque « tout » dans une règle mérite une justification.\n4. **Dans les deux sens.** On filtre ce qui **entre**, mais aussi ce qui **sort** : un serveur de paie n'a aucune raison d'ouvrir une connexion vers Internet. Le filtrage en sortie freine l'exfiltration de données et la communication des logiciels malveillants avec leurs serveurs.\n\nGrâce au suivi des connexions (pare-feu **à états**, module 1), on n'écrit que le sens de l'ouverture : la réponse à une connexion autorisée passe automatiquement.\n\n### La matrice des flux\n\nAvant d'écrire des règles, on rédige la **[[matrice des flux]]** : un tableau de tous les échanges nécessaires, avec leur justification et leur responsable. Elle se tient à jour comme un document de référence, et chaque règle du pare-feu doit pouvoir y être rattachée.\n\n| De | Vers | Service | Pourquoi | Responsable |\n|---|---|---|---|---|\n| Entrepôt | Serveurs (logiciel d'entrepôt) | HTTPS (443) | Préparation des commandes | Karim Haddad |\n| Entrepôt | Serveurs (DNS) | DNS (53) | Résolution des noms | Julien Roche |\n| Administration | Toutes les zones | SSH (22), RDP (3389) | Administration | Julien Roche |\n| Bureaux | Paie et RH | HTTPS (443) vers l'application de paie seulement | Consultation des bulletins | Sophie Lambert |"
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Une règle qui en masque une autre",
+              "markdown": "```text\n\n 1 accepter Bureaux → Serveurs\n            tout\n 2 refuser  Bureaux → Fichiers\n            port 445\n 3 refuser  tout → tout\n```\n\nLa règle 2 voulait interdire l'accès direct au serveur de fichiers (port 445) depuis les bureaux. Mais la règle 1, plus large et placée au-dessus, accepte déjà **tout** trafic des bureaux vers les serveurs : la règle 2 n'est **jamais atteinte**. Les outils de gestion de pare-feu signalent ces règles masquées ; un relecteur attentif aussi."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "Les règles « temporaires »",
+              "markdown": "« Ouvre tout pour le prestataire, c'est juste le temps de l'intervention. » Ces règles restent en place des années, parce que personne ne se souvient de les retirer. Toute règle exceptionnelle doit porter une **date de fin**, un **demandeur** et une **justification**, et la base de règles doit être **relue** régulièrement."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Première correspondance : l'ordre des règles compte.\n- Refus par défaut, règles au plus juste, filtrage en entrée **et en sortie**.\n- Une matrice des flux justifie chaque règle.\n- Pas de règle temporaire sans date de fin ; une relecture régulière."
+            }
+          ]
+        },
+        {
+          "id": "tp-relire-des-regles",
+          "type": "pratique",
+          "titre": "TP : relire et corriger les règles de l'entrepôt",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **relire une base de règles de pare-feu** en appliquant la première correspondance, repérer une **règle masquée**, une **règle temporaire oubliée** et des **ouvertures trop larges**, puis proposer un jeu de règles corrigé, au plus juste.",
+          "environnement": "- Un éditeur de texte. Aucun pare-feu n'est nécessaire : les règles sont écrites dans un format neutre, sans syntaxe d'un produit particulier.\n- Le fichier `regles-entrepot.txt`, et la matrice des flux de la leçon « Écrire et relire des règles de pare-feu ».\n- Les besoins réels de l'entrepôt : les terminaux utilisent le logiciel d'entrepôt (HTTPS), le DNS interne, l'envoi des inventaires (à passer en SFTP) et récupèrent leurs mises à jour par le **proxy** de mises à jour. Les administrateurs les administrent en SSH depuis la zone d'administration. Rien d'autre.",
+          "fichiers": [
+            {
+              "nom": "regles-entrepot.txt",
+              "langage": "texte",
+              "description": "Les règles actuelles du pare-feu pour la zone de l'entrepôt.",
+              "contenu": "PARE-FEU INTERNE LOGIVIA - regles appliquees au trafic de la zone ENTREPOT\nExtrait du 1er decembre 2026. Les regles sont lues de haut en bas ;\nla premiere qui correspond s'applique.\n\nZones : SERVEURS 10.10.0.0/24   ENTREPOT 10.20.0.0/24   PAIE 10.30.0.0/24\n        ADMIN 10.40.0.0/24      BUREAUX 10.50.0.0/24\nServeurs utiles : 10.10.0.20 logiciel d'entrepot (HTTPS)   10.10.0.53 DNS\n                  10.10.0.30 inventaires (FTP aujourd'hui, SFTP disponible sur le port 22)\n                  10.10.0.80 proxy de mises a jour (port 3128)\n\n n  action    source           destination      port/proto  commentaire\n 1  accepter  10.20.0.0/24     10.10.0.20       443/tcp     terminaux -> logiciel d'entrepot\n 2  accepter  10.20.0.0/24     10.10.0.53       53/udp      DNS\n 3  accepter  10.20.0.0/24     10.10.0.30       21/tcp      inventaires en FTP\n 4  accepter  tout             10.20.0.0/24     tout        TEMPORAIRE maintenance prestataire (2023)\n 5  accepter  10.20.0.0/24     tout             tout        acces Internet des terminaux\n 6  refuser   10.20.0.0/24     10.30.0.0/24     tout        pas d'acces de l'entrepot a la paie\n 7  refuser   tout             tout             tout        refus par defaut\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Suivre trois connexions à la main",
+              "markdown": "Pour chacune des connexions suivantes, lisez les règles de haut en bas et notez **la première règle qui correspond** et la décision :\n\n1. Un terminal `10.20.0.41` vers le logiciel d'entrepôt `10.10.0.20`, port 443.\n2. Un terminal `10.20.0.41` vers le serveur de paie `10.30.0.12`, port 443.\n3. Un poste de bureau `10.50.0.7` vers un terminal `10.20.0.41`, port 3389.",
+              "resultat": "1. Règle 1, acceptée (c'est voulu). 2. Règle **5**, acceptée : la règle 6 qui devait l'interdire n'est jamais atteinte. 3. Règle **4**, acceptée : n'importe quelle machine peut joindre les terminaux sur n'importe quel port."
+            },
+            {
+              "titre": "Lister les problèmes",
+              "markdown": "Relisez chaque règle en vous demandant : est-elle **nécessaire** ? est-elle **au plus juste** ? est-elle **atteignable** ? Notez tous les problèmes trouvés, avec le numéro de la règle.",
+              "resultat": "Vous trouvez au moins : la règle 4, « temporaire » depuis 2023, qui ouvre tout vers l'entrepôt ; la règle 5, qui ouvre tout en sortie (Internet et toutes les zones internes) ; la règle 6, masquée par la règle 5 ; la règle 3, qui autorise un protocole en clair alors que SFTP est disponible ; l'absence de règle pour l'administration depuis la zone ADMIN (aujourd'hui permise… par la règle 4)."
+            },
+            {
+              "titre": "Écrire le jeu de règles corrigé",
+              "markdown": "Dans votre éditeur, écrivez une nouvelle liste de règles, dans le même format, qui autorise **exactement** les besoins décrits dans la partie « Prérequis » et rien d'autre. Terminez par le refus par défaut. Pour chaque règle, rédigez un commentaire qui la justifie.",
+              "resultat": "Votre liste compte six ou sept règles : logiciel d'entrepôt, DNS, inventaires en SFTP (port 22), proxy de mises à jour, administration en SSH depuis ADMIN, refus par défaut. Aucune ne contient « tout » ailleurs que dans le refus par défaut."
+            },
+            {
+              "titre": "Vérifier en rejouant les connexions",
+              "markdown": "Rejouez les trois connexions de l'étape 1 sur votre nouvelle liste, puis ajoutez-en deux :\n\n4. Un terminal `10.20.0.41` vers un site Internet `198.51.100.24`, port 443.\n5. Un poste d'administration `10.40.0.5` vers un terminal `10.20.0.41`, port 22.",
+              "resultat": "1 : acceptée. 2 : refusée par défaut. 3 : refusée par défaut. 4 : refusée (les terminaux passent par le proxy de mises à jour, pas directement par Internet). 5 : acceptée par la règle d'administration."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai appliqué la première correspondance et constaté que la règle 6 n'est jamais atteinte"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai identifié la règle temporaire de 2023 comme l'ouverture la plus dangereuse"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai remplacé l'accès Internet complet par l'accès au seul proxy de mises à jour"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai remplacé FTP par SFTP pour les inventaires"
+            },
+            {
+              "id": "v5",
+              "texte": "Mon jeu de règles se termine par un refus par défaut et ne contient aucun « tout » ailleurs"
+            },
+            {
+              "id": "v6",
+              "texte": "J'ai rejoué les cinq connexions de test sur mes règles et obtenu les décisions attendues"
+            }
+          ],
+          "solution": {
+            "titre": "Un jeu de règles corrigé",
+            "markdown": "Les règles 1 à 6 acceptent ; la règle 7 refuse. `u` = UDP, `t` = TCP.\n\n```text\n\n n  de      vers        port\n 1  ENTREP. 10.10.0.20  443 t\n 2  ENTREP. 10.10.0.53  53 u\n 3  ENTREP. 10.10.0.53  53 t\n 4  ENTREP. 10.10.0.30  22 t\n 5  ENTREP. 10.10.0.80  3128 t\n 6  ADMIN   ENTREPOT    22 t\n 7  refuser tout le reste\n```\n\nCommentaires attendus : 1, logiciel d'entrepôt ; 2 et 3, DNS interne (le DNS utilise aussi TCP pour les grandes réponses) ; 4, inventaires en SFTP ; 5, mises à jour par le proxy ; 6, administration depuis la zone dédiée ; 7, refus par défaut, **journalisé** pour repérer ce qui tente de passer.\n\n**Ce qui a disparu, et pourquoi.**\n\n- La règle « temporaire » de 2023 : si le prestataire doit revenir, il passe par l'accès d'administration (bastion, module 4), avec une règle datée.\n- L'accès Internet direct : les terminaux n'en ont pas besoin. Le supprimer bloque aussi un logiciel malveillant qui voudrait contacter son serveur, ou exfiltrer des données.\n- La règle 6 d'origine : inutile, puisque le refus par défaut couvre la paie, et toutes les autres zones.\n- FTP : remplacé par SFTP, qui chiffre identifiants et contenu.\n\n**Avant de déployer.** On vérifie dans les journaux des dernières semaines ce qui passait par les règles 4 et 5, pour ne pas casser un usage légitime oublié de la matrice des flux. Et on prévient Karim : une coupure à l'entrepôt un lundi matin coûte cher."
+          },
+          "nettoyage": "Rien à remettre en état. Gardez votre jeu de règles si vous souhaitez le comparer à la solution plus tard.",
+          "references": [
+            "anssi-interconnexion"
+          ]
+        },
+        {
+          "id": "premiere-correspondance",
+          "type": "association",
+          "titre": "Première correspondance",
+          "dureeEstimeeMinutes": 4,
+          "consigne": "Avec les règles d'origine du fichier `regles-entrepot.txt` (règles 1 à 7), associez chaque connexion à la règle qui s'applique.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Terminal 10.20.0.41 vers 10.10.0.20, port 443",
+              "droite": "Règle 1 : acceptée"
+            },
+            {
+              "id": "p2",
+              "gauche": "Terminal 10.20.0.41 vers le DNS 10.10.0.53, port 53/udp",
+              "droite": "Règle 2 : acceptée"
+            },
+            {
+              "id": "p3",
+              "gauche": "Terminal 10.20.0.41 vers la paie 10.30.0.12, port 443",
+              "droite": "Règle 5 : acceptée, la règle 6 est masquée"
+            },
+            {
+              "id": "p4",
+              "gauche": "Poste de bureau 10.50.0.7 vers un terminal, port 3389",
+              "droite": "Règle 4 : acceptée par la règle « temporaire »"
+            },
+            {
+              "id": "p5",
+              "gauche": "Poste de bureau 10.50.0.7 vers la paie 10.30.0.12, port 445",
+              "droite": "Règle 7 : refusée par défaut"
+            }
+          ],
+          "explication": "La première règle qui correspond l'emporte. Les règles 4 et 5, trop larges, acceptent des connexions que personne ne voulait autoriser, et la règle 6 n'est jamais atteinte. Le poste de bureau vers la paie n'est concerné ni par la règle 4 (destination : l'entrepôt) ni par la règle 5 (source : l'entrepôt) : il tombe sur le refus par défaut."
+        },
+        {
+          "id": "logivia-plan-de-zones",
+          "type": "scenario",
+          "titre": "Logivia : où placer chaque chose ?",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Julien Roche et Hugo Perrin mettent en place le plan de zones de Logivia (leçon « Découper le réseau en zones »). Plusieurs cas ne rentrent pas dans les cases prévues. Vous les aidez à décider.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Les chauffeurs des transporteurs partenaires demandent le Wi-Fi pour consulter leurs tournées pendant le chargement. Où les placer ?",
+              "choix": [
+                {
+                  "texte": "Sur le Wi-Fi de l'entrepôt, ils travaillent avec les terminaux",
+                  "points": 0,
+                  "retour": "Leurs téléphones ne sont pas gérés par Logivia : ils n'ont rien à faire dans la zone des terminaux. Un téléphone infecté y verrait tout le trafic de l'entrepôt.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Sur le réseau des invités, qui ne donne accès qu'à Internet",
+                  "points": 2,
+                  "retour": "Oui. Le réseau invités est fait pour les appareils qui ne sont pas gérés par Logivia : Internet seulement, et les appareils ne se voient pas entre eux.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Sur le réseau des bureaux, c'est le plus simple",
+                  "points": 0,
+                  "retour": "Les bureaux accèdent aux serveurs et à certaines applications internes : un appareil inconnu n'a rien à y faire.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Léa veut que le portail de suivi des colis, hébergé chez un prestataire, interroge directement la base du logiciel de gestion, dans la zone des serveurs, pour afficher les statuts en temps réel. Que proposez-vous ?",
+              "choix": [
+                {
+                  "texte": "Ouvrir la base de données sur Internet, avec un bon mot de passe",
+                  "points": 0,
+                  "retour": "Une base de données exposée sur Internet est une cible de choix, balayée en permanence par les robots. Le mot de passe ne suffit pas.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Exposer en DMZ un service intermédiaire qui ne publie que les statuts nécessaires, et n'autoriser que ce flux vers la base",
+                  "points": 2,
+                  "retour": "C'est le rôle de la zone exposée : ce qui doit être joint depuis l'extérieur y est placé, avec le minimum de droits, et un seul flux précis vers l'intérieur. Si le portail est compromis, l'attaquant n'obtient que les statuts.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Refuser : aucun lien entre le portail et le système interne",
+                  "points": 1,
+                  "retour": "Prudent, mais le besoin métier est réel : il faut le satisfaire de façon maîtrisée plutôt que pousser l'équipe à contourner la règle (exports manuels, copies de la base).",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Julien administre tout depuis son poste de bureau, qui sert aussi à lire ses e-mails et à naviguer. Il demande que ce poste soit autorisé à joindre toutes les zones en SSH et RDP.",
+              "choix": [
+                {
+                  "texte": "D'accord, c'est l'administrateur",
+                  "points": 0,
+                  "retour": "Un e-mail piégé ouvert sur ce poste donnerait à l'attaquant un accès direct à toutes les zones. C'est le scénario de l'attaque étudiée dans « Fondamentaux ».",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Administrer depuis un poste ou un bastion de la zone d'administration, sans messagerie ni navigation, et n'autoriser SSH et RDP que depuis cette zone",
+                  "points": 2,
+                  "retour": "C'est le principe du réseau d'administration dédié : les accès les plus puissants partent d'un environnement qui ne lit pas d'e-mails et ne navigue pas. Le module 4 présente le bastion.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Autoriser son poste, mais seulement en RDP",
+                  "points": 0,
+                  "retour": "Le problème n'est pas le protocole, mais l'exposition du poste d'où partent les accès d'administration.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : chaque besoin trouve sa place sans ouvrir plus que nécessaire."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez la place de la DMZ et du réseau d'administration."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez la leçon « Découper le réseau en zones », puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "fiches-r3",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Pourquoi cloisonner ?",
+              "verso": "Pour freiner, ralentir et rendre visible le **mouvement latéral** d'un attaquant."
+            },
+            {
+              "recto": "VLAN ou pare-feu ?",
+              "verso": "Le **VLAN** sépare les réseaux ; le **pare-feu** filtre entre eux. Un VLAN seul ne filtre rien."
+            },
+            {
+              "recto": "DMZ",
+              "verso": "Zone exposée qui accueille ce qui doit être joint depuis Internet, avec des flux minimaux vers l'intérieur."
+            },
+            {
+              "recto": "Première correspondance",
+              "verso": "Les règles sont lues de haut en bas ; la première qui correspond s'applique. Une règle large peut en **masquer** une autre."
+            },
+            {
+              "recto": "Refus par défaut",
+              "verso": "La dernière règle refuse tout : on décrit ce qui est permis."
+            },
+            {
+              "recto": "Pourquoi filtrer en sortie ?",
+              "verso": "Pour freiner l'exfiltration de données et la communication des logiciels malveillants avec leurs serveurs."
+            },
+            {
+              "recto": "Matrice des flux",
+              "verso": "Le tableau des échanges nécessaires, justifiés et attribués. Chaque règle doit s'y rattacher."
+            },
+            {
+              "recto": "Règle temporaire",
+              "verso": "Toujours avec une **date de fin**, un demandeur et une justification."
+            },
+            {
+              "recto": "Réseau des invités",
+              "verso": "Internet seulement, appareils isolés entre eux. Pour tout appareil non géré."
+            }
+          ]
+        },
+        {
+          "id": "quiz-r3",
+          "type": "quiz",
+          "titre": "Quiz du module 3",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quel est le principal danger d'un réseau plat ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une machine compromise peut joindre toutes les autres"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il est plus lent"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il empêche le Wi-Fi"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il consomme plus d'adresses IP"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans cloisonnement, le mouvement latéral est libre : l'attaquant explore et atteint les serveurs sensibles sans obstacle."
+            },
+            {
+              "id": "q2",
+              "type": "vrai_faux",
+              "enonce": "Placer les terminaux de l'entrepôt dans un VLAN dédié suffit à les isoler des serveurs.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Le VLAN sépare, mais c'est le pare-feu entre les VLAN qui décide ce qui passe. Sans règles, le routeur relie tout."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Où placer un service qui doit être joint depuis Internet ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Dans une zone exposée (DMZ), avec des flux minimaux vers l'intérieur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Dans la zone des serveurs internes"
+                },
+                {
+                  "id": "c",
+                  "texte": "Dans la zone d'administration"
+                },
+                {
+                  "id": "d",
+                  "texte": "Sur le réseau des invités"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La DMZ limite les conséquences d'une compromission : depuis le service exposé, l'attaquant n'atteint que ce qu'un flux précis permet."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Les règles sont lues de haut en bas. La règle 1 accepte « Bureaux vers Serveurs, tout » ; la règle 2 refuse « Bureaux vers serveur de fichiers, port 445 ». Que se passe-t-il pour une connexion d'un poste de bureau vers le serveur de fichiers en 445 ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Elle est acceptée par la règle 1 : la règle 2 est masquée"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle est refusée par la règle 2"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le pare-feu applique la règle la plus précise"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le pare-feu demande à l'administrateur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est la première correspondance qui s'applique. Il faut placer les règles précises avant les règles larges, ou éviter les règles larges."
+            },
+            {
+              "id": "q5",
+              "type": "choix_multiple",
+              "enonce": "Quelles bonnes pratiques s'appliquent aux règles de pare-feu ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un refus par défaut en dernière règle"
+                },
+                {
+                  "id": "b",
+                  "texte": "Des règles au plus juste : source, destination et port précis"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un filtrage en sortie aussi"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une règle « tout autoriser » le temps de régler les problèmes"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Refus par défaut, précision et filtrage dans les deux sens. Les règles « le temps de » restent en place des années."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Pourquoi filtrer les connexions **sortantes** d'un serveur de paie ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour qu'un logiciel malveillant ne puisse pas facilement envoyer les données ou contacter son serveur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour économiser de la bande passante"
+                },
+                {
+                  "id": "c",
+                  "texte": "Ce n'est pas utile, seules les entrées comptent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour empêcher les mises à jour"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un serveur interne n'a presque aucune raison d'initier des connexions vers Internet : les bloquer freine l'exfiltration."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce que la matrice des flux ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le tableau des échanges nécessaires entre zones, avec leur justification et leur responsable"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un schéma du câblage"
+                },
+                {
+                  "id": "c",
+                  "texte": "La liste des adresses MAC"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le journal des connexions refusées"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle sert de référence : chaque règle doit s'y rattacher, et elle se relit avec les métiers."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Les téléphones des chauffeurs partenaires demandent le Wi-Fi. Où les placer ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Sur le réseau des invités, qui ne donne accès qu'à Internet"
+                },
+                {
+                  "id": "b",
+                  "texte": "Sur le réseau de l'entrepôt"
+                },
+                {
+                  "id": "c",
+                  "texte": "Sur le réseau des bureaux"
+                },
+                {
+                  "id": "d",
+                  "texte": "Dans la DMZ"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un appareil non géré par l'entreprise n'a accès qu'à Internet, sans voir les autres appareils."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Un administrateur peut administrer les serveurs depuis le poste qui lui sert aussi à lire ses e-mails, s'il est prudent.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Les accès d'administration partent d'un environnement dédié, sans messagerie ni navigation : un e-mail piégé ne doit pas pouvoir y mener."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Une règle « temporaire » ouvre tout le réseau de l'entrepôt à un prestataire depuis 2023. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La supprimer, et prévoir pour le prestataire un accès d'administration encadré et daté"
+                },
+                {
+                  "id": "b",
+                  "texte": "La garder, au cas où il reviendrait"
+                },
+                {
+                  "id": "c",
+                  "texte": "La déplacer en fin de liste"
+                },
+                {
+                  "id": "d",
+                  "texte": "Changer son commentaire"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une règle sans date de fin ni justification actuelle doit disparaître. Le besoin du prestataire se traite par un accès maîtrisé (module 4)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r4-acces-et-exposition",
+      "titre": "Accès à distance et exposition sur Internet",
+      "resume": "Ce que voit Internet de l'organisation et comment réduire cette surface ; les accès à distance maîtrisés : VPN, bastion d'administration, zéro confiance, SSH et ses clés ; un Wi-Fi séparé et bien authentifié. TP : créer une paire de clés SSH et lire son empreinte.",
+      "objectifs": [
+        "Décrire la surface d'exposition d'une organisation et la façon de la réduire",
+        "Expliquer le rôle et les limites du VPN",
+        "Expliquer le rôle d'un bastion d'administration",
+        "Créer une paire de clés SSH et vérifier une empreinte",
+        "Choisir une configuration Wi-Fi adaptée à chaque usage"
+      ],
+      "dureeEstimeeMinutes": 59,
+      "activites": [
+        {
+          "id": "ce-que-voit-internet",
+          "type": "lecon",
+          "titre": "Ce que voit Internet : la surface d'exposition",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Tout service joignable depuis Internet est **trouvé**, et vite. Des robots balaient en permanence l'ensemble des adresses IPv4 du monde ; des moteurs de recherche spécialisés indexent ce qu'ils trouvent (nom du logiciel, version, certificat) et permettent de chercher, par exemple, « tous les VPN de tel modèle, dans telle version vulnérable ». Les attaquants s'en servent ; les défenseurs aussi.\n\nLa **surface d'exposition** d'une organisation, c'est l'ensemble de ce qu'on peut joindre d'elle depuis Internet. Elle est souvent plus grande que prévu :\n\n- les services prévus : site web, messagerie, VPN ;\n- les services oubliés : un serveur de test, une ancienne application, l'interface d'administration d'un pare-feu ;\n- les services ouverts par d'autres : une redirection de port sur une box d'agence, un prestataire qui a exposé un accès de maintenance, une caméra qui s'ouvre elle-même vers Internet ;\n- les services hébergés ailleurs : chez un hébergeur, dans le nuage, sur un sous-domaine confié à une agence."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : l'inventaire vu de l'extérieur",
+              "markdown": "Nadia demande à Julien de dresser la liste de **tout** ce qui répond sur les adresses publiques de Logivia et sur ses noms de domaine. Julien s'attendait à quatre services. Il en trouve onze, dont :\n\n- le **bureau à distance (RDP)** d'un ancien serveur comptable, ouvert par redirection de port « pour un dépannage » ;\n- l'**interface d'administration** du pare-feu de l'agence de Lyon, accessible depuis Internet avec un mot de passe d'usine changé… en `Logivia69` ;\n- un sous-domaine `promo.logivia.example` qui pointe vers un hébergeur que Logivia n'utilise plus : n'importe qui pourrait y créer un site à son nom.\n\nLes deux premiers sont fermés dans la journée, le sous-domaine supprimé."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Réduire et tenir l'inventaire\n\n1. **Inventorier** ce qui est exposé : adresses publiques, noms de domaine et sous-domaines, services chez les hébergeurs. Le refaire régulièrement, ou utiliser un service qui le fait en continu.\n2. **Fermer** ce qui n'a pas de raison d'être : un service fermé n'a pas besoin d'être mis à jour.\n3. **Ne jamais exposer directement** les protocoles d'administration (RDP, SSH, interfaces web d'administration), ni les partages de fichiers, ni les bases de données. On y accède par un VPN ou un bastion.\n4. **Mettre à jour en priorité** ce qui reste exposé (formation « Fondamentaux », module 3).\n5. **Supprimer** les enregistrements DNS qui pointent vers des ressources abandonnées."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Tout service exposé est trouvé en quelques heures par des robots.\n- La surface d'exposition dépasse souvent ce qu'on croit : services oubliés, redirections de port, prestataires, sous-domaines abandonnés.\n- Inventorier, fermer, ne jamais exposer l'administration, mettre à jour en priorité."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les sous-domaines orphelins",
+              "markdown": "Quand un enregistrement DNS (`promo.logivia.example`) pointe vers un service d'hébergement que l'organisation a cessé d'utiliser, un tiers peut parfois ouvrir un compte chez ce même hébergeur et revendiquer ce nom : il publie alors un site **sous le domaine de l'organisation**, idéal pour l'hameçonnage. On parle de **prise de contrôle de sous-domaine**. La parade est simple : supprimer l'enregistrement DNS en même temps que le service.\n\nL'ANSSI, dans ses recommandations sur l'interconnexion d'un système d'information à Internet, insiste sur la maîtrise de tout ce qui est exposé et sur le passage obligé par des passerelles maîtrisées.",
+              "references": [
+                "anssi-interconnexion"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "acces-a-distance",
+          "type": "lecon",
+          "titre": "Accéder à distance : VPN, bastion et au-delà",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Télétravailleurs, commerciaux en déplacement, prestataires, administrateurs d'astreinte : il faut accéder au système d'information depuis l'extérieur, sans l'exposer.\n\n### Le VPN\n\nUn **[[VPN]]** (réseau privé virtuel) crée un tunnel chiffré entre un appareil et le réseau de l'organisation. Une fois connecté, l'appareil se comporte presque comme s'il était branché au bureau. Les technologies courantes sont **IPsec**, les VPN fondés sur **TLS**, et **WireGuard**, plus récent et plus simple.\n\nLe VPN est indispensable, mais il présente deux faiblesses à connaître :\n\n- c'est un **équipement exposé**, très ciblé : ses failles sont exploitées dans les jours qui suivent leur annonce. Il se met à jour en priorité absolue ;\n- une fois connecté, l'utilisateur, ou l'attaquant qui a volé son mot de passe, accède souvent à **tout le réseau**. D'où la double authentification obligatoire, et un filtrage des zones accessibles selon le profil (un commercial n'a pas besoin de la zone d'administration).\n\n### Le bastion d'administration\n\nLes administrateurs et les prestataires de maintenance ont des droits puissants. Leurs accès passent par un **[[bastion]]** : un serveur dédié, dans la zone d'administration, par lequel transitent **toutes** les sessions d'administration.\n\n**Schéma : toutes les sessions d'administration passent par le bastion.**\n\n```text\n\n Administrateur\n ou prestataire\n      │ VPN + double\n      │ authentification\n      ▼\n ┌──────────┐\n │ Bastion  │ journalise,\n │          │ enregistre\n └────┬─────┘\n      │ SSH, RDP\n  ┌───┼────┐\n  ▼   ▼    ▼\n Srv Entr Paie\n```\n\nLe bastion **authentifie** fortement, **n'autorise** que les machines prévues pour chacun, **journalise** et peut **enregistrer** les sessions. Les serveurs, eux, n'acceptent les connexions d'administration que depuis le bastion. L'accès d'un prestataire s'ouvre pour la durée de l'intervention, puis se referme."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Au-delà du VPN : vérifier chaque accès\n\nL'approche « ne jamais faire confiance par défaut » (*zero trust*, formation « Fondamentaux », module 4) remplace progressivement l'accès au réseau entier par un **accès à chaque application**, décidé à chaque connexion selon l'identité, l'état de l'appareil (à jour, chiffré, géré par l'entreprise) et le contexte. On parle d'accès réseau « zéro confiance » (*ZTNA*). Pour l'utilisateur, l'application est simplement disponible ; pour l'attaquant qui vole un mot de passe, il n'y a plus de réseau à explorer.\n\n### SSH et ses clés\n\nPour administrer des serveurs Linux et des équipements réseau, on utilise **SSH**. Deux mécanismes protègent la connexion :\n\n- le serveur prouve son identité par sa **clé d'hôte** : à la première connexion, le client affiche son **empreinte** et demande de la confirmer. On la compare à celle publiée par l'administrateur ; une empreinte qui change sans explication signale une machine remplacée… ou un attaquant au milieu ;\n- l'utilisateur s'authentifie de préférence par une **paire de clés** : la clé **privée** reste sur son poste, protégée par une phrase de passe ; la clé **publique** est déposée sur les serveurs. Plus de mot de passe à voler sur le réseau ou à deviner. Le TP qui suit vous fait créer une paire de clés."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- VPN : tunnel chiffré, avec double authentification, mis à jour en priorité, et limité aux zones utiles.\n- Bastion : point de passage unique, journalisé, des accès d'administration et de maintenance.\n- Zéro confiance : un accès par application, décidé à chaque connexion.\n- SSH : vérifier l'empreinte de la clé d'hôte, s'authentifier par clé protégée par une phrase de passe."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Pour aller plus loin",
+              "markdown": "- L'ANSSI a publié des recommandations sur l'**administration sécurisée** des systèmes d'information (réseau d'administration dédié, postes d'administration, bastions) et sur l'**usage sécurisé d'OpenSSH**.\n- Le NIST décrit l'architecture « zéro confiance » dans sa publication SP 800-207.",
+              "references": [
+                "anssi-admin",
+                "anssi-openssh",
+                "nist-zta"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "wifi",
+          "type": "lecon",
+          "titre": "Le Wi-Fi : invités, entreprise et objets",
+          "dureeEstimeeMinutes": 8,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Le Wi-Fi traverse les murs : n'importe qui, sur le parking, peut tenter de s'y connecter ou écouter ce qui y circule. Trois choses comptent.\n\n### Le chiffrement\n\n- **WPA3** est la norme actuelle ; **WPA2** reste acceptable avec une configuration correcte. Les anciens WEP et WPA ne protègent plus rien.\n- Avec une **clé partagée** (le même mot de passe pour tous, mode « personnel »), quiconque la connaît peut rejoindre le réseau ; elle finit affichée sur un post-it, et la changer oblige à reconfigurer tous les appareils. Si on l'utilise, elle est longue et on la change au départ d'un salarié ou d'un prestataire.\n- En mode **entreprise** (802.1X), chaque personne ou chaque appareil s'authentifie avec ses propres identifiants ou un **certificat**. On peut retirer un accès sans toucher aux autres, et savoir qui est connecté.\n\n### La séparation des réseaux\n\nUn même équipement Wi-Fi diffuse plusieurs réseaux, chacun rattaché à sa zone (module 3) :\n\n- un réseau **entreprise** pour les appareils gérés ;\n- un réseau **invités**, Internet seulement, appareils isolés entre eux ;\n- un réseau dédié pour les **objets** (terminaux, imprimantes, capteurs), avec des flux minimaux.\n\n### Les faux points d'accès\n\nUn attaquant peut diffuser un réseau qui porte le même nom que celui de l'entreprise ou d'un lieu public (`Logivia-Invites`, `Gare-WiFi-Gratuit`). Les appareils s'y connectent parfois automatiquement. En mode entreprise, les appareils vérifient le **certificat** du réseau avant de s'authentifier, ce qui déjoue ce piège ; sur un Wi-Fi public, le **VPN** protège les échanges."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : le Wi-Fi de l'entrepôt",
+              "markdown": "Les terminaux de l'entrepôt se connectaient à un réseau Wi-Fi à clé partagée, que tous les intérimaires connaissaient. Julien les fait passer en mode entreprise, avec un **certificat** installé sur chaque terminal : un terminal perdu ou volé se révoque individuellement, et le mot de passe affiché dans le local de pause ne sert plus à rien."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- WPA3, ou WPA2 bien configuré ; jamais WEP ni WPA.\n- Le mode entreprise (802.1X, certificats) permet de retirer un accès individuellement.\n- Un réseau Wi-Fi par zone : entreprise, invités, objets.\n- Sur un Wi-Fi public, VPN ou partage de connexion du téléphone."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les recommandations Wi-Fi",
+              "markdown": "L'ANSSI a publié des recommandations de sécurité relatives aux réseaux Wi-Fi : choix du mode d'authentification, séparation des réseaux, configuration des postes clients, durcissement des bornes et du contrôleur. Elles recommandent notamment le mode entreprise pour les réseaux internes.",
+              "references": [
+                "anssi-wifi"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intervention-prestataire",
+          "type": "ordre",
+          "titre": "L'intervention d'un prestataire, dans l'ordre",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Le prestataire de maintenance des terminaux doit intervenir sur un serveur de l'entrepôt. Remettez les étapes dans l'ordre.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Logivia ouvre l'accès du prestataire pour la durée prévue de l'intervention"
+            },
+            {
+              "id": "e2",
+              "texte": "Le prestataire se connecte au VPN avec sa double authentification"
+            },
+            {
+              "id": "e3",
+              "texte": "Il ouvre sa session sur le bastion, qui ne l'autorise que vers le serveur concerné"
+            },
+            {
+              "id": "e4",
+              "texte": "Il intervient en SSH ; le bastion journalise et enregistre la session"
+            },
+            {
+              "id": "e5",
+              "texte": "Logivia referme l'accès et vérifie le journal de l'intervention"
+            }
+          ],
+          "explication": "L'accès n'existe que pendant l'intervention, passe par des contrôles successifs (VPN, double authentification, bastion), ne mène qu'au serveur prévu, et laisse une trace complète."
+        },
+        {
+          "id": "tp-cles-ssh",
+          "type": "pratique",
+          "titre": "TP : créer une paire de clés SSH et lire son empreinte",
+          "dureeEstimeeMinutes": 15,
+          "objectif": "À la fin de ce TP, vous saurez **créer une paire de clés SSH** protégée par une phrase de passe, distinguer la **clé privée** (à ne jamais partager) de la **clé publique** (à déposer sur les serveurs), et **lire l'empreinte** d'une clé pour la comparer à une empreinte attendue. C'est le même geste que celui qui permet de vérifier l'identité d'un serveur à la première connexion.",
+          "environnement": "- Un terminal avec le client OpenSSH : il est installé par défaut sous macOS, sous la plupart des distributions Linux, et sous Windows 10 et 11 (commande `ssh-keygen` dans PowerShell). Aucun droit d'administrateur n'est nécessaire.\n- Aucun serveur n'est nécessaire : vous ne vous connectez nulle part.\n- Pour ne **pas toucher à vos éventuelles clés existantes**, vous travaillez dans un dossier vide créé pour l'occasion, avec un nom de fichier dédié (`tp-logivia`).",
+          "etapes": [
+            {
+              "titre": "Créer un dossier de travail",
+              "markdown": "```bash\nmkdir tp-ssh\ncd tp-ssh\n```\n\nLa commande est la même sous PowerShell, macOS et Linux.",
+              "resultat": "Vous êtes dans un dossier `tp-ssh` vide (`ls` n'affiche rien)."
+            },
+            {
+              "titre": "Générer la paire de clés",
+              "markdown": "```bash\nssh-keygen -t ed25519 -f tp-logivia -C \"tp-logivia\"\n```\n\n- `-t ed25519` choisit un algorithme moderne, aux clés courtes et robustes ;\n- `-f tp-logivia` donne le nom du fichier, dans le dossier courant ;\n- `-C` ajoute un commentaire qui aide à reconnaître la clé.\n\nQuand la commande demande une **phrase de passe** (*passphrase*), saisissez-en une, par exemple quatre ou cinq mots, puis confirmez-la. Rien ne s'affiche pendant la saisie : c'est normal.",
+              "resultat": "La commande affiche « Your identification has been saved in tp-logivia », « Your public key has been saved in tp-logivia.pub », puis une empreinte qui commence par `SHA256:` et un petit dessin en caractères (*randomart*)."
+            },
+            {
+              "titre": "Comparer la clé privée et la clé publique",
+              "markdown": "Listez le dossier, puis affichez la **clé publique** :\n\n```bash\nls\ncat tp-logivia.pub\n```\n\nSous PowerShell, `cat` fonctionne aussi. N'affichez pas la clé privée : en situation réelle, elle ne quitte jamais votre poste et ne se copie nulle part, pas même dans un ticket ou un e-mail.",
+              "resultat": "Deux fichiers : `tp-logivia` (clé privée) et `tp-logivia.pub` (clé publique). La clé publique tient sur une ligne : `ssh-ed25519 AAAA… tp-logivia`. C'est cette ligne qu'on dépose sur un serveur, dans le fichier `authorized_keys` du compte."
+            },
+            {
+              "titre": "Lire l'empreinte de la clé",
+              "markdown": "```bash\nssh-keygen -lf tp-logivia.pub\n```\n\nComparez le résultat à l'empreinte affichée à l'étape 2.",
+              "resultat": "La commande affiche `256 SHA256:… tp-logivia (ED25519)`, avec la même empreinte qu'à l'étape 2. C'est cette valeur qu'un administrateur compare quand il dépose une clé, et que le client SSH affiche pour la clé d'un serveur à la première connexion."
+            },
+            {
+              "titre": "Vérifier que la phrase de passe protège la clé privée",
+              "markdown": "Demandez à `ssh-keygen` de recalculer la clé publique à partir de la clé privée :\n\n```bash\nssh-keygen -y -f tp-logivia\n```",
+              "resultat": "La commande demande la phrase de passe. Avec la bonne, elle affiche la même ligne que `tp-logivia.pub`. Avec une mauvaise, elle refuse : sans la phrase de passe, la clé privée volée est inutilisable."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai créé une paire de clés ed25519 protégée par une phrase de passe"
+            },
+            {
+              "id": "v2",
+              "texte": "Je sais quel fichier est la clé privée et lequel est la clé publique"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai lu l'empreinte SHA256 de la clé et constaté qu'elle est identique à celle affichée à la création"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai vérifié que la clé privée ne s'utilise pas sans sa phrase de passe"
+            },
+            {
+              "id": "v5",
+              "texte": "Je sais qu'à la première connexion à un serveur, on compare l'empreinte de sa clé d'hôte à celle publiée par l'administrateur"
+            }
+          ],
+          "solution": {
+            "titre": "Explications et dépannage",
+            "markdown": "**Pourquoi des clés plutôt qu'un mot de passe ?** La clé privée ne circule jamais : le serveur envoie un défi que seul le détenteur de la clé privée sait signer. Rien à intercepter, rien à deviner, et une clé se révoque en retirant une ligne du fichier `authorized_keys`.\n\n**La phrase de passe** chiffre la clé privée sur le disque. Pour ne pas la retaper sans cesse, on utilise l'**agent SSH** (`ssh-agent`), qui la garde déverrouillée en mémoire pendant la session.\n\n**La clé d'hôte du serveur.** À la première connexion, le client affiche par exemple :\n\n```text\n\nThe authenticity of host\n'srv-entrepot' can't be\nestablished.\nED25519 key fingerprint is\nSHA256:…\nAre you sure you want to\ncontinue connecting?\n```\n\nOn ne répond `yes` qu'après avoir comparé l'empreinte à celle communiquée par l'administrateur. Si, plus tard, le client affiche « REMOTE HOST IDENTIFICATION HAS CHANGED », on s'arrête et on prévient : soit le serveur a été réinstallé, soit quelqu'un s'est placé au milieu.\n\n**Dépannage.**\n\n- *`ssh-keygen` introuvable sous Windows* : le client OpenSSH est une fonctionnalité facultative de Windows, normalement présente ; votre organisation l'a peut-être retirée. Demandez à votre support.\n- *« Saving key failed: No such file or directory »* : vérifiez que vous êtes bien dans le dossier `tp-ssh`.",
+            "references": [
+              "openssh-keygen"
+            ]
+          },
+          "nettoyage": "Ces clés ne servent qu'au TP : supprimez le dossier.\n\n**macOS et Linux**\n\n```bash\ncd ..\nrm -r tp-ssh\n```\n\n**Windows PowerShell**\n\n```bash\ncd ..\nRemove-Item -Recurse tp-ssh\n```",
+          "references": [
+            "anssi-openssh",
+            "openssh-keygen"
+          ]
+        },
+        {
+          "id": "fiches-r4",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Surface d'exposition",
+              "verso": "Tout ce qu'on peut joindre de l'organisation depuis Internet, y compris les services oubliés et ceux des prestataires."
+            },
+            {
+              "recto": "Ce qui ne s'expose jamais directement",
+              "verso": "Administration (RDP, SSH, interfaces web), partages de fichiers, bases de données."
+            },
+            {
+              "recto": "Sous-domaine orphelin",
+              "verso": "Un nom qui pointe vers un hébergement abandonné : un tiers peut s'en emparer. On supprime l'enregistrement DNS avec le service."
+            },
+            {
+              "recto": "Les deux faiblesses du VPN",
+              "verso": "Équipement exposé très ciblé (à mettre à jour en priorité) ; accès souvent trop large une fois connecté."
+            },
+            {
+              "recto": "Bastion",
+              "verso": "Point de passage unique et journalisé de toutes les sessions d'administration et de maintenance."
+            },
+            {
+              "recto": "Zéro confiance (ZTNA)",
+              "verso": "Un accès par application, décidé à chaque connexion selon l'identité, l'appareil et le contexte."
+            },
+            {
+              "recto": "Clé SSH privée et publique",
+              "verso": "La **privée** reste sur le poste, protégée par une phrase de passe ; la **publique** se dépose sur les serveurs."
+            },
+            {
+              "recto": "« REMOTE HOST IDENTIFICATION HAS CHANGED »",
+              "verso": "On s'arrête et on prévient : serveur réinstallé ou attaquant au milieu."
+            },
+            {
+              "recto": "Wi-Fi en mode entreprise",
+              "verso": "802.1X : chaque personne ou appareil s'authentifie individuellement, souvent par certificat."
+            }
+          ]
+        },
+        {
+          "id": "quiz-r4",
+          "type": "quiz",
+          "titre": "Quiz du module 4",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Combien de temps faut-il, en général, pour qu'un service nouvellement exposé sur Internet soit repéré par des robots ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Quelques heures, voire moins"
+                },
+                {
+                  "id": "b",
+                  "texte": "Plusieurs mois"
+                },
+                {
+                  "id": "c",
+                  "texte": "Jamais, s'il n'a pas de nom de domaine"
+                },
+                {
+                  "id": "d",
+                  "texte": "Seulement si quelqu'un publie son adresse"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Des robots balaient en permanence toutes les adresses IPv4. Un service exposé est trouvé très vite, avec ou sans nom de domaine."
+            },
+            {
+              "id": "q2",
+              "type": "choix_multiple",
+              "enonce": "Lesquels de ces services ne doivent pas être exposés directement sur Internet ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le bureau à distance (RDP) d'un serveur"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'interface web d'administration d'un pare-feu"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le site vitrine de l'entreprise"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une base de données"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "d"
+              ],
+              "explication": "Administration, bases de données et partages de fichiers s'atteignent par un VPN ou un bastion. Le site vitrine, lui, est fait pour être public."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'un sous-domaine orphelin ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un nom de l'organisation qui pointe vers un hébergement abandonné, dont un tiers peut s'emparer"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un sous-domaine sans certificat"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un sous-domaine qui ne répond plus"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un sous-domaine créé par un salarié parti"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le tiers ouvre un compte chez l'hébergeur et publie sous le nom de l'organisation. Parade : supprimer l'enregistrement DNS en même temps que le service."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Une faille critique est annoncée dans le modèle de VPN de l'entreprise. Pourquoi est-ce particulièrement urgent ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le VPN est exposé à Internet et ce type d'équipement est exploité dans les jours qui suivent"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les VPN ne reçoivent jamais de correctifs"
+                },
+                {
+                  "id": "c",
+                  "texte": "Ce n'est pas plus urgent qu'une faille sur un poste"
+                },
+                {
+                  "id": "d",
+                  "texte": "Parce que le VPN chiffre les données"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Équipement exposé, faille connue : c'est la priorité absolue des mises à jour."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Quel est le rôle d'un bastion d'administration ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Faire passer toutes les sessions d'administration par un point unique qui authentifie, autorise et journalise"
+                },
+                {
+                  "id": "b",
+                  "texte": "Remplacer le pare-feu"
+                },
+                {
+                  "id": "c",
+                  "texte": "Héberger le site web"
+                },
+                {
+                  "id": "d",
+                  "texte": "Stocker les sauvegardes"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les serveurs n'acceptent l'administration que depuis le bastion, qui sait qui s'est connecté où, quand, et ce qui a été fait."
+            },
+            {
+              "id": "q6",
+              "type": "vrai_faux",
+              "enonce": "Une fois connecté au VPN, un utilisateur doit pouvoir joindre toutes les zones du réseau, pour éviter les tickets.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "On limite les zones accessibles selon le profil. Un mot de passe volé ne doit pas ouvrir tout le réseau."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "En SSH, que doit-on garder secret ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La clé privée, protégée par une phrase de passe"
+                },
+                {
+                  "id": "b",
+                  "texte": "La clé publique"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'empreinte de la clé"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le commentaire de la clé"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La clé publique se dépose sur les serveurs, l'empreinte sert à la vérifier. Seule la clé privée doit rester secrète."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Votre client SSH affiche « REMOTE HOST IDENTIFICATION HAS CHANGED » pour un serveur que vous utilisez souvent. Que faites-vous ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Je m'arrête et je préviens l'administrateur avant de continuer"
+                },
+                {
+                  "id": "b",
+                  "texte": "Je supprime l'ancienne empreinte et je me reconnecte"
+                },
+                {
+                  "id": "c",
+                  "texte": "J'ignore, c'est fréquent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Je change ma clé privée"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Soit le serveur a été réinstallé (l'administrateur le confirmera), soit quelqu'un se fait passer pour lui."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Quel avantage le Wi-Fi en mode entreprise (802.1X) a-t-il sur une clé partagée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Chaque personne ou appareil s'authentifie individuellement, et on peut retirer un accès sans toucher aux autres"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il est plus rapide"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il ne demande aucune configuration"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il remplace le VPN"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Avec une clé partagée, un départ oblige à changer la clé partout ; en mode entreprise, on révoque un compte ou un certificat."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Que change l'approche « zéro confiance » (ZTNA) par rapport au VPN classique ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'accès se fait application par application, décidé à chaque connexion, au lieu d'un accès au réseau entier"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il n'y a plus d'authentification"
+                },
+                {
+                  "id": "c",
+                  "texte": "Tout le trafic passe en clair"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le pare-feu devient inutile"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On vérifie l'identité, l'appareil et le contexte pour chaque application : un mot de passe volé ne donne plus un réseau à explorer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r5-observer",
+      "titre": "Observer le réseau",
+      "resume": "Ce que le réseau permet de voir, même quand tout est chiffré : les sources (pare-feu, DNS, proxy, flux, VPN, bastion), les conditions pour qu'elles servent, et les signaux à repérer : balisage, exfiltration, mouvement latéral, accès inhabituels. Mise en situation : une alerte un jeudi soir chez Logivia.",
+      "objectifs": [
+        "Citer les sources d'observation du réseau et les questions auxquelles chacune répond",
+        "Expliquer pourquoi synchroniser, centraliser et conserver les journaux",
+        "Reconnaître les signaux de balisage, d'exfiltration et de mouvement latéral",
+        "Qualifier un signal avant de conclure, et réagir à un poste suspect"
+      ],
+      "dureeEstimeeMinutes": 46,
+      "activites": [
+        {
+          "id": "sources-d-observation",
+          "type": "lecon",
+          "titre": "Ce que le réseau permet d'observer",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Les attaquants passent souvent des jours dans un réseau avant l'impact (formation « Fondamentaux », module 2). Pendant ce temps, ils **communiquent** : avec leur serveur de commande, entre les machines qu'ils explorent, vers l'extérieur quand ils volent des données. Le réseau est l'endroit où ces communications laissent des traces, même chiffrées.\n\n### Les sources d'information\n\n| Source | Ce qu'elle dit | Exemple de question |\n|---|---|---|\n| **Journaux du pare-feu** | Connexions acceptées et refusées, entre quelles adresses, sur quels ports | « Qui a tenté de joindre la zone de paie cette nuit ? » |\n| **Journaux du résolveur DNS** | Quelle machine a cherché quel nom, quand | « Quelles machines ont interrogé `x7q.example` ? » |\n| **Journaux du proxy web** | Quels sites ont été visités, quel volume a été envoyé | « Qui a envoyé 4 Go vers un site de partage ? » |\n| **Résumés de flux** (NetFlow, IPFIX) | Qui a parlé à qui, combien de temps, quel volume, sans le contenu | « Ce serveur échange-t-il avec des machines inhabituelles ? » |\n| **VPN et bastion** | Qui s'est connecté, d'où, quand, vers quoi | « Pourquoi ce compte se connecte-t-il un dimanche depuis l'étranger ? » |\n| **Sonde de détection** (IDS) | Trafic qui correspond à des signatures d'attaques connues | « Une tentative d'exploitation a-t-elle visé le portail ? » |\n\nUne **capture complète** du trafic (module 2) est rarement conservée : elle est volumineuse et contient des données personnelles. On l'utilise ponctuellement, pour une enquête.\n\n### Trois conditions pour que les journaux servent\n\n1. **L'heure juste.** Toutes les machines synchronisent leur horloge sur la même source (NTP). Sans cela, impossible de reconstituer l'ordre des événements entre deux équipements.\n2. **La centralisation.** Les journaux sont envoyés vers un serveur central, hors de portée des administrateurs ordinaires. Un attaquant qui prend la main sur un serveur efface ses traces locales ; il ne doit pas pouvoir effacer la copie centrale.\n3. **La conservation.** Assez longtemps pour remonter au début d'une attaque, découverte parfois des semaines plus tard, dans le respect des règles sur les données personnelles."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Pare-feu, DNS, proxy, résumés de flux, VPN et bastion : chacun répond à des questions différentes.\n- Le contenu chiffré reste opaque, mais **qui parle à qui, quand, combien** reste visible.\n- Horloges synchronisées, journaux centralisés hors de portée, conservation suffisante."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Journalisation : les recommandations",
+              "markdown": "L'ANSSI a publié des recommandations de sécurité pour la mise en œuvre d'un système de journalisation : quels événements collecter, comment horodater, centraliser, protéger et conserver les journaux. La formation « Détection et supervision » du cursus montre comment les exploiter avec un outil de gestion des événements de sécurité (SIEM).",
+              "references": [
+                "anssi-journalisation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "signaux-suspects",
+          "type": "lecon",
+          "titre": "Les signaux qui doivent attirer l'attention",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "On ne surveille pas tout le trafic : on cherche **ce qui s'écarte de l'habitude**. Il faut donc d'abord connaître l'habitude : quelles machines parlent à quelles autres, sur quels ports, à quelles heures, avec quels volumes. Ensuite, certains écarts méritent qu'on s'y arrête.\n\n### Vers l'extérieur\n\n- **Le [[balisage]]** (*beaconing*) : une machine contacte la même destination à intervalle très régulier, jour et nuit (le module 2 en a montré un exemple par le DNS).\n- **Des destinations nouvelles ou rares** : un domaine enregistré il y a deux jours, une adresse dans un pays avec lequel l'organisation ne travaille pas, un service de partage de fichiers jamais utilisé.\n- **Des volumes anormaux en sortie** : plusieurs gigaoctets envoyés par un serveur qui, d'habitude, reçoit plus qu'il n'envoie. C'est souvent le signe d'une **[[exfiltration]]** avant un rançongiciel.\n- **Des protocoles à des endroits inattendus** : du DNS vers un autre résolveur que celui de l'entreprise, du SSH sortant depuis un poste de bureau.\n\n### À l'intérieur\n\n- **Le [[mouvement latéral]]** : un poste de bureau qui ouvre des connexions SMB (445) ou RDP (3389) vers de nombreuses autres machines.\n- **Des protocoles d'administration hors de la zone d'administration** : du RDP ou du SSH qui ne vient pas du bastion.\n- **Un balayage interne** : une machine qui tente des connexions vers des dizaines d'adresses ou de ports, la plupart refusées par le pare-feu.\n- **Des connexions refusées en série** : le refus par défaut (module 3), s'il est journalisé, signale ce qui tente de passer.\n\n### Les connexions d'accès\n\n- Un compte qui se connecte au VPN à des heures ou depuis des pays inhabituels, ou depuis deux endroits éloignés en peu de temps.\n- Des échecs d'authentification en rafale sur le VPN ou le bastion."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : 3 heures du matin",
+              "markdown": "Un mardi, l'outil de supervision signale que le serveur de fichiers a envoyé **6 Go** entre 2 h et 4 h du matin vers une adresse externe, sur le port 443. D'habitude, ce serveur n'envoie presque rien vers Internet. Julien constate que le pare-feu autorisait encore toutes les sorties pour cette zone (« en attendant la nouvelle matrice des flux »).\n\nCe n'était pas une attaque : une synchronisation vers un stockage en ligne, configurée sans le dire par un prestataire. Mais c'est précisément le comportement d'une exfiltration, et le serveur n'aurait jamais dû pouvoir le faire. Le flux sortant de la zone des serveurs est fermé le jour même, et le prestataire rappelé à la procédure."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "Un signal n'est pas une preuve",
+              "markdown": "Une connexion inhabituelle a souvent une explication banale : une nouvelle application, un prestataire, une mise à jour. On **qualifie** avant de conclure : qui utilise cette machine, qu'est-ce qui a changé, la destination est-elle connue ? Et dans le doute, on **signale** à l'équipe sécurité plutôt que de laisser passer."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Connaître l'habitude pour repérer l'écart.\n- Vers l'extérieur : balisage, destinations nouvelles, volumes sortants anormaux.\n- À l'intérieur : SMB ou RDP depuis des postes, administration hors du bastion, balayages.\n- Un signal se qualifie avant de conclure ; dans le doute, on signale."
+            }
+          ]
+        },
+        {
+          "id": "signal-et-interpretation",
+          "type": "association",
+          "titre": "Que peut signifier ce signal ?",
+          "dureeEstimeeMinutes": 4,
+          "consigne": "Associez chaque observation à ce qu'elle peut révéler.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Une machine interroge le même domaine inconnu toutes les 60 secondes",
+              "droite": "Un logiciel malveillant qui contacte son serveur de commande"
+            },
+            {
+              "id": "p2",
+              "gauche": "Un serveur envoie 6 Go vers Internet en pleine nuit",
+              "droite": "Une exfiltration de données"
+            },
+            {
+              "id": "p3",
+              "gauche": "Un poste de bureau ouvre des connexions SMB vers quarante machines",
+              "droite": "Un mouvement latéral"
+            },
+            {
+              "id": "p4",
+              "gauche": "Du RDP vers un serveur, qui ne vient pas du bastion",
+              "droite": "Un contournement de l'accès d'administration"
+            },
+            {
+              "id": "p5",
+              "gauche": "Cinq cents échecs de connexion au VPN en dix minutes",
+              "droite": "Une attaque sur les mots de passe"
+            },
+            {
+              "id": "p6",
+              "gauche": "Un compte se connecte depuis Lyon puis, vingt minutes après, depuis un autre continent",
+              "droite": "Des identifiants utilisés par quelqu'un d'autre"
+            }
+          ],
+          "explication": "Chacun de ces signaux a parfois une explication légitime, mais tous méritent d'être qualifiés. Ensemble, ils décrivent les étapes d'une attaque : accès, commande à distance, mouvement latéral, exfiltration."
+        },
+        {
+          "id": "logivia-alerte-reseau",
+          "type": "scenario",
+          "titre": "Logivia : une alerte un jeudi soir",
+          "dureeEstimeeMinutes": 7,
+          "contexte": "Jeudi, 18 h 30. Hugo Perrin, l'alternant, est d'astreinte avec Julien Roche, qui est en déplacement. L'outil de supervision affiche : « Poste 10.50.0.23 (bureaux) : connexions vers 10.10.0.0/24 sur le port 445, 38 destinations en 4 minutes. » Le poste est celui d'une assistante commerciale, partie à 17 h 30. Vous conseillez Hugo.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Hugo : « C'est peut-être un logiciel de sauvegarde qui parcourt les partages ? » Que lui conseillez-vous en premier ?",
+              "choix": [
+                {
+                  "texte": "Vérifier vite si ce comportement est habituel pour ce poste ou cette catégorie de postes, dans les journaux des dernières semaines",
+                  "points": 2,
+                  "retour": "C'est la qualification : connaître l'habitude pour juger l'écart. Les journaux montrent que ce poste n'a jamais contacté plus de deux serveurs de fichiers.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Attendre demain matin pour demander à l'assistante",
+                  "points": 0,
+                  "retour": "Un mouvement latéral qui se déroule un soir, poste inoccupé, ne peut pas attendre douze heures : c'est souvent la phase qui précède le chiffrement.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Éteindre tous les serveurs de fichiers par précaution",
+                  "points": 0,
+                  "retour": "Disproportionné à ce stade, et l'extinction efface des traces utiles. On qualifie d'abord, puis on isole ce qui doit l'être.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Le comportement est inhabituel. En regardant les journaux DNS, Hugo voit aussi que ce poste interroge toutes les minutes un domaine inconnu depuis 14 h. Que faire ?",
+              "choix": [
+                {
+                  "texte": "Isoler le poste du réseau sans l'éteindre, et appeler Julien et la responsable sécurité selon la procédure d'astreinte",
+                  "points": 2,
+                  "retour": "Balisage et mouvement latéral sur un poste inoccupé : il est très probablement compromis. On coupe sa capacité à nuire, on préserve les traces, et on déclenche la procédure.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Bloquer le domaine au résolveur DNS et s'arrêter là",
+                  "points": 1,
+                  "retour": "Utile, mais insuffisant : le poste continue d'explorer le réseau, et le logiciel malveillant peut avoir d'autres moyens de communiquer. Il faut isoler le poste.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Se connecter au poste à distance pour regarder ce qui tourne",
+                  "points": 0,
+                  "retour": "Se connecter avec un compte d'administration sur un poste compromis, c'est risquer d'y laisser des identifiants que l'attaquant récupérera. On isole, et l'analyse se fait selon la procédure.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Le poste est isolé. Nadia Benali demande : « Le domaine inconnu, d'autres machines l'ont-elles contacté ? » Où chercher ?",
+              "choix": [
+                {
+                  "texte": "Dans les journaux du résolveur DNS et du pare-feu, pour toutes les machines, depuis plusieurs jours",
+                  "points": 2,
+                  "retour": "Oui. Les journaux centralisés permettent de chercher le domaine et ses adresses sur tout le parc. Deux autres postes l'ont contacté : ils sont isolés à leur tour.",
+                  "suivant": "n4"
+                },
+                {
+                  "texte": "Sur le poste isolé uniquement",
+                  "points": 0,
+                  "retour": "Le poste dira comment il a été infecté, mais pas qui d'autre l'est. Les journaux réseau donnent une vue sur tout le parc.",
+                  "suivant": "n4"
+                }
+              ]
+            },
+            "n4": {
+              "texte": "Le lendemain, au retour d'expérience, quelle mesure réseau aurait le plus limité l'incident ?",
+              "choix": [
+                {
+                  "texte": "Empêcher les postes de bureau de joindre les serveurs en SMB, sauf les serveurs de fichiers qui leur sont attribués, et bloquer le DNS vers l'extérieur hors résolveur de l'entreprise",
+                  "points": 2,
+                  "retour": "Le cloisonnement au plus juste limite le mouvement latéral, et un DNS maîtrisé rend le balisage visible et bloquable. C'est l'application directe des modules 3 et 2.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Acheter une liaison Internet plus rapide",
+                  "points": 0,
+                  "retour": "Sans rapport avec l'incident.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Interdire les ordinateurs portables",
+                  "points": 0,
+                  "retour": "Disproportionné et sans effet sur le mouvement latéral, qui partait ici d'un poste fixe.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 7,
+              "etoiles": 3,
+              "message": "Excellent : vous avez qualifié, isolé, étendu la recherche et tiré la bonne leçon."
+            },
+            {
+              "minPoints": 4,
+              "etoiles": 2,
+              "message": "Bonne réaction. Relisez les retours sur les étapes manquées."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "et-maintenant",
+          "type": "lecon",
+          "titre": "Et maintenant : la suite du cursus",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vous savez désormais ce qui circule sur un réseau, comment on l'attaque, comment le cloisonner, comment y accéder à distance sans l'exposer, et ce qu'on peut y observer.\n\nTrois formations du cursus Cybersécurité s'appuient directement sur celle-ci :\n\n- **Cryptographie appliquée** : TLS, certificats et gestion des secrets, pour comprendre ce que le chiffrement garantit vraiment ;\n- **Sécurité des applications web** : ce qui se passe une fois la connexion HTTPS établie, et les failles les plus courantes ;\n- **Détection et supervision** : exploiter les journaux réseau et systèmes pour voir une attaque à temps.\n\nLogivia continue : Julien et Hugo ont encore une matrice des flux à terminer."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Trois vérifications à faire cette semaine",
+              "markdown": "1. Lister les services à l'écoute sur votre poste (module 1) et demander l'explication de ceux que vous ne connaissez pas.\n2. Vérifier que votre organisation n'expose sur Internet aucun accès d'administration (posez la question à votre équipe réseau).\n3. Savoir qui prévenir si vous observez un comportement réseau suspect."
+            }
+          ]
+        },
+        {
+          "id": "fiches-r5",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Ce qui reste visible quand tout est chiffré",
+              "verso": "**Qui** parle à **qui**, **quand**, **combien** : adresses, ports, noms, horaires, volumes."
+            },
+            {
+              "recto": "Les sources réseau",
+              "verso": "Pare-feu, résolveur DNS, proxy, résumés de flux, VPN et bastion, sondes de détection."
+            },
+            {
+              "recto": "Trois conditions pour des journaux utiles",
+              "verso": "Horloges synchronisées (NTP), centralisation hors de portée, conservation suffisante."
+            },
+            {
+              "recto": "Balisage",
+              "verso": "Contacts réguliers, à intervalle fixe, vers une même destination : un logiciel malveillant qui appelle son serveur."
+            },
+            {
+              "recto": "Signe d'exfiltration",
+              "verso": "Gros volume sortant, inhabituel, souvent la nuit, vers une destination nouvelle."
+            },
+            {
+              "recto": "Signe de mouvement latéral",
+              "verso": "Un poste qui ouvre des connexions SMB ou RDP vers de nombreuses machines."
+            },
+            {
+              "recto": "Un signal, et ensuite ?",
+              "verso": "On le **qualifie** (habitude, contexte) ; dans le doute, on **signale**."
+            },
+            {
+              "recto": "Poste compromis : se connecter dessus pour voir ?",
+              "verso": "Non : on l'**isole** sans l'éteindre et on suit la procédure."
+            }
+          ]
+        },
+        {
+          "id": "quiz-r5",
+          "type": "quiz",
+          "titre": "Quiz du module 5",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quelle source permet de savoir quelles machines ont cherché à joindre un domaine suspect ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les journaux du résolveur DNS"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les journaux de la paie"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le certificat du site"
+                },
+                {
+                  "id": "d",
+                  "texte": "La liste des adresses MAC"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le résolveur enregistre quelle machine a demandé quel nom, et quand : c'est la première source à interroger pour un domaine suspect."
+            },
+            {
+              "id": "q2",
+              "type": "vrai_faux",
+              "enonce": "Quand le trafic est chiffré, le réseau ne fournit plus aucune information utile à la détection.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Adresses, noms, horaires et volumes restent visibles. Ils suffisent à repérer un balisage, une exfiltration ou un mouvement latéral."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Pourquoi synchroniser l'horloge de tous les équipements ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour reconstituer l'ordre des événements entre plusieurs journaux"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour accélérer le réseau"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour que les certificats soient moins chers"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas nécessaire"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans heure commune, impossible de dire si la connexion au VPN a précédé ou suivi le mouvement latéral."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Pourquoi centraliser les journaux sur un serveur hors de portée des administrateurs ordinaires ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un attaquant qui prend la main sur un serveur peut effacer ses traces locales, pas la copie centrale"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour libérer de la place sur les serveurs"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que la loi l'interdit sur les serveurs"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour les rendre publics"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La copie centrale protégée garantit que les traces survivent à la compromission d'une machine."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Un serveur qui envoie d'habitude très peu vers Internet transmet 6 Go en pleine nuit. Que peut-ce être ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une exfiltration de données, à qualifier rapidement"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une mise à jour normale"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un balayage de ports"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une usurpation ARP"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Volume sortant inhabituel, horaire nocturne : c'est le profil d'une exfiltration, souvent préalable à un rançongiciel. Il peut y avoir une explication légitime, d'où la qualification."
+            },
+            {
+              "id": "q6",
+              "type": "choix_multiple",
+              "enonce": "Lesquels de ces signaux suggèrent un mouvement latéral ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un poste de bureau ouvre des connexions SMB vers de nombreuses machines"
+                },
+                {
+                  "id": "b",
+                  "texte": "Du RDP vers un serveur, qui ne vient pas du bastion"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un poste consulte le site intranet"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une machine tente des connexions vers des dizaines d'adresses internes, la plupart refusées"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "d"
+              ],
+              "explication": "Connexions SMB en série, administration hors du bastion, balayage interne : l'attaquant explore et se déplace."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Un poste inoccupé présente un balisage DNS et un mouvement latéral. Que faire en premier ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'isoler du réseau sans l'éteindre et déclencher la procédure"
+                },
+                {
+                  "id": "b",
+                  "texte": "S'y connecter avec un compte administrateur pour regarder"
+                },
+                {
+                  "id": "c",
+                  "texte": "Attendre le retour de son utilisateur"
+                },
+                {
+                  "id": "d",
+                  "texte": "Bloquer seulement le domaine"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On coupe sa capacité à nuire en préservant les traces. Se connecter dessus avec des droits élevés risque d'offrir ces droits à l'attaquant."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'un résumé de flux (NetFlow, IPFIX) ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un enregistrement de qui a échangé avec qui, combien de temps et quel volume, sans le contenu"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une capture complète du trafic"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un journal des mots de passe"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une liste de règles de pare-feu"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les résumés de flux sont légers et conservables longtemps ; ils suffisent à repérer la plupart des comportements anormaux."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Toute connexion inhabituelle est forcément malveillante.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Une nouvelle application, un prestataire, une mise à jour expliquent souvent l'écart. On qualifie avant de conclure, et dans le doute on signale."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi journaliser les connexions refusées par la règle de refus par défaut ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour voir ce qui tente de passer : balayages, logiciels malveillants, flux oubliés"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour remplir les disques"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour accélérer le pare-feu"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile, elles sont bloquées"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une connexion refusée n'a pas abouti, mais elle révèle une intention ou un besoin mal décrit dans la matrice des flux."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -20,7 +20,7 @@ test.describe('cursus', () => {
     await playAs(page, 'Emma Petit');
     await page.goto('/parcours');
     const section = page.getByRole('region', { name: 'Cursus' });
-    await expect(section).toContainText('0/11 formations terminées · 9 bientôt disponibles');
+    await expect(section).toContainText('0/11 formations terminées · 8 bientôt disponibles');
     await section
       .getByRole('link', {
         name: 'Voir le cursus « Cybersécurité : du socle à la réponse aux incidents »',
@@ -39,16 +39,18 @@ test.describe('cursus', () => {
         page.getByRole('heading', { level: 3, name: new RegExp(`^Étape ${n}`) }),
       ).toBeVisible();
     }
-    // Fondamentaux et Kubernetes sont publiées ; Fondamentaux, saisie en premier, est conseillée.
+    // Fondamentaux et Kubernetes sont prêtes ; Fondamentaux, saisie en premier, est conseillée.
     const step = (titre: string) =>
       page
         .locator('li.step')
         .filter({ has: page.getByRole('heading', { level: 4, name: titre, exact: true }) });
     await expect(step('Fondamentaux de la cybersécurité')).toContainText('Prête');
     await expect(step('Kubernetes : les fondamentaux')).toContainText('Prête');
-    await expect(step('Réseaux et protocoles, vus par la sécurité')).toContainText(
-      'Bientôt disponible',
-    );
+    // Réseaux est publiée, mais son prérequis n'est pas encore fait.
+    const reseaux = step('Réseaux et protocoles, vus par la sécurité');
+    await expect(reseaux).toContainText('Prérequis à faire');
+    await expect(reseaux).toContainText('Conseillé avant : Fondamentaux de la cybersécurité');
+    await expect(step('Durcir les systèmes (Linux, Windows)')).toContainText('Bientôt disponible');
     await expect(page.locator('.summary')).toContainText('Fondamentaux de la cybersécurité');
     await expect(step('Sécurité du cloud et des conteneurs')).toContainText(
       'Après : Durcir les systèmes (Linux, Windows), Identités et accès, Kubernetes : les fondamentaux',
