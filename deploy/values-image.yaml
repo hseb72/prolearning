@@ -2,4 +2,4 @@
 # Argo CD, en synchronisation automatique, déploie ce SHA : l'historique de
 # cette branche EST l'historique des déploiements.
 global:
-  imageTag: "730ae85b0f3588bf8aeb3fdd20548824961636cf"
+  imageTag: "411dfa9d48728ec43be887f1049f4c6cc52fe11a"
