@@ -20,7 +20,7 @@ test.describe('cursus', () => {
     await playAs(page, 'Emma Petit');
     await page.goto('/parcours');
     const section = page.getByRole('region', { name: 'Cursus' });
-    await expect(section).toContainText('0/11 formations terminées · 6 bientôt disponibles');
+    await expect(section).toContainText('0/11 formations terminées · 5 bientôt disponibles');
     await section
       .getByRole('link', {
         name: 'Voir le cursus « Cybersécurité : du socle à la réponse aux incidents »',
@@ -46,16 +46,17 @@ test.describe('cursus', () => {
         .filter({ has: page.getByRole('heading', { level: 4, name: titre, exact: true }) });
     await expect(step('Fondamentaux de la cybersécurité')).toContainText('Prête');
     await expect(step('Kubernetes : les fondamentaux')).toContainText('Prête');
-    // Réseaux, Durcir et Identités sont publiées, mais leur prérequis n'est pas encore fait.
+    // Réseaux, Durcir, Identités et Gouvernance sont publiées, mais leur prérequis n'est pas encore fait.
     for (const titre of [
       'Réseaux et protocoles, vus par la sécurité',
       'Durcir les systèmes (Linux, Windows)',
       'Identités et accès',
+      'Gouvernance, risques et conformité',
     ]) {
       await expect(step(titre)).toContainText('Prérequis à faire');
       await expect(step(titre)).toContainText('Conseillé avant : Fondamentaux de la cybersécurité');
     }
-    await expect(step('Gouvernance, risques et conformité')).toContainText('Bientôt disponible');
+    await expect(step('Cryptographie appliquée')).toContainText('Bientôt disponible');
     await expect(page.locator('.summary')).toContainText('Fondamentaux de la cybersécurité');
     await expect(step('Sécurité du cloud et des conteneurs')).toContainText(
       'Après : Durcir les systèmes (Linux, Windows), Identités et accès, Kubernetes : les fondamentaux',

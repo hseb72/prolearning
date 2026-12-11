@@ -8,7 +8,8 @@
     "cyber-fondamentaux.formation.json",
     "cyber-reseaux.formation.json",
     "cyber-systemes.formation.json",
-    "cyber-identites.formation.json"
+    "cyber-identites.formation.json",
+    "cyber-gouvernance.formation.json"
   ],
   "fiches": [
     {
