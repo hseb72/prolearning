@@ -14,7 +14,20 @@
       ></a
     >
     <span class="muted">/ {{ c.formation.titre }} / {{ c.module.titre }}</span>
+    @if (c.formation.glossaire.length) {
+      <button
+        type="button"
+        class="btn ghost small glossary-open"
+        [attr.aria-label]="labels.glossaryOpen"
+        (click)="glossaryPanel.open()"
+      >
+        {{ labels.glossary }}
+      </button>
+    }
   </p>
+  @if (c.formation.glossaire.length) {
+    <app-glossary-panel [glossary]="c.formation.glossaire" />
+  }
   <div class="player">
     <nav class="card toc" [attr.aria-label]="labels.activitiesNav">
       <div class="tt">{{ labels.moduleNumber(c.moduleIndex + 1) }}</div>
