@@ -214,7 +214,7 @@ export const SCENARIOS: Scenario[] = [
     ],
     async run(page) {
       await importFixture(page, 'kubernetes-fondamentaux.formation.json');
-      await page.request.post('/api/formations/kubernetes-fondamentaux/versions/1.0.0/copie-demo', {
+      await page.request.post('/api/formations/kubernetes-fondamentaux/versions/1.0.1/copie-demo', {
         data: {},
       });
       await page.goto('/administration/formations');
