@@ -5,7 +5,8 @@
     "kubernetes-fondamentaux.formation.json",
     "llm-comprendre-utiliser.formation.json",
     "llm-developper.formation.json",
-    "cyber-fondamentaux.formation.json"
+    "cyber-fondamentaux.formation.json",
+    "cyber-reseaux.formation.json"
   ],
   "fiches": [
     {
