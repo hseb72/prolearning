@@ -319,6 +319,7 @@ describe.skipIf(!databasesAvailable)('évaluation, publication et copie des form
     // La démonstration a son jeu de départ, la production sa version publiée.
     expect(await ids('demo')).toEqual([
       'cyber-fondamentaux',
+      'cyber-identites',
       'cyber-reseaux',
       'cyber-systemes',
       'kubernetes-fondamentaux',
