@@ -320,6 +320,7 @@ describe.skipIf(!databasesAvailable)('évaluation, publication et copie des form
     expect(await ids('demo')).toEqual([
       'cyber-fondamentaux',
       'cyber-reseaux',
+      'cyber-systemes',
       'kubernetes-fondamentaux',
       'llm-comprendre-utiliser',
       'llm-developper',
