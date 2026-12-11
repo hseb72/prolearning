@@ -1,0 +1,2987 @@
+{
+  "format": "3s-formation",
+  "formatVersion": "1.1",
+  "id": "cyber-applications-web",
+  "version": "1.0.0",
+  "langue": "fr",
+  "titre": "Sécurité des applications web",
+  "sousTitre": "Cursus Cybersécurité, étape 3",
+  "theme": "Cybersécurité",
+  "resume": "Les failles les plus courantes des applications web (OWASP) et les pratiques de développement qui les évitent. Cinq modules pour regarder une application comme un attaquant et savoir où chercher avec le Top 10 de l'OWASP, corriger les injections et le cross-site scripting, gérer les sessions, se protéger du CSRF et vérifier le contrôle d'accès, se méfier des adresses que le serveur va chercher, des dépendances et de la configuration, puis placer les contrôles de sécurité tout au long du développement. Trois travaux pratiques : lire le journal d'un test d'intrusion et corriger les injections, tester les sessions et le contrôle d'accès avec deux comptes, trier des alertes de dépendances et auditer une configuration. Le fil rouge : Logivia, le transporteur fictif du cursus, qui ouvre son portail de suivi des colis aux destinataires.",
+  "public": "Développeurs, testeurs, architectes et référents sécurité des équipes qui conçoivent ou maintiennent des applications web",
+  "prerequis": "Les formations « Réseaux et protocoles, vus par la sécurité » (HTTP, HTTPS) et « Identités et accès » (authentification, jetons) sont conseillées. Savoir lire un peu de code (les exemples sont en JavaScript pour Node.js, commentés) et une requête HTTP. Pour les travaux pratiques : un éditeur de texte, rien à installer.",
+  "objectifs": [
+    "Regarder une application comme un attaquant et ranger un constat dans le Top 10 de l'OWASP",
+    "Corriger les injections SQL et de commandes, et les trois variantes du XSS",
+    "Configurer sessions et cookies, se protéger du CSRF et vérifier le contrôle d'accès avec deux comptes",
+    "Se protéger de la SSRF, trier les alertes de dépendances et auditer une configuration",
+    "Placer les contrôles de sécurité tout au long du cycle de développement",
+    "Décider d'une mise en production à partir d'un rapport de test d'intrusion"
+  ],
+  "dureeEstimeeMinutes": 287,
+  "niveau": "intermediaire",
+  "motsCles": [
+    "cybersécurité",
+    "applications web",
+    "OWASP",
+    "Top 10",
+    "ASVS",
+    "injection SQL",
+    "XSS",
+    "CSRF",
+    "sessions",
+    "contrôle d'accès",
+    "SSRF",
+    "dépendances",
+    "SBOM",
+    "en-têtes de sécurité",
+    "développement sécurisé"
+  ],
+  "auteurs": [
+    {
+      "nom": "3S - Pro Learning",
+      "role": "Conception pédagogique"
+    }
+  ],
+  "dateRevision": "2026-12-11",
+  "prochaineRevision": "2027-06-11",
+  "droits": "Formation interne 3S - Pro Learning, rédigée avec ses propres mots à partir des publications officielles (OWASP, ANSSI, CISA, IETF, Mozilla) citées en référence. Logivia, ses salariés, son portail, son code, ses journaux et les incidents décrits sont fictifs, comme les paquets et les avis de vulnérabilité du travail pratique du module 4 ; les exemples utilisent l'extension réservée `.example` et des adresses IP réservées à la documentation. Les noms de protocoles, de produits et d'organismes cités appartiennent à leurs détenteurs.",
+  "progression": {
+    "deblocage": "sequentiel",
+    "seuilReussite": 0.75
+  },
+  "references": [
+    {
+      "id": "owasp-top10",
+      "titre": "OWASP Top 10",
+      "source": "OWASP",
+      "url": "https://owasp.org/Top10/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les dix catégories de risques les plus courantes dans les applications web, édition 2025.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-asvs",
+      "titre": "Application Security Verification Standard (ASVS)",
+      "source": "OWASP",
+      "url": "https://owasp.org/www-project-application-security-verification-standard/",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Exigences de sécurité vérifiables, en trois niveaux.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-api-top10",
+      "titre": "OWASP API Security Top 10",
+      "source": "OWASP",
+      "url": "https://owasp.org/API-Security/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les risques propres aux API, dont l'accès aux objets des autres (BOLA).",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-sites-web",
+      "titre": "Recommandations pour la sécurisation des sites web",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-pour-la-securisation-des-sites-web",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Bonnes pratiques de développement, de configuration et d'hébergement des sites web.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-sqli",
+      "titre": "SQL Injection Prevention Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Requêtes paramétrées, listes d'autorisation et défense en profondeur.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-injection-commandes",
+      "titre": "OS Command Injection Defense Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Appeler un programme externe sans interpréteur de commandes.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-xss",
+      "titre": "Cross Site Scripting Prevention Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Encodage selon le contexte, cadriciels, assainissement.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "mdn-csp",
+      "titre": "Content Security Policy (CSP)",
+      "source": "MDN Web Docs (Mozilla)",
+      "url": "https://developer.mozilla.org/fr/docs/Web/HTTP/CSP",
+      "type": "article",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Le fonctionnement de la CSP et ses directives.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-sessions",
+      "titre": "Session Management Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Identifiants de session, attributs des cookies, expiration et déconnexion.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-csrf",
+      "titre": "Cross-Site Request Forgery Prevention Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Jetons anti-CSRF, SameSite, vérification de l'origine.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-autorisation",
+      "titre": "Authorization Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Contrôle d'accès côté serveur, refus par défaut, vérification par objet.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-ssrf",
+      "titre": "Server-Side Request Forgery Prevention Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Listes d'autorisation, vérification des adresses résolues, défenses réseau.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-dependances",
+      "titre": "Vulnerable Dependency Management Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Détecter et traiter les dépendances vulnérables, avec ou sans correctif.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cyclonedx",
+      "titre": "CycloneDX",
+      "source": "OWASP / Ecma International",
+      "url": "https://cyclonedx.org/",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Un format standard de nomenclature logicielle (SBOM).",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cisa-kev",
+      "titre": "Known Exploited Vulnerabilities Catalog",
+      "source": "CISA",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le catalogue des vulnérabilités exploitées activement, pour prioriser les correctifs.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-entetes",
+      "titre": "HTTP Security Response Headers Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les en-têtes de sécurité à ajouter, et ceux à retirer.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-modelisation",
+      "titre": "Threat Modeling Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les quatre questions, STRIDE et la conduite d'une séance.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "zap",
+      "titre": "ZAP",
+      "source": "Projet ZAP",
+      "url": "https://www.zaproxy.org/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Outil libre de test dynamique des applications web (proxy d'interception et analyse automatique).",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc9116",
+      "titre": "RFC 9116 : A File Format to Aid in Security Vulnerability Disclosure",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc9116",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le fichier security.txt.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-journalisation",
+      "titre": "Logging Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Quoi journaliser, quoi ne jamais journaliser, et comment.",
+      "consulteLe": "2026-12-11"
+    }
+  ],
+  "glossaire": [
+    {
+      "terme": "Analyse de composition logicielle",
+      "definition": "Comparaison automatique des dépendances d'une application aux bases de vulnérabilités publiques (SCA).",
+      "references": [
+        "owasp-dependances"
+      ]
+    },
+    {
+      "terme": "ASVS",
+      "definition": "Application Security Verification Standard : référentiel de l'OWASP d'exigences de sécurité vérifiables, en trois niveaux.",
+      "references": [
+        "owasp-asvs"
+      ]
+    },
+    {
+      "terme": "Assignation de masse",
+      "definition": "Faille par laquelle le serveur enregistre tous les champs reçus, y compris ceux que l'utilisateur ne devait pas pouvoir modifier.",
+      "references": [
+        "owasp-api-top10"
+      ]
+    },
+    {
+      "terme": "Contrôle d'accès",
+      "definition": "Vérification, côté serveur et à chaque requête, qu'un utilisateur peut faire une action sur un objet donné.",
+      "references": [
+        "owasp-autorisation"
+      ]
+    },
+    {
+      "terme": "CORS",
+      "definition": "Cross-Origin Resource Sharing : en-têtes par lesquels un serveur autorise des sites désignés à lire ses réponses.",
+      "references": [
+        "owasp-entetes"
+      ]
+    },
+    {
+      "terme": "CSP",
+      "definition": "Content Security Policy : en-tête qui indique au navigateur quelles sources de scripts, de styles et d'images accepter.",
+      "references": [
+        "mdn-csp"
+      ]
+    },
+    {
+      "terme": "CSRF",
+      "definition": "Cross-site request forgery : un autre site fait envoyer à l'application une requête accompagnée des cookies de la victime.",
+      "references": [
+        "owasp-csrf"
+      ]
+    },
+    {
+      "terme": "DAST",
+      "definition": "Dynamic Application Security Testing : test qui attaque une application en marche, sans voir son code.",
+      "references": [
+        "zap"
+      ]
+    },
+    {
+      "terme": "Encodage en sortie",
+      "definition": "Transformation d'une donnée au moment de l'insérer dans un contexte (HTML, SQL, commande, adresse) pour qu'elle y reste une donnée.",
+      "references": [
+        "owasp-xss"
+      ]
+    },
+    {
+      "terme": "Fixation de session",
+      "definition": "Attaque où l'identifiant de session est imposé à la victime avant sa connexion ; parade : le renouveler à la connexion.",
+      "references": [
+        "owasp-sessions"
+      ]
+    },
+    {
+      "terme": "IDOR",
+      "definition": "Insecure Direct Object Reference : accès à l'objet d'un autre en changeant son identifiant dans la requête (BOLA pour les API).",
+      "references": [
+        "owasp-api-top10"
+      ]
+    },
+    {
+      "terme": "Injection SQL",
+      "definition": "Faille où une donnée reçue, collée dans une requête SQL, en modifie le sens.",
+      "references": [
+        "owasp-sqli"
+      ]
+    },
+    {
+      "terme": "Modélisation des menaces",
+      "definition": "Démarche d'équipe qui cherche, à partir d'un schéma des flux, ce qui peut mal tourner dans une fonction et comment s'en protéger.",
+      "references": [
+        "owasp-modelisation"
+      ]
+    },
+    {
+      "terme": "Requête paramétrée",
+      "definition": "Requête dont le texte et les valeurs sont envoyés séparément à la base, qui ne lit jamais une valeur comme du SQL.",
+      "references": [
+        "owasp-sqli"
+      ]
+    },
+    {
+      "terme": "SameSite",
+      "definition": "Attribut d'un cookie qui l'empêche d'accompagner les requêtes déclenchées par un autre site (Lax ou Strict).",
+      "references": [
+        "owasp-csrf"
+      ]
+    },
+    {
+      "terme": "SAST",
+      "definition": "Static Application Security Testing : analyse du code source, sans l'exécuter, à la recherche de motifs dangereux."
+    },
+    {
+      "terme": "SBOM",
+      "definition": "Software Bill of Materials : nomenclature de tous les composants d'une version d'un logiciel, dans un format standard.",
+      "references": [
+        "cyclonedx"
+      ]
+    },
+    {
+      "terme": "SSRF",
+      "definition": "Server-side request forgery : le serveur est amené à envoyer une requête vers une adresse choisie par l'attaquant, souvent interne.",
+      "references": [
+        "owasp-ssrf"
+      ]
+    },
+    {
+      "terme": "Top 10 de l'OWASP",
+      "definition": "Document de sensibilisation qui classe les dix catégories de risques les plus courantes dans les applications web.",
+      "references": [
+        "owasp-top10"
+      ]
+    },
+    {
+      "terme": "XSS",
+      "definition": "Cross-site scripting : une donnée insérée dans une page devient du script exécuté par le navigateur de la victime.",
+      "references": [
+        "owasp-xss"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "w1-comprendre-les-failles",
+      "titre": "Comprendre les failles des applications web",
+      "resume": "L'application vue par l'attaquant : tout ce qui vient du client est modifiable, la frontière de confiance, la surface d'attaque. Le Top 10 de l'OWASP 2025 pour savoir où regarder, l'ASVS pour exiger et vérifier. Les principes qui évitent la plupart des failles.",
+      "objectifs": [
+        "Expliquer pourquoi une vérification dans le navigateur ne protège rien",
+        "Citer les principales catégories du Top 10 de l'OWASP et y ranger un constat",
+        "Distinguer le Top 10 de l'ASVS et choisir un niveau de l'ASVS",
+        "Appliquer les principes de validation, d'encodage, de refus par défaut et de moindre privilège"
+      ],
+      "dureeEstimeeMinutes": 49,
+      "activites": [
+        {
+          "id": "l-application-vue-par-l-attaquant",
+          "type": "lecon",
+          "titre": "L'application vue par l'attaquant",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "En janvier, le portail de suivi des colis de Logivia s'ouvre aux **destinataires** : n'importe qui, avec un numéro de colis, pourra suivre une livraison, créer un compte, changer son adresse ou laisser des instructions au livreur. Léa Fontaine, qui le développe, sait qu'un test d'intrusion est prévu avant l'ouverture. Elle préfère trouver les failles avant le testeur.\n\n### Tout ce qui vient du client est contrôlé par l'attaquant\n\nUn navigateur n'est qu'un programme parmi d'autres pour parler à une application. Un attaquant utilise un **proxy d'interception** (Burp Suite, ZAP) ou un simple `curl`, et envoie **ce qu'il veut** :\n\n- les **paramètres** de l'adresse et les champs des formulaires, y compris ceux que l'interface cache ou grise ;\n- le **corps** des requêtes de l'API, avec des champs que l'application n'attendait pas ;\n- les **en-têtes** (`User-Agent`, `Referer`, `X-Forwarded-For`) et les **cookies** ;\n- les **fichiers** envoyés, leur nom et leur type annoncé.\n\nConséquence directe : une vérification faite **dans le navigateur** (un champ obligatoire, un bouton désactivé, un menu masqué) améliore le confort, mais ne protège **rien**. Seul le serveur décide.\n\n**Schéma : la frontière de confiance passe entre le navigateur et le serveur.**\n\n```text\n\n NAVIGATEUR (non fiable)\n formulaires, JavaScript,\n boutons masqués\n        │ requête HTTP :\n        │ tout est modifiable\n ═══════╪═══ frontière ═════\n        ▼\n SERVEUR (fiable)\n vérifie l'identité,\n les droits, les données\n        │\n        ▼\n BASE, FICHIERS,\n SERVICES INTERNES\n```\n\n### La surface d'attaque\n\nLa **surface d'attaque** d'une application, c'est l'ensemble des points par lesquels on peut lui envoyer des données : chaque page, chaque route de l'API, chaque champ, chaque fichier accepté, chaque tâche qui lit une source extérieure (un fichier d'un partenaire, une adresse fournie par un client). Une nouvelle fonction l'agrandit toujours : la question est de savoir de combien, et si chaque nouveau point est contrôlé.\n\n### Les trois grandes familles de failles\n\n1. **Les données deviennent du code** : une entrée est collée dans une requête SQL, une commande système ou une page HTML, et l'interpréteur l'exécute (injections, XSS, module 2).\n2. **Le serveur fait confiance à la mauvaise chose** : il croit qu'un utilisateur a le droit parce qu'il connaît une adresse, qu'une requête vient du bon site, qu'une session est encore la sienne (contrôle d'accès, sessions, CSRF, module 3).\n3. **L'environnement est fragile** : une dépendance vulnérable, une configuration par défaut, un en-tête manquant, une fonction qui va chercher une adresse sur le réseau interne (module 4)."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Le champ « poids » grisé",
+              "markdown": "Sur le formulaire de dépôt d'un colis, le poids est calculé par le portail et le champ est grisé. Mais il est envoyé avec la requête : un client qui le modifie dans le proxy paie un colis de 30 kg au prix d'un colis de 1 kg, si le serveur reprend la valeur reçue au lieu de la recalculer."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Tout ce que le client envoie (paramètres, corps, en-têtes, cookies, fichiers) peut être modifié.\n- Une vérification dans le navigateur ne protège rien : seul le serveur décide.\n- Chaque nouvelle fonction agrandit la surface d'attaque.\n- Trois familles : les données qui deviennent du code, la confiance mal placée, l'environnement fragile."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-top10",
+                "anssi-sites-web"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "le-top-10-de-l-owasp",
+          "type": "lecon",
+          "titre": "Le Top 10 de l'OWASP et l'ASVS",
+          "dureeEstimeeMinutes": 13,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "L'**OWASP** (*Open Worldwide Application Security Project*) est une fondation à but non lucratif qui publie gratuitement guides, outils et fiches de bonnes pratiques sur la sécurité des applications. Deux de ses documents servent de langage commun aux développeurs, aux testeurs et aux auditeurs.\n\n### Le Top 10 : les risques les plus courants\n\nLe **[[Top 10 de l'OWASP]]** classe, à partir des données de nombreuses entreprises et d'une enquête auprès des professionnels, les dix catégories de risques les plus répandues dans les applications web. Il est révisé tous les trois à quatre ans. L'édition 2025 :\n\n| Rang | Catégorie | En une phrase |\n|---|---|---|\n| A01 | Contrôle d'accès défaillant | Un utilisateur lit ou modifie ce qui ne lui appartient pas |\n| A02 | Mauvaise configuration de sécurité | Options par défaut, messages d'erreur bavards, en-têtes absents |\n| A03 | Défaillances de la chaîne d'approvisionnement logicielle | Dépendances vulnérables ou piégées, outils de construction compromis |\n| A04 | Défaillances cryptographiques | Données non chiffrées, algorithmes faibles, clés mal gérées |\n| A05 | Injection | Des données deviennent des commandes (SQL, système, HTML) |\n| A06 | Conception non sécurisée | Une faille dans la logique même, qu'aucun code parfait ne corrige |\n| A07 | Défaillances de l'authentification | Mots de passe faibles acceptés, sessions mal gérées |\n| A08 | Défaillances d'intégrité du logiciel ou des données | Mise à jour non vérifiée, données sérialisées acceptées telles quelles |\n| A09 | Défaillances de la journalisation et de l'alerte | Une attaque passe sans laisser de trace ni déclencher d'alerte |\n| A10 | Mauvaise gestion des conditions exceptionnelles | Une erreur mal traitée ouvre l'accès ou révèle des informations |\n\nLe contrôle d'accès défaillant est en tête depuis 2021 : c'est la faille la plus fréquente dans les applications testées. Les falsifications de requêtes côté serveur (SSRF, module 4), catégorie à part en 2021, y sont rattachées en 2025.\n\n### Le Top 10 n'est pas une norme\n\nC'est un document de **sensibilisation** : il dit où regarder d'abord, pas comment vérifier qu'une application est sûre. Une application « conforme au Top 10 » ne veut rien dire.\n\nPour **exiger** et **vérifier**, l'OWASP publie l'**[[ASVS]]** (*Application Security Verification Standard*) : plusieurs centaines d'exigences vérifiables, rangées par thème (authentification, sessions, contrôle d'accès, validation, cryptographie, journalisation…) et par **niveau** :\n\n- **niveau 1** : le minimum pour toute application, vérifiable en grande partie de l'extérieur ;\n- **niveau 2** : le niveau recommandé pour la plupart des applications qui traitent des données personnelles ou des transactions ;\n- **niveau 3** : les applications les plus critiques (santé, finance, infrastructures).\n\nPour le portail des destinataires, Nadia Benali, la RSSI, retient le niveau 2 : il traite des noms, des adresses et des numéros de téléphone, et permet de changer une adresse de livraison.\n\nPour les API, l'OWASP publie aussi un **Top 10 de la sécurité des API**, dont le premier risque est l'accès à des objets qui appartiennent à d'autres (module 3)."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Pourquoi les classements changent d'une édition à l'autre",
+              "markdown": "Le Top 10 combine des données (combien d'applications testées présentaient chaque faiblesse) et l'avis des praticiens, pour les risques encore mal mesurés. Les catégories sont des regroupements de faiblesses référencées dans la liste **CWE** (*Common Weakness Enumeration*) ; d'une édition à l'autre, certaines fusionnent, d'autres apparaissent. Les intitulés français de ce tableau sont des traductions de travail : en cas de doute, c'est la version anglaise publiée par l'OWASP qui fait foi.",
+              "references": [
+                "owasp-top10"
+              ]
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Le Top 10 de l'OWASP dit où regarder d'abord ; le contrôle d'accès défaillant est en tête.\n- Ce n'est pas une norme : pour exiger et vérifier, on utilise l'ASVS et ses trois niveaux.\n- Niveau 2 de l'ASVS pour la plupart des applications qui traitent des données personnelles.\n- Un Top 10 spécifique existe pour les API."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-top10",
+                "owasp-asvs",
+                "owasp-api-top10"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "les-principes",
+          "type": "lecon",
+          "titre": "Les principes qui évitent la plupart des failles",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Les failles changent de nom ; les principes qui les évitent sont peu nombreux.\n\n| Principe | Ce que cela veut dire dans le code |\n|---|---|\n| **Valider en entrée** | Vérifier type, longueur, format et plage de chaque donnée reçue, côté serveur, de préférence par une **liste d'autorisation** (ce qui est permis) plutôt qu'une liste d'interdits |\n| **Encoder en sortie** | Au moment d'insérer une donnée dans du HTML, du SQL, une commande ou une URL, utiliser le mécanisme prévu pour ce contexte, qui l'empêche de devenir du code |\n| **Refuser par défaut** | Une route sans règle d'accès est fermée ; une erreur pendant une vérification aboutit à un refus |\n| **Moindre privilège** | Le compte de base de données du portail ne peut pas supprimer de table ; le processus ne tourne pas en administrateur |\n| **Défense en profondeur** | Plusieurs barrières indépendantes : requêtes paramétrées **et** compte de base limité **et** surveillance |\n| **Ne rien inventer** | Utiliser les mécanismes du cadriciel (sessions, protection CSRF, échappement des gabarits) plutôt qu'une version maison |\n| **Échouer proprement** | Un message d'erreur générique pour l'utilisateur, le détail dans les journaux, jamais l'inverse |\n\nValider en entrée ne suffit pas à lui seul : un nom de famille comme O'Brien est une entrée parfaitement valide, et elle cassera pourtant une requête SQL construite par concaténation. C'est l'**[[encodage en sortie]]**, adapté au contexte, qui règle le problème ; la validation réduit la surface en amont."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Léa ajoute à la revue de code du portail une question par principe. Hugo Perrin, l'apprenti, qui écrit sa première route d'API, découvre qu'elle n'est pas acceptée tant qu'elle n'a pas de règle d'accès explicite : le cadriciel du portail refuse par défaut."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Valider en entrée (liste d'autorisation), encoder en sortie (selon le contexte).\n- Refuser par défaut, moindre privilège, défense en profondeur.\n- Utiliser les protections du cadriciel plutôt qu'une version maison.\n- Erreur générique pour l'utilisateur, détail dans les journaux."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-asvs"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "relier-faille-et-categorie",
+          "type": "association",
+          "titre": "Relier chaque constat à sa catégorie",
+          "dureeEstimeeMinutes": 5,
+          "consigne": "Voici cinq constats faits sur le portail. Associez chacun à la catégorie du Top 10 de l'OWASP dont il relève.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "En changeant le numéro dans l'adresse /api/colis/48213, on lit le colis d'un autre destinataire",
+              "droite": "Contrôle d'accès défaillant"
+            },
+            {
+              "id": "p2",
+              "gauche": "Le numéro de suivi saisi est collé dans une requête SQL",
+              "droite": "Injection"
+            },
+            {
+              "id": "p3",
+              "gauche": "La page d'erreur affiche la pile d'appels et la version du cadriciel",
+              "droite": "Mauvaise configuration de sécurité"
+            },
+            {
+              "id": "p4",
+              "gauche": "Une bibliothèque de lecture XML a une vulnérabilité critique connue depuis six mois",
+              "droite": "Défaillances de la chaîne d'approvisionnement logicielle"
+            },
+            {
+              "id": "p5",
+              "gauche": "Dix mille tentatives de connexion en une nuit n'ont déclenché aucune alerte",
+              "droite": "Défaillances de la journalisation et de l'alerte"
+            }
+          ],
+          "explication": "Le classement aide à parler le même langage que les testeurs et les auditeurs ; chaque constat se corrige ensuite avec les pratiques des modules suivants."
+        },
+        {
+          "id": "fiches-w1",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Frontière de confiance",
+              "verso": "Entre le navigateur (non fiable) et le serveur (qui décide)."
+            },
+            {
+              "recto": "Surface d'attaque",
+              "verso": "Tous les points par lesquels on peut envoyer des données à l'application."
+            },
+            {
+              "recto": "Top 10 de l'OWASP",
+              "verso": "Les dix catégories de risques les plus courantes ; sensibilisation, pas norme."
+            },
+            {
+              "recto": "A01 en 2025",
+              "verso": "Contrôle d'accès défaillant, en tête depuis 2021."
+            },
+            {
+              "recto": "ASVS",
+              "verso": "Exigences vérifiables en trois niveaux ; le niveau 2 pour la plupart des applications."
+            },
+            {
+              "recto": "Valider en entrée",
+              "verso": "Type, longueur, format, plage ; par liste d'autorisation."
+            },
+            {
+              "recto": "Encoder en sortie",
+              "verso": "Le mécanisme propre à chaque contexte : HTML, SQL, commande, URL."
+            },
+            {
+              "recto": "Refuser par défaut",
+              "verso": "Sans règle explicite, pas d'accès ; une erreur aboutit à un refus."
+            }
+          ]
+        },
+        {
+          "id": "quiz-w1",
+          "type": "quiz",
+          "titre": "Quiz du module 1",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Le bouton « Supprimer » est masqué pour les comptes destinataires. Est-ce une protection ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Non : la requête de suppression peut être envoyée sans le bouton ; le serveur doit vérifier le droit"
+                },
+                {
+                  "id": "b",
+                  "texte": "Oui, si le bouton est vraiment absent de la page"
+                },
+                {
+                  "id": "c",
+                  "texte": "Oui, si le JavaScript est minifié"
+                },
+                {
+                  "id": "d",
+                  "texte": "Oui, avec HTTPS"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "L'interface ne protège rien ; seul le serveur décide."
+            },
+            {
+              "id": "q2",
+              "type": "choix_multiple",
+              "enonce": "Qu'est-ce qu'un attaquant peut modifier dans une requête ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les champs cachés et grisés des formulaires"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les cookies"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les en-têtes comme Referer ou User-Agent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le type annoncé d'un fichier envoyé"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              "explication": "Tout ce qui part du client est sous son contrôle."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Quelle catégorie est en tête du Top 10 de l'OWASP depuis 2021 ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le contrôle d'accès défaillant"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'injection"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les défaillances cryptographiques"
+                },
+                {
+                  "id": "d",
+                  "texte": "La mauvaise configuration"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est la faille la plus fréquente dans les applications testées."
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "Une application « conforme au Top 10 de l'OWASP » est une application vérifiée.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Le Top 10 est un document de sensibilisation ; pour vérifier, on utilise l'ASVS.",
+              "references": [
+                "owasp-top10"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Quel niveau de l'ASVS convient à un portail qui traite des noms, des adresses et des téléphones ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le niveau 2"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le niveau 1, qui suffit pour tout le monde"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le niveau 3"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'ASVS ne s'applique pas aux portails"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le niveau 2 est recommandé pour la plupart des applications qui traitent des données personnelles.",
+              "references": [
+                "owasp-asvs"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Le nom « O'Brien » est valide, mais casse une requête SQL construite par concaténation. Quel principe règle le problème ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'encodage en sortie adapté au contexte, ici une requête paramétrée"
+                },
+                {
+                  "id": "b",
+                  "texte": "Refuser les apostrophes en entrée"
+                },
+                {
+                  "id": "c",
+                  "texte": "Mettre le nom en majuscules"
+                },
+                {
+                  "id": "d",
+                  "texte": "Chiffrer le nom"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Refuser l'apostrophe gênerait de vrais clients ; la requête paramétrée traite le nom comme une donnée."
+            },
+            {
+              "id": "q7",
+              "type": "vrai_faux",
+              "enonce": "Une route d'API sans règle d'accès devrait être fermée par défaut.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Refuser par défaut : un oubli se traduit par un refus, pas par une ouverture."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Quel est le bon traitement d'une erreur inattendue côté serveur ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un message générique pour l'utilisateur, le détail dans les journaux"
+                },
+                {
+                  "id": "b",
+                  "texte": "Afficher la pile d'appels pour aider l'utilisateur"
+                },
+                {
+                  "id": "c",
+                  "texte": "Ne rien journaliser pour ne pas encombrer"
+                },
+                {
+                  "id": "d",
+                  "texte": "Continuer comme si la vérification avait réussi"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Échouer proprement, et fermé."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Que publie l'OWASP pour les API ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un Top 10 de la sécurité des API"
+                },
+                {
+                  "id": "b",
+                  "texte": "Rien, le Top 10 web suffit"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une certification obligatoire"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une liste de fournisseurs agréés"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Son premier risque : l'accès aux objets des autres.",
+              "references": [
+                "owasp-api-top10"
+              ]
+            },
+            {
+              "id": "q10",
+              "type": "choix_multiple",
+              "enonce": "Lesquelles agrandissent la surface d'attaque du portail ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une nouvelle route d'API pour changer d'adresse"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une fonction qui va chercher un logo à l'adresse fournie par le client"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un nouveau type de fichier accepté en pièce jointe"
+                },
+                {
+                  "id": "d",
+                  "texte": "La suppression d'une page inutilisée"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Chaque nouveau point d'entrée doit être contrôlé ; en supprimer un la réduit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2-injections-et-xss",
+      "titre": "Injections et cross-site scripting",
+      "resume": "Quand une donnée devient une commande : l'injection SQL et la requête paramétrée, l'injection de commandes et l'appel sans interpréteur, les autres familles. Le XSS réfléchi, stocké et dans le DOM ; l'encodage en sortie, les contournements à surveiller, l'assainisseur et la CSP. TP : lire le journal d'un test d'intrusion et corriger les injections.",
+      "objectifs": [
+        "Expliquer le mécanisme commun à toutes les injections",
+        "Corriger une injection SQL et une injection de commandes",
+        "Distinguer les trois variantes du XSS et les corriger par l'encodage en sortie",
+        "Reconnaître des tentatives d'injection dans un journal d'accès"
+      ],
+      "dureeEstimeeMinutes": 61,
+      "activites": [
+        {
+          "id": "les-injections",
+          "type": "lecon",
+          "titre": "Les injections : quand une donnée devient une commande",
+          "dureeEstimeeMinutes": 14,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Une **injection** se produit quand une application fabrique une commande destinée à un interpréteur (la base de données, le système, un annuaire) en y **collant** une donnée reçue. Si la donnée contient la bonne ponctuation, elle sort de sa place et devient une partie de la commande.\n\n### L'injection SQL\n\nLe portail affiche le suivi d'un colis ainsi :\n\n```js\nsql = \"SELECT numero, statut FROM colis\"\n  + \" WHERE numero = '\" + numeroRecu + \"'\";\n```\n\nAvec `numeroRecu = LGV48213`, tout va bien. Avec `numeroRecu = x' OR '1'='1`, la condition devient toujours vraie et la page renvoie **tous** les colis. Avec `x' UNION SELECT email, mot_de_passe FROM comptes--`, elle renvoie le contenu d'une autre table. Selon la base et les droits du compte, une **[[injection SQL]]** permet de lire toute la base, de la modifier, parfois d'exécuter des commandes sur le serveur.\n\n### La correction : la requête paramétrée\n\nUne **[[requête paramétrée]]** envoie séparément le texte de la requête, avec des emplacements (`$1`, `?`), et les valeurs. La base ne lit jamais la valeur comme du SQL, quelle que soit sa ponctuation :\n\n```js\ndb.query('SELECT numero, statut FROM colis WHERE numero = $1', [numeroRecu]);\n```\n\n- C'est **la** défense. L'échappement manuel des apostrophes, les filtres de mots-clés (`UNION`, `SELECT`) se contournent.\n- Les **ORM** paramètrent pour vous, sauf dans leurs fonctions de requête « brute », où il faut rester vigilant.\n- Ce qui ne peut pas être paramétré (un nom de colonne pour trier, le sens du tri) se choisit dans une **liste d'autorisation** : `tri` vaut `date` ou `ville`, rien d'autre.\n- En défense en profondeur : un compte de base **limité** (le portail lit les colis, il ne lit pas la table des administrateurs), et des messages d'erreur génériques, qui ne guident pas l'attaquant.\n\n### L'injection de commandes\n\nLe portail génère les étiquettes en appelant un programme :\n\n```js\nexec('genere-etiquette --colis ' + numeroRecu);\n```\n\nLa fonction `exec` passe la chaîne à un **interpréteur de commandes** : avec `LGV48213; rm -rf /tmp/etiquettes`, le point-virgule termine la première commande et en lance une seconde. Les défenses, dans l'ordre de préférence :\n\n1. **Ne pas appeler de commande** : utiliser une bibliothèque qui fait le travail dans le programme.\n2. Sinon, appeler le programme **sans interpréteur**, avec les arguments dans un tableau (`execFile('genere-etiquette', ['--colis', numero])`) : aucun caractère n'a de sens particulier.\n3. Et **valider** strictement l'argument : un numéro de colis Logivia, c'est `LGV` suivi de cinq chiffres.\n\n### Les autres familles\n\nLe même mécanisme existe partout où une chaîne est interprétée : requêtes d'annuaire LDAP, bases NoSQL (un objet `{\"$ne\": null}` à la place d'un mot de passe), gabarits côté serveur, expressions XPath, en-têtes de messagerie. La règle ne change pas : **séparer les données des commandes**, avec l'outil prévu pour cet interpréteur."
+            },
+            {
+              "type": "approfondir",
+              "titre": "L'injection « à l'aveugle »",
+              "markdown": "Quand la page n'affiche ni résultat ni erreur, l'attaquant pose des questions par oui ou par non : « si la première lettre du mot de passe de l'administrateur est un *a*, attends dix secondes ». Le temps de réponse, ou une différence minime dans la page, suffit à extraire la base, lettre après lettre, en quelques milliers de requêtes que des outils comme sqlmap automatisent. Dans un journal d'accès, cela se voit : une même adresse, des paramètres étranges, des temps de réponse anormalement longs."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Une injection colle une donnée dans une commande ; la ponctuation la fait sortir de sa place.\n- SQL : requêtes paramétrées, toujours ; liste d'autorisation pour ce qui ne se paramètre pas.\n- Commandes : pas d'interpréteur, arguments dans un tableau, validation stricte.\n- Défense en profondeur : compte de base limité, erreurs génériques."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-sqli",
+                "owasp-injection-commandes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "le-cross-site-scripting",
+          "type": "lecon",
+          "titre": "Le cross-site scripting (XSS)",
+          "dureeEstimeeMinutes": 14,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Le **[[XSS]]** (*cross-site scripting*) est une injection dans la **page HTML** : une donnée insérée telle quelle devient du code que le **navigateur de la victime** exécute, avec ses droits sur le site. Le script peut lire la page, agir au nom de la victime (changer son adresse de livraison), afficher un faux formulaire de connexion, ou voler un cookie s'il n'est pas protégé.\n\n### Trois variantes\n\n| Variante | D'où vient le script | Exemple sur le portail |\n|---|---|---|\n| **Réfléchie** | De la requête, renvoyé aussitôt dans la réponse | `/recherche?q=<script>…</script>` : la page affiche « Résultats pour » suivi du script. L'attaquant envoie le lien piégé à sa victime |\n| **Stockée** | De la base, où un utilisateur l'a déposé | Les « instructions de livraison » d'un destinataire, affichées sur la tablette du livreur et dans l'outil du service client |\n| **Dans le DOM** | Du JavaScript de la page, qui insère une donnée avec `innerHTML` | Le numéro lu dans l'adresse (`#LGV48213`) et écrit dans la page |\n\nLa variante stockée est la plus dangereuse : elle frappe toutes les personnes qui affichent la donnée, sans qu'il faille les piéger une à une. Dans l'exemple, ce sont les **agents du service client**, dont les droits sont étendus.\n\n### La défense principale : encoder en sortie, selon le contexte\n\nAvant d'insérer une donnée dans la page, on la transforme pour qu'elle reste du **texte** : `<` devient `&lt;`, `\"` devient `&quot;`. Le bon encodage dépend de **l'endroit** où la donnée arrive : contenu d'une balise, valeur d'un attribut, chaîne JavaScript, adresse. Une valeur placée dans un attribut `href` doit en plus commencer par `https:` : `javascript:alert(1)` n'a aucun caractère spécial, et s'exécute au clic.\n\nEn pratique, on ne l'écrit pas soi-même :\n\n- Les **cadriciels modernes** (Angular, React, Vue) et les moteurs de gabarits encodent **par défaut** tout ce qu'on affiche.\n- Les failles viennent des **contournements** : `innerHTML`, `dangerouslySetInnerHTML`, `bypassSecurityTrustHtml`, la triple accolade `{{{ }}}` de Handlebars, le filtre `|safe` de Jinja. Chacun doit être justifié en revue de code.\n- Quand il faut **vraiment** afficher du HTML fourni par un utilisateur (un texte mis en forme), on le passe dans un **assainisseur** reconnu (DOMPurify), qui ne garde qu'une liste fermée de balises et d'attributs.\n\n### La défense en profondeur : la CSP\n\nLa **[[CSP]]** (*Content Security Policy*) est un en-tête par lequel le serveur dit au navigateur quelles sources de script il doit accepter. Avec `script-src 'self'`, un script glissé dans la page n'est pas exécuté s'il est écrit **dans** la page : seuls les fichiers servis par le site le sont. La CSP ne corrige pas la faille, elle en limite les effets ; elle demande de ne plus mettre de script en ligne dans les pages.\n\n```http\nContent-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\n```\n\nEt un cookie de session marqué `HttpOnly` (module 3) n'est pas lisible par un script : le XSS ne peut plus le voler, même s'il peut toujours agir dans la page."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Pourquoi filtrer la balise script ne suffit pas",
+              "markdown": "Un filtre qui retire `<script>` laisse passer `<img src=x onerror=alert(1)>`, `<svg onload=…>`, `<ScRiPt>`, ou `<scr<script>ipt>` qui se reconstitue après le filtrage. Il existe des centaines de variantes : une liste d'interdits perd toujours. L'encodage, lui, neutralise tous les caractères spéciaux, quelle que soit la forme de l'attaque."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- XSS : une donnée devient du script dans le navigateur de la victime, avec ses droits.\n- Réfléchie, stockée (la plus dangereuse), dans le DOM.\n- Encoder en sortie selon le contexte ; laisser faire le cadriciel ; justifier chaque contournement.\n- Du HTML utilisateur à afficher : un assainisseur reconnu.\n- CSP et cookies HttpOnly en défense en profondeur."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-xss",
+                "mdn-csp"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-corriger-les-injections",
+          "type": "pratique",
+          "titre": "TP : lire le journal du testeur et corriger les injections",
+          "dureeEstimeeMinutes": 22,
+          "objectif": "À la fin de ce TP, vous saurez **reconnaître des tentatives d'injection et de XSS** dans un journal d'accès, **retrouver** la ligne de code responsable de chacune, et la **corriger** avec la bonne technique : requête paramétrée, appel sans interpréteur, encodage en sortie.",
+          "environnement": "- Un éditeur de texte.\n- `journal-acces.txt` : le journal de la préproduction du portail pendant la première soirée du test d'intrusion. L'adresse 203.0.113.45 est celle du prestataire mandaté.\n- `portail/routes/suivi.js` et `portail/views/suivi.hbs` : le code des trois pages testées. Les instructions de livraison saisies par un destinataire (`POST /compte/instructions`) sont enregistrées telles quelles dans la colonne `instructions`.\n- Le code est un extrait fictif pour Node.js ; il ne s'exécute pas seul, et rien n'est à installer.",
+          "fichiers": [
+            {
+              "nom": "journal-acces.txt",
+              "langage": "texte",
+              "description": "Le journal d'accès de la préproduction.",
+              "contenu": "# journal-acces.txt - preproduction du portail, 8 decembre 2026\n# Format : adresse - - [date] \"requete\" statut octets duree_en_secondes\n# 203.0.113.45 est l'adresse du prestataire de test d'intrusion mandate.\n203.0.113.45 - - [08/Dec/2026:22:14:03 +0100] \"GET /suivi?numero=LGV48213 HTTP/1.1\" 200 1843 0.012\n203.0.113.45 - - [08/Dec/2026:22:14:19 +0100] \"GET /suivi?numero=LGV48213%27 HTTP/1.1\" 500 2307 0.009\n203.0.113.45 - - [08/Dec/2026:22:14:41 +0100] \"GET /suivi?numero=x%27%20OR%20%271%27%3D%271 HTTP/1.1\" 200 918244 0.640\n203.0.113.45 - - [08/Dec/2026:22:15:12 +0100] \"GET /suivi?numero=x%27%20UNION%20SELECT%20email%2Cmot_de_passe%2Cnull%20FROM%20comptes-- HTTP/1.1\" 200 41576 0.031\n203.0.113.45 - - [08/Dec/2026:22:21:57 +0100] \"GET /etiquette?numero=LGV48213 HTTP/1.1\" 200 15520 0.230\n203.0.113.45 - - [08/Dec/2026:22:22:30 +0100] \"GET /etiquette?numero=LGV48213%3Bsleep%2010%3B HTTP/1.1\" 500 2291 10.244\n203.0.113.45 - - [08/Dec/2026:22:30:02 +0100] \"GET /recherche?q=Macon HTTP/1.1\" 200 6120 0.020\n203.0.113.45 - - [08/Dec/2026:22:30:48 +0100] \"GET /recherche?q=%3Cscript%3Ealert(document.domain)%3C%2Fscript%3E HTTP/1.1\" 200 412 0.015\n203.0.113.45 - - [08/Dec/2026:22:36:15 +0100] \"POST /compte/instructions HTTP/1.1\" 302 0 0.018\n203.0.113.45 - - [08/Dec/2026:22:36:16 +0100] \"GET /suivi?numero=LGV48213 HTTP/1.1\" 200 1902 0.011\n"
+            },
+            {
+              "nom": "portail/routes/suivi.js",
+              "langage": "texte",
+              "description": "Les routes de suivi, d'étiquette et de recherche.",
+              "contenu": "// routes/suivi.js - portail de suivi des colis (Logivia, fictif), extrait\nconst { exec } = require('node:child_process');\n\n// Suivi d'un colis par son numero\napp.get('/suivi', async (req, res) => {\n  const sql = \"SELECT numero, statut, ville, instructions FROM colis WHERE numero = '\" + req.query.numero + \"'\";\n  try {\n    const { rows } = await db.query(sql);\n    res.render('suivi', { colis: rows });\n  } catch (err) {\n    res.status(500).send('Erreur : ' + err.message);\n  }\n});\n\n// Etiquette PDF d'un colis\napp.get('/etiquette', (req, res) => {\n  exec('genere-etiquette --colis ' + req.query.numero + ' --format pdf', { encoding: 'buffer' }, (err, stdout) => {\n    if (err) return res.status(500).send('Erreur : ' + err.message);\n    res.type('application/pdf').send(stdout);\n  });\n});\n\n// Recherche des colis par ville\napp.get('/recherche', async (req, res) => {\n  const q = req.query.q;\n  const { rows } = await db.query('SELECT numero, ville FROM colis WHERE ville ILIKE $1', ['%' + q + '%']);\n  res.send('<h1>Resultats pour ' + q + '</h1>' + rows.map((c) => '<p>' + c.numero + '</p>').join(''));\n});\n"
+            },
+            {
+              "nom": "portail/views/suivi.hbs",
+              "langage": "texte",
+              "description": "Le gabarit de la page de suivi.",
+              "contenu": "{{!-- views/suivi.hbs - gabarit Handlebars de la page de suivi, extrait --}}\n{{#each colis}}\n  <h2>Colis {{numero}}</h2>\n  <p>Statut : {{statut}} - {{ville}}</p>\n  <p>Instructions de livraison : {{{instructions}}}</p>\n{{/each}}\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Lire le journal",
+              "markdown": "Décodez les paramètres (`%27` est une apostrophe, `%20` une espace, `%3B` un point-virgule, `%3C` et `%3E` les chevrons). Pour chaque ligne suspecte, notez ce que le testeur a essayé, et **si cela a marché** : regardez le statut, la **taille** de la réponse et la **durée**.",
+              "resultat": "Quatre attaques. Sur `/suivi`, l'apostrophe seule provoque une erreur 500 (signe d'une injection), `OR '1'='1` renvoie 918 Ko au lieu de 2 Ko (tous les colis), et `UNION SELECT` renvoie 41 Ko : le contenu de la table `comptes`. Sur `/etiquette`, `;sleep 10;` fait durer la réponse **10,2 s** : la commande a été exécutée. Sur `/recherche`, le script est renvoyé dans la page. Enfin, le testeur enregistre des instructions de livraison puis réaffiche le colis : la page grossit de 59 octets, il a probablement déposé un script."
+            },
+            {
+              "titre": "Trouver la ligne responsable",
+              "markdown": "Dans `suivi.js` et `suivi.hbs`, retrouvez pour chaque attaque la ligne qui la permet, et nommez la faille.",
+              "resultat": "Injection SQL : la concaténation de `req.query.numero` dans `sql`. Injection de commandes : `exec` avec une chaîne concaténée. XSS réfléchi : `q` collé dans le `<h1>` de `/recherche` (la requête SQL de cette route, elle, est bien paramétrée). XSS stocké : la triple accolade `{{{instructions}}}`, qui désactive l'encodage de Handlebars. En plus, les `catch` renvoient `err.message` : le message de la base aide l'attaquant."
+            },
+            {
+              "titre": "Corriger",
+              "markdown": "Réécrivez les trois routes et la ligne du gabarit. Ajoutez une validation du numéro de colis (`LGV` suivi de cinq chiffres).",
+              "resultat": "Une requête paramétrée pour `/suivi`, `execFile` avec un tableau d'arguments pour `/etiquette`, un numéro validé avant tout appel, la recherche rendue par le gabarit (ou encodée), deux accolades dans `suivi.hbs`, et des erreurs génériques."
+            },
+            {
+              "titre": "Vérifier et prévenir la suite",
+              "markdown": "Rejouez chaque ligne du journal contre votre code corrigé : que se passe-t-il ? Puis notez ce qu'il faut faire **en plus** du correctif.",
+              "resultat": "Les apostrophes deviennent des caractères d'un numéro introuvable, le `;sleep` est refusé par la validation (400), les chevrons s'affichent comme du texte. En plus : nettoyer les instructions déjà enregistrées, ajouter ces requêtes aux tests automatisés, chercher les mêmes motifs ailleurs dans le code, limiter les droits du compte de base, et activer une CSP."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai identifié les quatre attaques et lesquelles ont réussi, grâce à la taille et à la durée des réponses"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai corrigé /suivi avec une requête paramétrée"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai corrigé /etiquette sans interpréteur de commandes, avec un numéro validé"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai corrigé les deux XSS, dont la triple accolade du gabarit"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai remplacé les messages d'erreur détaillés par un message générique"
+            }
+          ],
+          "solution": {
+            "titre": "Le code corrigé",
+            "markdown": "```js\nconst { execFile } = require('node:child_process');\nconst NUMERO = /^LGV\\d{5}$/;\n\napp.get('/suivi', async (req, res) => {\n  const numero = String(req.query.numero ?? '');\n  if (!NUMERO.test(numero)) return res.status(400).render('erreur', { message: 'Numéro de colis invalide.' });\n  try {\n    const { rows } = await db.query(\n      'SELECT numero, statut, ville, instructions FROM colis WHERE numero = $1', [numero]);\n    res.render('suivi', { colis: rows });\n  } catch (err) {\n    req.log.error(err);\n    res.status(500).render('erreur', { message: 'Une erreur est survenue.' });\n  }\n});\n\napp.get('/etiquette', (req, res) => {\n  const numero = String(req.query.numero ?? '');\n  if (!NUMERO.test(numero)) return res.status(400).send('Numéro de colis invalide.');\n  execFile('genere-etiquette', ['--colis', numero, '--format', 'pdf'], { encoding: 'buffer' }, (err, stdout) => {\n    if (err) { req.log.error(err); return res.status(500).send('Une erreur est survenue.'); }\n    res.type('application/pdf').send(stdout);\n  });\n});\n\napp.get('/recherche', async (req, res) => {\n  const q = String(req.query.q ?? '').slice(0, 100);\n  const { rows } = await db.query('SELECT numero, ville FROM colis WHERE ville ILIKE $1', ['%' + q + '%']);\n  res.render('recherche', { q, colis: rows }); // le gabarit encode {{q}}\n});\n```\n\nEt dans `suivi.hbs` : `<p>Instructions de livraison : {{instructions}}</p>`.\n\n**Remarques :**\n\n- La validation par liste d'autorisation ne remplace pas la requête paramétrée : les deux se complètent.\n- La recherche gardait une requête paramétrée : la faille était **à l'affichage**, pas dans la base. Une même donnée peut être sûre pour un interpréteur et dangereuse pour un autre.\n- Le testeur a lu la table `comptes` de la **préproduction** : si elle contient des copies de vraies données, c'est un incident à signaler à Nadia, et une raison de plus pour que les environnements de test n'utilisent que des données fictives.\n- Les instructions déjà enregistrées contiennent peut-être des scripts ; une fois le gabarit corrigé, elles s'affichent comme du texte, mais l'outil du service client doit être vérifié aussi.\n- Des tests automatisés qui envoient `'`, `;sleep 1;` et `<script>` à chaque route empêchent la régression."
+          },
+          "nettoyage": "Rien à remettre en état : le journal, le code et les données sont fictifs.",
+          "references": [
+            "owasp-sqli",
+            "owasp-injection-commandes",
+            "owasp-xss"
+          ]
+        },
+        {
+          "id": "fiches-w2",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Injection",
+              "verso": "Une donnée collée dans une commande en sort grâce à sa ponctuation et devient du code."
+            },
+            {
+              "recto": "Requête paramétrée",
+              "verso": "Le texte de la requête et les valeurs voyagent séparément : la valeur reste une donnée."
+            },
+            {
+              "recto": "Ce qui ne se paramètre pas",
+              "verso": "Nom de colonne, sens du tri : liste d'autorisation."
+            },
+            {
+              "recto": "Injection de commandes",
+              "verso": "Pas de shell : execFile et tableau d'arguments, validation stricte."
+            },
+            {
+              "recto": "XSS stocké",
+              "verso": "Script déposé en base, exécuté chez tous ceux qui affichent la donnée."
+            },
+            {
+              "recto": "Encodage en sortie",
+              "verso": "< devient &lt; ; le bon encodage dépend du contexte (balise, attribut, script, adresse)."
+            },
+            {
+              "recto": "Contournements à justifier",
+              "verso": "innerHTML, bypassSecurityTrustHtml, {{{ }}}, |safe."
+            },
+            {
+              "recto": "CSP",
+              "verso": "script-src 'self' : un script écrit dans la page n'est pas exécuté."
+            }
+          ]
+        },
+        {
+          "id": "quiz-w2",
+          "type": "quiz",
+          "titre": "Quiz du module 2",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quelle est la défense principale contre l'injection SQL ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les requêtes paramétrées"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le filtrage des mots UNION et SELECT"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le doublement des apostrophes à la main"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le chiffrement de la base"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les filtres et échappements maison se contournent.",
+              "references": [
+                "owasp-sqli"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "L'utilisateur choisit la colonne de tri (date ou ville). Comment la mettre dans la requête ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Avec une liste d'autorisation : date ou ville, sinon refus"
+                },
+                {
+                  "id": "b",
+                  "texte": "Comme paramètre $1"
+                },
+                {
+                  "id": "c",
+                  "texte": "Telle quelle, ce n'est qu'un nom de colonne"
+                },
+                {
+                  "id": "d",
+                  "texte": "En la mettant entre apostrophes"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un nom de colonne ne peut pas être paramétré."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Une requête avec « ;sleep 10; » répond en 10,2 secondes. Qu'est-ce que cela indique ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une injection de commandes qui a réussi"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un serveur surchargé"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une injection SQL"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien de particulier"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le serveur a exécuté la commande sleep : c'est la preuve d'une injection à l'aveugle."
+            },
+            {
+              "id": "q4",
+              "type": "choix_multiple",
+              "enonce": "Comment appeler un programme externe sans risque d'injection ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Sans interpréteur de commandes, avec un tableau d'arguments"
+                },
+                {
+                  "id": "b",
+                  "texte": "En validant strictement l'argument"
+                },
+                {
+                  "id": "c",
+                  "texte": "En utilisant une bibliothèque à la place du programme, si elle existe"
+                },
+                {
+                  "id": "d",
+                  "texte": "En retirant les points-virgules"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Retirer un caractère laisse passer les autres (&&, |, retour à la ligne, $()).",
+              "references": [
+                "owasp-injection-commandes"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Quelle variante de XSS frappe tous ceux qui affichent une donnée, sans qu'il faille les piéger un à un ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le XSS stocké"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le XSS réfléchi"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le XSS dans le DOM"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucune, il faut toujours un lien piégé"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le script est en base et s'exécute à chaque affichage."
+            },
+            {
+              "id": "q6",
+              "type": "vrai_faux",
+              "enonce": "Angular encode par défaut les données affichées, sauf quand on contourne ce mécanisme.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Les contournements (innerHTML, bypassSecurityTrustHtml) doivent être justifiés en revue de code.",
+              "references": [
+                "owasp-xss"
+              ]
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Un filtre retire `<script>` des commentaires. Est-ce suffisant ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Non : des centaines d'autres formes existent ; il faut encoder en sortie"
+                },
+                {
+                  "id": "b",
+                  "texte": "Oui, le script ne peut plus être exécuté"
+                },
+                {
+                  "id": "c",
+                  "texte": "Oui, si le filtre ignore la casse"
+                },
+                {
+                  "id": "d",
+                  "texte": "Oui, avec HTTPS"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "`<img onerror>`, `<svg onload>`… une liste d'interdits perd toujours."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Que fait la directive CSP script-src 'self' ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Elle n'autorise que les scripts servis par le site, pas ceux écrits dans la page"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle chiffre les scripts"
+                },
+                {
+                  "id": "c",
+                  "texte": "Elle corrige les failles XSS"
+                },
+                {
+                  "id": "d",
+                  "texte": "Elle bloque toutes les images externes"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Défense en profondeur : elle limite les effets d'un XSS, sans corriger la faille.",
+              "references": [
+                "mdn-csp"
+              ]
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Il faut afficher un texte mis en forme saisi par l'utilisateur. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le passer dans un assainisseur reconnu, qui ne garde qu'une liste fermée de balises"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'insérer avec innerHTML"
+                },
+                {
+                  "id": "c",
+                  "texte": "Retirer les balises `<script>`"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'encoder en Base64"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "DOMPurify, par exemple."
+            },
+            {
+              "id": "q10",
+              "type": "vrai_faux",
+              "enonce": "Une donnée sûre pour une requête SQL paramétrée est forcément sûre à afficher dans une page HTML.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Chaque interpréteur a son encodage : la recherche du TP était paramétrée en SQL, mais vulnérable au XSS."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w3-sessions-et-acces",
+      "titre": "Sessions, CSRF et contrôle d'accès",
+      "resume": "Gérer les sessions : identifiant imprévisible, renouvelé, expirant, détruit à la déconnexion ; les attributs du cookie et les pièges des JWT. La falsification de requête intersite et ses défenses. Le contrôle d'accès, faille la plus courante : IDOR, fonctions réservées, assignation de masse, et le test avec deux comptes. TP : tester les sessions et le contrôle d'accès avec deux comptes.",
+      "objectifs": [
+        "Configurer une session et son cookie selon les bonnes pratiques",
+        "Expliquer le CSRF et choisir ses défenses",
+        "Repérer un IDOR et une assignation de masse, et les corriger côté serveur",
+        "Tester le contrôle d'accès avec deux comptes, et automatiser ce test"
+      ],
+      "dureeEstimeeMinutes": 64,
+      "activites": [
+        {
+          "id": "sessions-et-cookies",
+          "type": "lecon",
+          "titre": "Sessions et cookies",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "HTTP ne garde aucun souvenir d'une requête à l'autre. Après la connexion, l'application remet au navigateur un **identifiant de session**, le plus souvent dans un cookie, qu'il renverra à chaque requête. Pour le serveur, **qui présente cet identifiant est l'utilisateur** : le voler ou l'imposer, c'est prendre sa place, sans mot de passe ni second facteur.\n\n### Un identifiant imprévisible, renouvelé à la connexion\n\n- L'identifiant vient d'un **générateur cryptographique**, avec au moins 128 bits d'aléa ; il ne contient ni identifiant de compte, ni date, ni rien qu'on puisse deviner.\n- Il **change à la connexion**, et à chaque changement de privilèges. Sinon, un attaquant qui a fait accepter son propre identifiant à la victime avant qu'elle se connecte (par un lien, un sous-domaine compromis) se retrouve connecté avec elle : c'est la **[[fixation de session]]**.\n- Il **expire** : après une période d'inactivité (trente minutes pour le portail), et au bout d'une durée maximale, même active.\n- La **déconnexion** détruit la session **sur le serveur**. Effacer le cookie dans le navigateur ne suffit pas : une copie volée resterait valable.\n\n### Les attributs du cookie\n\n```http\nSet-Cookie: __Host-sid=9Jq…; Path=/; Secure; HttpOnly; SameSite=Lax\n```\n\n| Attribut | Effet |\n|---|---|\n| `Secure` | Le cookie ne part que sur HTTPS |\n| `HttpOnly` | Un script de la page ne peut pas le lire : un XSS ne le vole pas |\n| `SameSite=Lax` ou `Strict` | Le cookie n'accompagne pas les requêtes déclenchées par un autre site (voir la leçon sur le CSRF) |\n| Préfixe `__Host-` | Le navigateur exige `Secure`, `Path=/` et l'absence de `Domain` : un sous-domaine ne peut pas l'écraser |\n| Pas de `Domain` | Le cookie reste au seul site qui l'a posé, pas à tous les sous-domaines |\n\n### Et les jetons JWT ?\n\nBeaucoup d'API remplacent la session côté serveur par un **jeton signé** (JWT) que le client présente. Les pièges, vus dans la formation « Identités et accès » : vérifier **toujours** la signature avec un algorithme imposé par le serveur (jamais celui annoncé par le jeton, jamais `none`), vérifier l'émetteur, l'audience et l'expiration, garder des durées courtes puisqu'un jeton ne se révoque pas facilement. Et dans un navigateur, un jeton rangé dans `localStorage` est lisible par n'importe quel script : pour une application web classique, un cookie `HttpOnly` reste le meilleur rangement."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Qui présente l'identifiant de session est l'utilisateur.\n- Aléatoire (128 bits au moins), renouvelé à la connexion, expirant, détruit côté serveur à la déconnexion.\n- Cookie Secure, HttpOnly, SameSite, préfixe __Host-, sans Domain.\n- JWT : signature vérifiée avec un algorithme imposé, durée courte, pas de localStorage dans un navigateur."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-sessions"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "la-falsification-de-requete",
+          "type": "lecon",
+          "titre": "La falsification de requête intersite (CSRF)",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Le navigateur joint les cookies d'un site à **toutes** les requêtes vers ce site, y compris celles qu'une **autre** page déclenche. Un formulaire caché sur un site piégé, envoyé automatiquement, part donc vers le portail **avec la session de la victime** : c'est le **[[CSRF]]** (*cross-site request forgery*).\n\n**Schéma : la victime, connectée au portail, visite un site piégé.**\n\n```text\n\n SITE PIÉGÉ\n formulaire caché :\n POST portail/adresse\n adresse=entrepôt pirate\n        │ envoyé tout seul\n        ▼\n NAVIGATEUR DE LA VICTIME\n joint le cookie du portail\n        │\n        ▼\n PORTAIL\n « requête authentifiée »,\n l'adresse est changée\n```\n\nL'attaquant ne lit pas la réponse : il ne vole pas de données, il fait **agir** la victime. Sur le portail, changer l'adresse de livraison d'un colis de valeur suffit à le détourner.\n\n### Les défenses\n\n1. **[[SameSite]]** : un cookie `SameSite=Lax` n'est pas joint aux requêtes `POST` venues d'un autre site ; `Strict` ne l'est à aucune. Certains navigateurs (Chrome, Edge) appliquent `Lax` par défaut à un cookie qui ne dit rien, pas tous : on le pose donc explicitement. Attention : `Lax` laisse passer les `GET` de navigation, donc **une requête `GET` ne doit jamais modifier quoi que ce soit**.\n2. **Un jeton anti-CSRF** : une valeur aléatoire liée à la session, placée dans chaque formulaire ou envoyée dans un en-tête, que le site piégé ne peut pas connaître. Les cadriciels le fournissent : il suffit de ne pas le désactiver.\n3. **Vérifier l'origine** : refuser une requête qui modifie quelque chose si son en-tête `Origin` (ou `Sec-Fetch-Site`) indique un autre site.\n4. Pour les opérations sensibles (changer d'adresse e-mail ou de mot de passe), **redemander une preuve** : mot de passe actuel ou second facteur.\n\nUne API qui n'accepte que du JSON avec un jeton dans l'en-tête `Authorization`, et pas de cookie, n'est pas exposée au CSRF : un site piégé ne peut pas ajouter cet en-tête. Elle l'est de nouveau si elle accepte aussi un formulaire classique, ou si sa configuration CORS est trop permissive (module 4)."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Le navigateur joint les cookies aux requêtes déclenchées par d'autres sites : la victime agit sans le savoir.\n- SameSite=Lax ou Strict, et jamais de modification par une requête GET.\n- Jeton anti-CSRF du cadriciel, vérification de l'en-tête Origin.\n- Redemander une preuve pour les opérations sensibles."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-csrf"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "le-controle-d-acces",
+          "type": "lecon",
+          "titre": "Le contrôle d'accès",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Le **[[contrôle d'accès]]** décide si **cet** utilisateur peut faire **cette** action sur **cet** objet. C'est la faille la plus fréquente des applications web, et elle ne se voit pas dans l'interface : tout semble normal tant qu'on n'essaie pas l'adresse d'à côté.\n\n### Les formes les plus courantes\n\n| Faille | Exemple sur le portail |\n|---|---|\n| **Accès direct à l'objet d'un autre** ([[IDOR]]) | `GET /api/colis/48214` renvoie le colis d'un autre destinataire, avec son nom, son adresse et son téléphone : le serveur vérifie qu'on est connecté, pas que le colis est le sien |\n| **Fonction réservée accessible** | Un destinataire appelle `/api/admin/exports` parce que l'adresse figure dans le JavaScript du portail |\n| **[[Assignation de masse]]** | `PUT /api/compte` avec `{\"telephone\": \"…\", \"role\": \"admin\"}` : le serveur enregistre tous les champs reçus, y compris celui qui n'était pas dans le formulaire |\n| **Contrôle dans l'interface seulement** | Le bouton « Annuler la livraison » est masqué pour les colis déjà partis, mais la route l'accepte |\n| **Confiance dans un paramètre** | `?role=agent` ou un cookie `admin=false` que le client peut modifier |\n\nL'OWASP appelle la première **BOLA** (*Broken Object Level Authorization*) dans son Top 10 des API, où elle est en tête : une API expose des identifiants à chaque réponse, et il suffit de les incrémenter.\n\n### Les règles\n\n- **Vérifier à chaque requête, côté serveur**, l'action **et** l'objet : « ce colis appartient-il au compte connecté ? ». Le plus sûr est de l'écrire dans la requête elle-même : `WHERE id = $1 AND destinataire_id = $2`.\n- **Refuser par défaut** : une route sans règle est fermée.\n- **Centraliser** la règle (un intergiciel, une politique par type d'objet) plutôt que de la recopier dans chaque route : on oublie toujours une copie.\n- **N'accepter que les champs attendus** : une liste d'autorisation des champs modifiables par l'utilisateur ; le rôle ne se change que par une route d'administration.\n- **Ne renvoyer que le nécessaire** : pas de `SELECT *` renvoyé tel quel ; un destinataire n'a pas besoin du coût de transport ni de l'identifiant interne du livreur.\n- Des identifiants **imprévisibles** (UUID) compliquent l'énumération, mais **ne remplacent pas** la vérification : un identifiant finit toujours par circuler.\n- **Tester avec deux comptes** : chaque route, appelée avec le compte A sur un objet du compte B, doit répondre 403 ou 404. Ce test s'automatise."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Hugo a créé deux comptes de test, Alice et Bruno, sur la préproduction. Avant le test d'intrusion, Léa lui demande de rejouer toutes les routes de l'API du portail avec le compte d'Alice sur les colis de Bruno. Le résultat est dans le travail pratique qui suit."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Cet utilisateur, cette action, cet objet : vérifié côté serveur, à chaque requête.\n- IDOR (BOLA) : la faille la plus courante ; la règle va dans la requête (AND destinataire_id = …).\n- Liste d'autorisation des champs modifiables contre l'assignation de masse.\n- Ne renvoyer que le nécessaire ; des UUID ne remplacent pas la vérification.\n- Tester chaque route avec deux comptes, et l'automatiser."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-autorisation",
+                "owasp-api-top10"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-tester-le-controle-d-acces",
+          "type": "pratique",
+          "titre": "TP : tester les sessions et le contrôle d'accès avec deux comptes",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **lire des échanges HTTP** pour y repérer les failles de session, de CSRF et de contrôle d'accès, **juger leur gravité**, et proposer pour chacune une **correction** et un **test automatisé** qui empêche son retour.",
+          "environnement": "- Un éditeur de texte.\n- `echanges-http.txt` : les requêtes et réponses capturées par Hugo sur la préproduction, avec les comptes de test d'Alice et de Bruno.\n- `portail/routes/compte.js` : le code des routes concernées.\n- Les noms, adresses et téléphones sont fictifs.",
+          "fichiers": [
+            {
+              "nom": "echanges-http.txt",
+              "langage": "texte",
+              "description": "Les échanges capturés avec les deux comptes de test.",
+              "contenu": "# echanges-http.txt - preproduction du portail, comptes de test d'Alice et de Bruno\n# Capture faite par Hugo Perrin le 9 decembre 2026 (extraits, en-tetes raccourcis).\n# Les colis 48213 et 48215 sont a Alice ; le colis 48214 est a Bruno.\n\n### 1. Premiere visite, puis connexion d'Alice\nGET / HTTP/1.1\nHost: preprod.portail.logivia.example\n\nHTTP/1.1 200 OK\nSet-Cookie: sid=s7Kq2vXw9LmA4pTzR8nB1cYe; Path=/\n\nPOST /connexion HTTP/1.1\nCookie: sid=s7Kq2vXw9LmA4pTzR8nB1cYe\nContent-Type: application/x-www-form-urlencoded\n\nemail=alice%40exemple.example&mot_de_passe=********\n\nHTTP/1.1 302 Found\nLocation: /mes-colis\n\n### 2. Alice consulte son colis, puis celui d'a cote\nGET /api/colis/48213 HTTP/1.1\nCookie: sid=s7Kq2vXw9LmA4pTzR8nB1cYe\n\nHTTP/1.1 200 OK\n{\"id\":48213,\"numero\":\"LGV48213\",\"destinataire\":\"Alice Martin\",\"adresse\":\"4 rue des Lilas, 71000 Macon\",\"telephone\":\"06 00 00 00 01\",\"statut\":\"en livraison\",\"cout_transport\":7.42,\"livreur_id\":118}\n\nGET /api/colis/48214 HTTP/1.1\nCookie: sid=s7Kq2vXw9LmA4pTzR8nB1cYe\n\nHTTP/1.1 200 OK\n{\"id\":48214,\"numero\":\"LGV48214\",\"destinataire\":\"Bruno Petit\",\"adresse\":\"12 avenue Foch, 69006 Lyon\",\"telephone\":\"06 00 00 00 02\",\"statut\":\"en entrepot\",\"cout_transport\":9.10,\"livreur_id\":131}\n\n### 3. Alice tente l'export reserve au service client\nGET /api/admin/exports HTTP/1.1\nCookie: sid=s7Kq2vXw9LmA4pTzR8nB1cYe\n\nHTTP/1.1 403 Forbidden\n\n### 4. Alice modifie son telephone, avec un champ en plus\nPUT /api/compte HTTP/1.1\nCookie: sid=s7Kq2vXw9LmA4pTzR8nB1cYe\nContent-Type: application/json\n\n{\"telephone\":\"06 00 00 00 03\",\"role\":\"agent\"}\n\nHTTP/1.1 200 OK\n{\"id\":2051,\"email\":\"alice@exemple.example\",\"telephone\":\"06 00 00 00 03\",\"role\":\"agent\"}\n\n### 5. Changement d'adresse de livraison (formulaire du portail)\nPOST /colis/48215/adresse HTTP/1.1\nCookie: sid=s7Kq2vXw9LmA4pTzR8nB1cYe\nOrigin: https://preprod.portail.logivia.example\nContent-Type: application/x-www-form-urlencoded\n\nadresse=4+rue+des+Lilas%2C+71000+Macon\n\nHTTP/1.1 302 Found\nLocation: /mes-colis\n# Le formulaire ne contient aucun champ cache ; la meme requete envoyee\n# avec \"Origin: https://site-quelconque.example\" recoit aussi 302 Found.\n\n### 6. Deconnexion, puis reutilisation de l'ancien cookie\nPOST /deconnexion HTTP/1.1\nCookie: sid=s7Kq2vXw9LmA4pTzR8nB1cYe\n\nHTTP/1.1 302 Found\nSet-Cookie: sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT\nLocation: /\n\nGET /api/compte HTTP/1.1\nCookie: sid=s7Kq2vXw9LmA4pTzR8nB1cYe\n\nHTTP/1.1 200 OK\n{\"id\":2051,\"email\":\"alice@exemple.example\",\"telephone\":\"06 00 00 00 03\",\"role\":\"agent\"}\n"
+            },
+            {
+              "nom": "portail/routes/compte.js",
+              "langage": "texte",
+              "description": "Les routes du compte et des colis.",
+              "contenu": "// routes/compte.js - portail (Logivia, fictif), extrait\napp.get('/api/colis/:id', exigerConnexion, async (req, res) => {\n  const { rows } = await db.query('SELECT * FROM colis WHERE id = $1', [req.params.id]);\n  if (rows.length === 0) return res.sendStatus(404);\n  res.json(rows[0]);\n});\n\napp.put('/api/compte', exigerConnexion, async (req, res) => {\n  const compte = await Compte.findByPk(req.session.compteId);\n  await compte.update(req.body);\n  res.json(compte);\n});\n\napp.get('/api/admin/exports', exigerConnexion, exigerRole('service-client'), exporterColis);\n\napp.post('/deconnexion', (req, res) => {\n  res.clearCookie('sid');\n  res.redirect('/');\n});\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Relever les constats",
+              "markdown": "Lisez les six échanges. Pour chacun, dites ce qui est **normal** et ce qui ne l'est pas. Regardez aussi les attributs des cookies.",
+              "resultat": "Six constats : le cookie `sid` n'a ni `Secure`, ni `HttpOnly`, ni `SameSite` (échange 1) ; l'identifiant ne change pas à la connexion, donc fixation de session possible (1) ; Alice lit le colis de Bruno, un IDOR (2) ; la réponse contient des champs inutiles au destinataire, `cout_transport` et `livreur_id` (2) ; Alice devient `agent` par assignation de masse (4) ; le changement d'adresse n'a ni jeton anti-CSRF ni vérification de l'origine (5) ; l'ancien cookie reste valable après la déconnexion (6). L'échange 3 est **correct** : la fonction réservée est bien protégée."
+            },
+            {
+              "titre": "Juger la gravité",
+              "markdown": "Classez les constats du plus grave au moins grave, en vous demandant : qui peut l'exploiter, avec quel effort, pour quel effet ?",
+              "resultat": "En tête, l'IDOR (n'importe quel destinataire connecté énumère les numéros et lit les coordonnées de tous : fuite massive de données personnelles) et l'assignation de masse (un destinataire prend le rôle d'agent du service client). Puis le CSRF (détournement d'un colis par un site piégé), la session non détruite et la fixation (prise de session), les attributs du cookie, et enfin les champs en trop."
+            },
+            {
+              "titre": "Corriger le code",
+              "markdown": "Dans `compte.js`, proposez la correction de chaque route, et la configuration de session et de cookie.",
+              "resultat": "Une requête qui filtre sur le propriétaire et une liste de colonnes, une liste d'autorisation des champs modifiables, la destruction de la session à la déconnexion, la régénération à la connexion, les attributs du cookie, et la protection CSRF du cadriciel."
+            },
+            {
+              "titre": "Écrire les tests",
+              "markdown": "Décrivez les tests automatisés qui rejoueront ces échanges à chaque version.",
+              "resultat": "Pour chaque route qui prend un identifiant : le compte A sur un objet du compte B doit recevoir 404. Un `PUT /api/compte` avec `role` ne doit pas le changer. Un `POST` sans jeton ou d'une autre origine doit recevoir 403. Après déconnexion, l'ancien cookie doit recevoir 401. Après connexion, l'identifiant doit avoir changé."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai repéré l'IDOR et l'assignation de masse, et je les ai classés en tête"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai repéré la fixation de session, la session non détruite et les attributs manquants du cookie"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai repéré l'absence de protection CSRF sur le changement d'adresse"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai noté que l'échange 3 est correct"
+            },
+            {
+              "id": "v5",
+              "texte": "Ma correction de /api/colis/:id vérifie le propriétaire dans la requête elle-même"
+            },
+            {
+              "id": "v6",
+              "texte": "J'ai prévu un test automatisé avec deux comptes"
+            }
+          ],
+          "solution": {
+            "titre": "Les corrections",
+            "markdown": "```js\napp.get('/api/colis/:id', exigerConnexion, async (req, res) => {\n  const { rows } = await db.query(\n    'SELECT id, numero, destinataire, adresse, telephone, statut FROM colis WHERE id = $1 AND destinataire_id = $2',\n    [req.params.id, req.session.compteId]);\n  if (rows.length === 0) return res.sendStatus(404); // pas de 403 : ne pas confirmer que le colis existe\n  res.json(rows[0]);\n});\n\nconst CHAMPS_MODIFIABLES = ['telephone', 'adresse_preferee'];\napp.put('/api/compte', exigerConnexion, async (req, res) => {\n  const compte = await Compte.findByPk(req.session.compteId);\n  await compte.update(req.body, { fields: CHAMPS_MODIFIABLES });\n  res.json({ id: compte.id, email: compte.email, telephone: compte.telephone });\n});\n\napp.post('/deconnexion', (req, res) => {\n  req.session.destroy(() => { res.clearCookie('__Host-sid'); res.redirect('/'); });\n});\n\n// À la connexion, après vérification du mot de passe :\nreq.session.regenerate(() => { req.session.compteId = compte.id; res.redirect('/mes-colis'); });\n\n// Configuration de la session :\napp.use(session({ name: '__Host-sid', secret: process.env.SESSION_SECRET, cookie: {\n  secure: true, httpOnly: true, sameSite: 'lax', path: '/', maxAge: 30 * 60 * 1000 }, rolling: true }));\n```\n\nEt pour le changement d'adresse : activer la protection CSRF du cadriciel (un jeton caché dans le formulaire), refuser les requêtes dont l'en-tête `Origin` n'est pas celui du portail, et, pour un colis déjà en livraison, redemander une confirmation.\n\n**Remarques :**\n\n- Répondre **404** plutôt que 403 sur l'objet d'un autre ne dit pas à l'attaquant que le numéro existe.\n- Le compte d'Alice est resté `agent` en préproduction : il faut le remettre `destinataire`, et vérifier en production qu'aucun compte n'a changé de rôle de cette façon (journal des modifications de compte).\n- L'IDOR existe peut-être sur d'autres routes (`/api/colis/:id/etiquette`, `/api/colis/:id/photos`) : la règle doit être centralisée, par exemple un intergiciel `chargerColisDuCompte` utilisé par toutes les routes qui prennent un colis.\n- Le test avec deux comptes, automatisé, est ce qui empêche la faille de revenir à la prochaine route ajoutée."
+          },
+          "nettoyage": "Rien à remettre en état : les échanges, le code et les comptes sont fictifs.",
+          "references": [
+            "owasp-sessions",
+            "owasp-csrf",
+            "owasp-autorisation"
+          ]
+        },
+        {
+          "id": "fiches-w3",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Identifiant de session",
+              "verso": "128 bits d'aléa au moins, renouvelé à la connexion, expirant, détruit côté serveur à la déconnexion."
+            },
+            {
+              "recto": "Fixation de session",
+              "verso": "L'attaquant impose son identifiant avant la connexion ; parade : le renouveler à la connexion."
+            },
+            {
+              "recto": "Cookie de session",
+              "verso": "Secure, HttpOnly, SameSite, préfixe __Host-, sans Domain."
+            },
+            {
+              "recto": "CSRF",
+              "verso": "Un autre site fait envoyer une requête au portail avec les cookies de la victime."
+            },
+            {
+              "recto": "Contre le CSRF",
+              "verso": "SameSite, jeton anti-CSRF, vérification de Origin, pas de modification par GET."
+            },
+            {
+              "recto": "IDOR (BOLA)",
+              "verso": "Lire l'objet d'un autre en changeant l'identifiant ; vérifier le propriétaire dans la requête."
+            },
+            {
+              "recto": "Assignation de masse",
+              "verso": "Le serveur enregistre tous les champs reçus ; liste d'autorisation des champs."
+            },
+            {
+              "recto": "Test à deux comptes",
+              "verso": "Le compte A sur l'objet du compte B : 404, à chaque route, automatisé."
+            }
+          ]
+        },
+        {
+          "id": "quiz-w3",
+          "type": "quiz",
+          "titre": "Quiz du module 3",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Pourquoi renouveler l'identifiant de session au moment de la connexion ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour empêcher la fixation de session : un identifiant connu de l'attaquant avant la connexion devient inutile"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour accélérer le site"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour libérer de la mémoire"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile si le cookie est Secure"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il change aussi à chaque changement de privilèges.",
+              "references": [
+                "owasp-sessions"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Que garantit l'attribut HttpOnly d'un cookie ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un script de la page ne peut pas le lire"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il ne part que sur HTTPS"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il n'est pas envoyé par les autres sites"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il est chiffré"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est Secure qui le réserve à HTTPS, SameSite qui le retient pour les autres sites."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Effacer le cookie dans le navigateur suffit pour déconnecter l'utilisateur.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Une copie volée resterait valable : la session doit être détruite sur le serveur."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'une attaque CSRF fait faire à la victime ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une action sur le portail, avec sa session, sans qu'elle le sache"
+                },
+                {
+                  "id": "b",
+                  "texte": "Lire ses données depuis le site piégé"
+                },
+                {
+                  "id": "c",
+                  "texte": "Donner son mot de passe"
+                },
+                {
+                  "id": "d",
+                  "texte": "Installer un logiciel"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "L'attaquant ne lit pas la réponse : il fait agir."
+            },
+            {
+              "id": "q5",
+              "type": "choix_multiple",
+              "enonce": "Lesquelles protègent contre le CSRF ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un cookie SameSite=Lax ou Strict"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un jeton anti-CSRF lié à la session"
+                },
+                {
+                  "id": "c",
+                  "texte": "La vérification de l'en-tête Origin"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un cookie HttpOnly"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "HttpOnly protège du vol par un script, pas de l'envoi par un autre site.",
+              "references": [
+                "owasp-csrf"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Avec SameSite=Lax, pourquoi une requête GET ne doit-elle jamais modifier de données ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Lax laisse passer les GET de navigation venus d'un autre site"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les GET ne sont pas chiffrés"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les GET sont plus lents"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est qu'une convention sans effet sur la sécurité"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un simple lien sur un site piégé déclencherait la modification."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "GET /api/colis/48214 renvoie le colis d'un autre destinataire. Quelle est la meilleure correction ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Filtrer sur le propriétaire dans la requête : WHERE id = $1 AND destinataire_id = $2"
+                },
+                {
+                  "id": "b",
+                  "texte": "Remplacer les numéros par des UUID"
+                },
+                {
+                  "id": "c",
+                  "texte": "Masquer le lien dans l'interface"
+                },
+                {
+                  "id": "d",
+                  "texte": "Vérifier seulement que l'utilisateur est connecté"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les UUID compliquent l'énumération mais ne remplacent pas la vérification.",
+              "references": [
+                "owasp-autorisation"
+              ]
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "PUT /api/compte accepte un champ « role » qui n'est pas dans le formulaire. Comment s'appelle cette faille ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Assignation de masse"
+                },
+                {
+                  "id": "b",
+                  "texte": "Injection SQL"
+                },
+                {
+                  "id": "c",
+                  "texte": "Fixation de session"
+                },
+                {
+                  "id": "d",
+                  "texte": "CSRF"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Parade : une liste d'autorisation des champs modifiables."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Une API qui n'accepte qu'un jeton dans l'en-tête Authorization, sans cookie, n'est pas exposée au CSRF classique.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Un site piégé ne peut pas ajouter cet en-tête à une requête."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi répondre 404 plutôt que 403 quand un utilisateur demande le colis d'un autre ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour ne pas confirmer que le numéro existe"
+                },
+                {
+                  "id": "b",
+                  "texte": "Parce que 403 est réservé aux administrateurs"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que 404 est plus rapide"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il n'y a aucune différence"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un 403 dit « ce colis existe, mais pas pour vous » : c'est déjà une information.",
+              "references": [
+                "owasp-api-top10"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w4-serveur-dependances-configuration",
+      "titre": "SSRF, dépendances et configuration",
+      "resume": "Quand le serveur va chercher une adresse : la SSRF et ses défenses. Les dépendances : fichier de verrouillage, SBOM, tri des alertes, typosquattage et autres pièges de la chaîne d'approvisionnement. La configuration : erreurs, bannières, fichiers exposés, en-têtes de sécurité et CORS. TP : trier les alertes de dépendances et auditer la configuration. Une alerte un vendredi soir.",
+      "objectifs": [
+        "Repérer une fonction exposée à la SSRF et choisir ses défenses",
+        "Trier des alertes de dépendances selon l'exploitation, l'atteignabilité et la gravité",
+        "Reconnaître les pièges de la chaîne d'approvisionnement logicielle",
+        "Auditer la configuration HTTP d'une application et ses en-têtes de sécurité"
+      ],
+      "dureeEstimeeMinutes": 68,
+      "activites": [
+        {
+          "id": "la-falsification-cote-serveur",
+          "type": "lecon",
+          "titre": "Quand le serveur va chercher une adresse (SSRF)",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Les entreprises clientes de Logivia pourront bientôt personnaliser leur espace du portail en indiquant **l'adresse de leur logo** : le serveur télécharge l'image et la redimensionne. Une fonction anodine, qui fait du serveur un **intermédiaire** : il envoie des requêtes vers l'adresse qu'on lui donne, **depuis l'intérieur** du réseau.\n\nC'est la **[[SSRF]]** (*server-side request forgery*). En donnant une autre adresse qu'une image, un attaquant fait atteindre au serveur ce que lui ne peut pas atteindre :\n\n- **les services internes** : `http://wms.logivia.example/admin`, l'outil de gestion de l'entrepôt, qui n'est pas exposé sur Internet et ne demande pas de mot de passe aux machines du réseau interne ;\n- **le service de métadonnées** d'un fournisseur de cloud, `http://169.254.169.254/`, qui donne à la machine ses identifiants temporaires : les récupérer, c'est agir dans le compte cloud avec les droits du serveur ;\n- **les ports** des machines internes, pour cartographier le réseau à partir des temps de réponse.\n\nLa même faille se cache dans d'autres fonctions : les **webhooks** (« prévenez-moi à cette adresse »), l'aperçu d'un lien, l'import d'un fichier par son adresse, la génération d'un PDF à partir d'une page HTML qui charge ses images, ou un fichier XML qui référence une entité externe (XXE).\n\n### Les défenses\n\n1. **Ne pas aller chercher** quand on peut l'éviter : le client **envoie** son logo au lieu de donner une adresse.\n2. Sinon, une **liste d'autorisation** de domaines ou d'adresses, quand elle est possible (les webhooks d'un partenaire connu).\n3. Sinon, **résoudre le nom, puis vérifier l'adresse obtenue** : refuser les adresses privées (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), locales (127.0.0.0/8, ::1), de liaison locale (169.254.0.0/16) ; puis se connecter **à cette adresse vérifiée**, pas au nom (sinon le DNS peut répondre autre chose entre la vérification et la connexion).\n4. **Ne pas suivre les redirections**, ou revérifier chaque destination : une adresse externe autorisée peut rediriger vers l'intérieur.\n5. N'accepter que `https:` (ni `file:`, ni `gopher:`, ni `ftp:`), limiter la taille et la durée, vérifier que la réponse est bien une image, et ne jamais renvoyer la réponse brute ou le message d'erreur à l'utilisateur.\n6. En défense en profondeur, côté réseau : le serveur qui télécharge n'a **pas d'accès sortant** vers le réseau interne, et le service de métadonnées exige un jeton de session (IMDSv2 chez AWS, par exemple).\n\nUn filtre sur le **texte** de l'adresse (refuser « 127.0.0.1 » ou « localhost ») se contourne : `http://2130706433/`, `http://0x7f.1/` ou un nom de domaine qui pointe vers 127.0.0.1 désignent la même machine. C'est l'**adresse résolue** qu'il faut vérifier."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- SSRF : le serveur envoie une requête vers l'adresse fournie, depuis l'intérieur du réseau.\n- Cibles : services internes, métadonnées du cloud, cartographie du réseau.\n- Éviter d'aller chercher ; sinon liste d'autorisation ; sinon vérifier l'adresse résolue et s'y connecter.\n- Pas de redirection suivie, https seulement, pas d'accès sortant vers l'intérieur."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-ssrf"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "les-dependances",
+          "type": "lecon",
+          "titre": "Dépendances et chaîne d'approvisionnement",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Le code écrit par Léa représente moins d'un dixième de ce qui tourne dans le portail : le reste, ce sont les **dépendances**, et les dépendances de ces dépendances, plus d'un millier de paquets en tout. Chacune peut avoir une vulnérabilité, être abandonnée, ou être **piégée**.\n\n### Connaître ce qu'on utilise\n\n- Un **fichier de verrouillage** (`package-lock.json`, `poetry.lock`, `go.sum`) fige la version exacte et l'empreinte de chaque paquet : la construction est reproductible, et un paquet modifié après coup est refusé.\n- Un **[[SBOM]]** (*Software Bill of Materials*, nomenclature logicielle) liste tous les composants d'une version livrée, dans un format standard (CycloneDX, SPDX). Le jour où une faille est annoncée, on sait en quelques minutes **quelles applications** sont concernées. Le règlement européen sur la cyberrésilience (CRA) l'exige des fabricants de produits numériques.\n\n### Surveiller les vulnérabilités\n\nL'**[[analyse de composition logicielle]]** (SCA) compare les dépendances aux bases de vulnérabilités publiques : `npm audit`, OWASP Dependency-Check, Trivy, les alertes des forges (Dependabot, Renovate). Elle produit vite des dizaines d'alertes ; les traiter toutes au même rang, c'est n'en traiter aucune. Pour trier :\n\n1. **Exploitée activement ?** Le catalogue KEV de la CISA et les alertes du CERT-FR listent les vulnérabilités exploitées : elles passent devant tout.\n2. **Atteignable ?** Le code vulnérable est-il appelé, et par une entrée qu'un attaquant contrôle ? Une faille dans un outil de test qui ne tourne que dans l'intégration continue n'expose pas le portail.\n3. **Gravité** (score CVSS) et **exposition** de l'application (Internet ou réseau interne).\n4. **Correctif disponible ?** Sinon : contournement, désactivation de la fonction, ou remplacement du paquet.\n\n### Les pièges de la chaîne d'approvisionnement\n\n- **Typosquattage** : un paquet malveillant porte un nom presque identique à un paquet connu (`expresss`, `lodahs`). Une faute de frappe dans un fichier de dépendances suffit.\n- **Confusion de dépendances** : un paquet public porte le même nom qu'un paquet interne, avec un numéro de version plus élevé, et l'outil de construction le préfère.\n- **Mainteneur compromis** : un paquet légitime reçoit une version piégée (vol du compte du mainteneur, reprise d'un paquet abandonné).\n- **Scripts d'installation** : un paquet exécute du code dès son installation, sur le poste du développeur et dans l'intégration continue, là où sont les secrets.\n\nLes parades : vérifier tout nouveau paquet (popularité, mainteneurs, activité), le fichier de verrouillage toujours versionné et utilisé (`npm ci`), un dépôt de paquets interne qui fait office de mandataire, les noms internes réservés sous un espace de noms, les scripts d'installation désactivés quand c'est possible, et des mises à jour **régulières** plutôt qu'un rattrapage tous les deux ans."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Log4Shell, ou pourquoi on veut un SBOM",
+              "markdown": "En décembre 2021, une vulnérabilité de la bibliothèque de journalisation Java Log4j permettait d'exécuter du code à distance en faisant simplement **journaliser** une chaîne choisie (un en-tête `User-Agent`, un pseudonyme dans un jeu). Elle était présente dans des milliers de produits, souvent comme dépendance d'une dépendance. Les organisations qui avaient une nomenclature de leurs logiciels ont su en quelques heures où chercher ; les autres ont passé des semaines à inventorier. L'exploitation massive a commencé dans les jours qui ont suivi l'annonce.",
+              "references": [
+                "cisa-kev"
+              ]
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Les dépendances sont l'essentiel du code : fichier de verrouillage, SBOM.\n- Trier les alertes : exploitée activement, atteignable, gravité et exposition, correctif.\n- Typosquattage, confusion de dépendances, mainteneur compromis, scripts d'installation.\n- Vérifier les nouveaux paquets, mettre à jour régulièrement."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-dependances",
+                "cyclonedx",
+                "cisa-kev"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "configuration-et-en-tetes",
+          "type": "lecon",
+          "titre": "Configuration et en-têtes de sécurité",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "La catégorie « mauvaise configuration » est deuxième du Top 10 2025 : rien à voir avec le code, tout avec ce qu'on a laissé par défaut.\n\n### Les erreurs de configuration fréquentes\n\n- **Messages d'erreur détaillés** en production : pile d'appels, requête SQL, version du cadriciel.\n- **Bannières** qui annoncent les versions : `Server: nginx/1.18.0`, `X-Powered-By: Express`. Les masquer ne corrige rien, mais n'aide pas l'attaquant à choisir ses failles.\n- **Fichiers exposés** : le dossier `.git` publié avec le site (tout le code, et son historique, se télécharge), des sauvegardes (`.bak`, `.zip`), un `.env`.\n- **Consoles et routes de diagnostic** ouvertes : console d'administration du cadriciel, page de statut, documentation interactive de l'API en production.\n- **Comptes et mots de passe par défaut**, fonctions d'exemple laissées en place.\n- **Listage des répertoires** activé sur le serveur web.\n\n### Les en-têtes de sécurité\n\n| En-tête | Rôle | Valeur courante |\n|---|---|---|\n| `Content-Security-Policy` | Sources de scripts, de styles, d'images admises ; défense en profondeur contre le XSS | `default-src 'self'; frame-ancestors 'none'` et plus |\n| `Strict-Transport-Security` | HTTPS imposé (formation « Cryptographie appliquée ») | `max-age=63072000` |\n| `X-Content-Type-Options` | Le navigateur respecte le type annoncé, ne le devine pas | `nosniff` |\n| `frame-ancestors` (dans la CSP) ou `X-Frame-Options` | Interdit d'afficher le site dans un cadre d'un autre site (*clickjacking*) | `'none'` ou `DENY` |\n| `Referrer-Policy` | Limite ce que l'adresse précédente révèle au site suivant | `strict-origin-when-cross-origin` |\n| `Cache-Control` sur les pages privées | Pas de copie d'une page de compte dans un cache partagé | `no-store` |\n\n### CORS : une ouverture, pas une protection\n\nPar défaut, un script d'un autre site **ne peut pas lire** les réponses du portail (politique de même origine). Le **[[CORS]]** (*Cross-Origin Resource Sharing*) permet au serveur d'**ouvrir** cette lecture à des sites désignés. L'erreur classique : renvoyer dans `Access-Control-Allow-Origin` **l'origine reçue, quelle qu'elle soit**, avec `Access-Control-Allow-Credentials: true`. N'importe quel site visité par un destinataire connecté peut alors lire ses données sur le portail. La bonne configuration : une **liste fixe** d'origines autorisées, et pas de CORS du tout quand le front et l'API ont la même origine."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Le front du portail et son API partagent le même domaine : aucun CORS n'est nécessaire. Pourtant, une ligne ajoutée pendant un essai avec une application mobile l'a ouvert à toutes les origines, et personne ne l'a retirée. Vous la retrouverez dans le travail pratique."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Pas d'erreurs détaillées, de bannières bavardes, de .git ni de consoles exposés en production.\n- En-têtes : CSP, HSTS, nosniff, frame-ancestors, Referrer-Policy, no-store sur les pages privées.\n- CORS ouvre la lecture à d'autres sites : liste fixe d'origines, jamais l'origine reçue avec les cookies."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-entetes",
+                "anssi-sites-web"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-auditer-dependances-et-configuration",
+          "type": "pratique",
+          "titre": "TP : trier les alertes de dépendances et auditer la configuration",
+          "dureeEstimeeMinutes": 18,
+          "objectif": "À la fin de ce TP, vous saurez **trier les alertes** d'une analyse de composition logicielle selon l'exploitation, l'atteignabilité et la gravité, **repérer un paquet suspect** dans un fichier de dépendances, et **auditer la configuration** HTTP d'une application à partir de quelques requêtes.",
+          "environnement": "- Un éditeur de texte.\n- `portail/package.json` : les dépendances du portail.\n- `analyse-dependances.json` : le résultat de l'analyse de composition logicielle. Les paquets et les avis sont **fictifs**.\n- `requetes-curl.txt` : quatre requêtes envoyées par Léa à la préproduction, et leurs réponses.\n- Le serveur de rapport de `outil-tests-e2e` ne tourne que dans l'intégration continue, sur un réseau isolé.",
+          "fichiers": [
+            {
+              "nom": "portail/package.json",
+              "langage": "json",
+              "description": "Les dépendances du portail.",
+              "contenu": "{\n  \"name\": \"portail-logivia\",\n  \"version\": \"2.4.0\",\n  \"private\": true,\n  \"scripts\": {\n    \"start\": \"node server.js\",\n    \"test\": \"outil-tests-e2e run\"\n  },\n  \"dependencies\": {\n    \"express\": \"^4.21.2\",\n    \"expresss\": \"^4.18.2\",\n    \"express-session\": \"^1.18.1\",\n    \"analyseur-xml\": \"^2.3.1\",\n    \"redim-images\": \"1.8.0\",\n    \"format-dates\": \"1.2.0\",\n    \"pg\": \"^8.13.1\"\n  },\n  \"devDependencies\": {\n    \"outil-tests-e2e\": \"4.1.0\"\n  }\n}\n"
+            },
+            {
+              "nom": "analyse-dependances.json",
+              "langage": "json",
+              "description": "Le résultat de l'analyse de composition logicielle.",
+              "contenu": "{\n  \"outil\": \"analyse de composition logicielle (sortie simplifiee)\",\n  \"projet\": \"portail-logivia 2.4.0\",\n  \"date\": \"2026-12-10\",\n  \"remarque\": \"Paquets et avis fictifs, crees pour la formation.\",\n  \"alertes\": [\n    {\n      \"paquet\": \"outil-tests-e2e\",\n      \"version\": \"4.1.0\",\n      \"type\": \"devDependency\",\n      \"avis\": \"AVIS-2026-0388\",\n      \"gravite\": \"critique\",\n      \"cvss\": 9.8,\n      \"description\": \"Execution de code a distance via le serveur de rapport de tests, s'il est expose sur le reseau\",\n      \"corrigeEn\": \"4.1.3\",\n      \"exploitationConnue\": false\n    },\n    {\n      \"paquet\": \"analyseur-xml\",\n      \"version\": \"2.3.1\",\n      \"type\": \"dependency\",\n      \"avis\": \"AVIS-2026-0412\",\n      \"gravite\": \"elevee\",\n      \"cvss\": 8.6,\n      \"description\": \"Entites externes XML (XXE) : lecture de fichiers locaux et requetes vers des adresses internes\",\n      \"corrigeEn\": \"2.3.4\",\n      \"exploitationConnue\": true,\n      \"utilisation\": \"Import des bordereaux XML envoyes par les partenaires transporteurs\"\n    },\n    {\n      \"paquet\": \"redim-images\",\n      \"version\": \"1.8.0\",\n      \"type\": \"dependency\",\n      \"avis\": \"AVIS-2026-0251\",\n      \"gravite\": \"elevee\",\n      \"cvss\": 7.5,\n      \"description\": \"Deni de service par une image TIFF malformee\",\n      \"corrigeEn\": \"1.8.2\",\n      \"exploitationConnue\": false,\n      \"utilisation\": \"Photos de preuve de livraison ; le portail n'accepte que JPEG et PNG, verifies avant l'appel\"\n    },\n    {\n      \"paquet\": \"format-dates\",\n      \"version\": \"1.2.0\",\n      \"type\": \"dependency\",\n      \"avis\": \"AVIS-2025-1190\",\n      \"gravite\": \"moyenne\",\n      \"cvss\": 5.3,\n      \"description\": \"Pollution de prototype par un format de date construit\",\n      \"corrigeEn\": null,\n      \"exploitationConnue\": false,\n      \"remarque\": \"Derniere version publiee en 2021 ; depot archive par son auteur\"\n    }\n  ]\n}\n"
+            },
+            {
+              "nom": "requetes-curl.txt",
+              "langage": "texte",
+              "description": "Les requêtes envoyées à la préproduction et leurs réponses.",
+              "contenu": "$ curl -sI https://preprod.portail.logivia.example/\nHTTP/2 200\nserver: nginx/1.18.0\nx-powered-by: Express\ncontent-type: text/html; charset=utf-8\nstrict-transport-security: max-age=63072000\nset-cookie: __Host-sid=Vb3…; Path=/; Secure; HttpOnly; SameSite=Lax\n\n$ curl -sI -H \"Origin: https://site-quelconque.example\" https://preprod.portail.logivia.example/api/compte\nHTTP/2 200\naccess-control-allow-origin: https://site-quelconque.example\naccess-control-allow-credentials: true\ncontent-type: application/json; charset=utf-8\n\n$ curl -s https://preprod.portail.logivia.example/.git/HEAD\nref: refs/heads/main\n\n$ curl -s https://preprod.portail.logivia.example/suivi?numero=%00\n<h1>Error</h1><pre>TypeError: Cannot read properties of undefined (reading 'statut')\n    at /srv/portail/routes/suivi.js:14:27\n    at Layer.handle [as handle_request] (/srv/portail/node_modules/express/lib/router/layer.js:95:5)</pre>\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Trier les alertes",
+              "markdown": "Classez les quatre alertes dans l'ordre où vous les traiteriez, en vous demandant pour chacune : est-elle exploitée activement ? Le code vulnérable est-il atteignable par un attaquant ? Un correctif existe-t-il ?",
+              "resultat": "D'abord `analyseur-xml` (exploitée activement, atteignable par les fichiers des partenaires, correctif disponible : à mettre à jour aujourd'hui), malgré son score inférieur à celui de `outil-tests-e2e`. Puis `format-dates` (pas de correctif, paquet abandonné : à remplacer, sans urgence extrême). Puis `redim-images` (TIFF refusé avant l'appel : peu atteignable, mise à jour dans le cycle normal) et `outil-tests-e2e` (critique mais limité à l'intégration continue isolée : mise à jour dans le cycle normal)."
+            },
+            {
+              "titre": "Inspecter les dépendances",
+              "markdown": "Relisez `package.json` comme le ferait un relecteur : un paquet vous semble-t-il suspect ? Qu'est-ce qui manque au dépôt pour que la construction soit reproductible ?",
+              "resultat": "`expresss` (trois s) ressemble à un **typosquattage** d'`express` : personne ne l'appelle dans le code, il faut le retirer, vérifier ce que ses scripts d'installation ont pu faire sur les postes et dans l'intégration continue, et changer les secrets qui s'y trouvaient. Il manque aussi un fichier de verrouillage versionné (`package-lock.json`) utilisé avec `npm ci`."
+            },
+            {
+              "titre": "Auditer la configuration",
+              "markdown": "Lisez les quatre réponses de `requetes-curl.txt`. Listez ce qui est **en trop** et ce qui **manque**.",
+              "resultat": "En trop : les versions dans `server` et `x-powered-by` ; CORS qui renvoie n'importe quelle origine **avec** les cookies (n'importe quel site lit le compte d'un destinataire connecté) ; le dossier `.git` publié ; la pile d'appels affichée. Manquent : `Content-Security-Policy` (avec `frame-ancestors`), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, et `Cache-Control: no-store` sur `/api/compte`. Le cookie et HSTS sont corrects."
+            },
+            {
+              "titre": "Écrire le plan",
+              "markdown": "Rédigez un plan court, par ordre de priorité, avec pour chaque point l'action et le responsable (Léa pour le code, Julien Roche pour le serveur web).",
+              "resultat": "Une liste d'une dizaine d'actions, qui commence par `analyseur-xml`, `expresss`, CORS et `.git`."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai placé analyseur-xml en premier, parce qu'elle est exploitée et atteignable, malgré un score plus faible"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai repéré le paquet expresss et prévu de vérifier ce qu'il a pu faire"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai repéré la configuration CORS dangereuse et le dossier .git exposé"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai listé au moins trois en-têtes manquants"
+            },
+            {
+              "id": "v5",
+              "texte": "Mon plan prévoit de remplacer format-dates, qui n'a pas de correctif"
+            }
+          ],
+          "solution": {
+            "titre": "Le plan de Léa et Julien",
+            "markdown": "| Priorité | Action | Qui |\n|---|---|---|\n| 1 | Mettre à jour `analyseur-xml` en 2.3.4 **et** désactiver les entités externes dans sa configuration ; chercher dans les journaux d'import des bordereaux des fichiers contenant `<!ENTITY` | Léa |\n| 1 | Retirer `expresss` ; examiner son contenu et ses scripts d'installation ; si du code a été exécuté, traiter comme un incident (postes et intégration continue) et changer les secrets concernés | Léa, Nadia |\n| 1 | CORS : supprimer l'en-tête, le front et l'API ayant la même origine ; sinon liste fixe d'origines | Léa |\n| 1 | Interdire `/.git` et tous les fichiers cachés dans nginx ; ne plus déployer le dossier `.git` ; vérifier qu'aucun secret n'est dans l'historique | Julien |\n| 2 | Gestionnaire d'erreurs : message générique, détail dans les journaux ; `NODE_ENV=production` | Léa |\n| 2 | En-têtes : CSP, `nosniff`, `Referrer-Policy`, `no-store` sur les réponses de compte ; masquer `server_tokens` et `x-powered-by` | Julien, Léa |\n| 2 | Versionner `package-lock.json`, construire avec `npm ci` | Léa |\n| 3 | Remplacer `format-dates` par l'API `Intl` native ou un paquet maintenu | Léa |\n| 3 | Mettre à jour `redim-images` et `outil-tests-e2e` dans le cycle normal | Léa |\n| 3 | Activer les mises à jour automatiques des dépendances (Renovate ou Dependabot) et produire un SBOM à chaque version | Léa |\n\n**Pourquoi le score CVSS ne suffit pas** : 9,8 pour un outil qui ne tourne que dans un réseau isolé pèse moins que 8,6 pour une faille exploitée, atteignable par des fichiers venus de l'extérieur. Le score mesure la gravité d'une faille dans l'absolu, pas le risque pour **votre** application."
+          },
+          "nettoyage": "Rien à remettre en état : les fichiers, les paquets et les avis sont fictifs.",
+          "references": [
+            "owasp-dependances",
+            "owasp-entetes"
+          ]
+        },
+        {
+          "id": "logivia-alerte-du-vendredi",
+          "type": "scenario",
+          "titre": "Logivia : l'alerte du vendredi soir",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Vendredi, 17 h 10. Le CERT-FR publie une alerte : une vulnérabilité critique dans le cadriciel web utilisé par de nombreuses applications Node.js permet d'exécuter du code à distance. Elle est exploitée activement depuis ce matin. Le portail de Logivia est en production pour les entreprises clientes ; vous êtes de permanence avec Léa.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Par quoi commencez-vous ?",
+              "choix": [
+                {
+                  "texte": "Chercher dans les SBOM de toutes les applications lesquelles utilisent ce cadriciel, et dans quelle version",
+                  "points": 2,
+                  "retour": "En dix minutes, vous savez que le portail et un outil interne sont concernés, et en quelles versions. Sans inventaire, la soirée commencerait par une chasse dans les dépôts.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Attendre lundi : l'équipe sera au complet",
+                  "points": 0,
+                  "retour": "Une faille exploitée activement sur une application exposée à Internet ne passe pas le week-end. Les robots balaient Internet dès les premières heures.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Mettre à jour tout de suite toutes les dépendances de toutes les applications",
+                  "points": 0,
+                  "retour": "Une mise à jour massive, sans savoir qui est concerné, un vendredi soir : le meilleur moyen de casser la production sans être sûr d'avoir corrigé.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Le correctif existe, mais les tests du portail prennent une demi-journée. Que faites-vous ce soir ?",
+              "choix": [
+                {
+                  "texte": "Appliquer une mesure de contournement (règle sur le pare-feu applicatif ou désactivation de la fonction concernée), et préparer la mise à jour pour demain matin",
+                  "points": 2,
+                  "retour": "Le risque baisse tout de suite, et la vraie correction se fait proprement. Il faut tout de même vérifier que la règle bloque bien l'attaque publiée.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Déployer le correctif sans tester",
+                  "points": 1,
+                  "retour": "Défendable face à une faille exploitée, si le correctif est petit et qu'on sait revenir en arrière vite ; mais une mesure de contournement aurait permis de tester.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Couper le portail jusqu'à lundi",
+                  "points": 1,
+                  "retour": "Sûr, mais coûteux pour les clients. C'est une option à soumettre à la direction si aucun contournement n'existe, pas un premier réflexe.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Samedi midi, le portail est corrigé. Est-ce terminé ?",
+              "choix": [
+                {
+                  "texte": "Oui, la faille est corrigée",
+                  "points": 0,
+                  "retour": "La faille était exploitée depuis vendredi matin : il reste à savoir si le portail a été touché avant la correction.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Chercher des traces d'exploitation dans les journaux depuis vendredi matin, à partir des indicateurs publiés, et prévenir Nadia de ce qu'on trouve",
+                  "points": 2,
+                  "retour": "Corriger ferme la porte ; il faut encore vérifier que personne n'est entré. La formation « Détection et supervision » y revient.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Supprimer les journaux de la semaine pour libérer de la place",
+                  "points": 0,
+                  "retour": "Ce sont justement les preuves dont on a besoin.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : inventaire, contournement, correction, et recherche de traces."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez la leçon sur les dépendances, en particulier le tri des alertes."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "fiches-w4",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "SSRF",
+              "verso": "Le serveur va chercher une adresse fournie, depuis l'intérieur : services internes, métadonnées du cloud."
+            },
+            {
+              "recto": "Contre la SSRF",
+              "verso": "Éviter ; sinon liste d'autorisation ; sinon vérifier l'adresse résolue, sans redirection."
+            },
+            {
+              "recto": "SBOM",
+              "verso": "La liste de tous les composants d'une version : savoir en minutes qui est concerné."
+            },
+            {
+              "recto": "Trier les alertes",
+              "verso": "Exploitée activement, atteignable, gravité et exposition, correctif disponible."
+            },
+            {
+              "recto": "Typosquattage",
+              "verso": "Un paquet malveillant au nom presque identique à un paquet connu."
+            },
+            {
+              "recto": "Fichier de verrouillage",
+              "verso": "Versions et empreintes figées ; npm ci."
+            },
+            {
+              "recto": "En-têtes de sécurité",
+              "verso": "CSP, HSTS, nosniff, frame-ancestors, Referrer-Policy, no-store."
+            },
+            {
+              "recto": "CORS",
+              "verso": "Ouvre la lecture à d'autres sites : liste fixe, jamais l'origine reçue avec les cookies."
+            }
+          ]
+        },
+        {
+          "id": "quiz-w4",
+          "type": "quiz",
+          "titre": "Quiz du module 4",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Le portail télécharge le logo à l'adresse fournie par le client. Quelle adresse un attaquant essaiera-t-il ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "http://169.254.169.254/, le service de métadonnées du cloud"
+                },
+                {
+                  "id": "b",
+                  "texte": "https://www.logivia.example/logo.png"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une image très lourde, pour voir"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucune, c'est sans risque"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il y trouverait les identifiants temporaires du serveur.",
+              "references": [
+                "owasp-ssrf"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Pourquoi filtrer le texte « 127.0.0.1 » dans l'adresse ne suffit-il pas contre la SSRF ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Il existe de nombreuses écritures de la même adresse, et des noms de domaine qui y mènent"
+                },
+                {
+                  "id": "b",
+                  "texte": "Parce que 127.0.0.1 est inoffensive"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que le filtre ralentit le serveur"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il suffit, si on filtre aussi « localhost »"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est l'adresse résolue qu'il faut vérifier, puis s'y connecter."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Deux alertes : CVSS 9,8 dans un outil de test isolé, CVSS 8,6 exploitée activement et atteignable. Laquelle d'abord ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La 8,6, exploitée et atteignable"
+                },
+                {
+                  "id": "b",
+                  "texte": "La 9,8, le score est plus élevé"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les deux en même temps, lundi"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucune, les scores sont trop proches"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le score mesure la faille, pas le risque pour votre application.",
+              "references": [
+                "cisa-kev"
+              ]
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "À quoi sert un SBOM le jour où une faille est annoncée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À savoir en quelques minutes quelles applications utilisent le composant, en quelle version"
+                },
+                {
+                  "id": "b",
+                  "texte": "À corriger automatiquement la faille"
+                },
+                {
+                  "id": "c",
+                  "texte": "À bloquer les attaques"
+                },
+                {
+                  "id": "d",
+                  "texte": "À rien, il sert aux juristes"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Log4Shell en a fait la démonstration.",
+              "references": [
+                "cyclonedx"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "vrai_faux",
+              "enonce": "Le paquet « expresss » à côté d'« express » dans les dépendances est probablement une faute de frappe sans conséquence.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "C'est la signature d'un typosquattage : ses scripts d'installation ont pu s'exécuter."
+            },
+            {
+              "id": "q6",
+              "type": "choix_multiple",
+              "enonce": "Quelles pratiques réduisent le risque de la chaîne d'approvisionnement ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un fichier de verrouillage versionné, et npm ci"
+                },
+                {
+                  "id": "b",
+                  "texte": "Vérifier un nouveau paquet avant de l'ajouter"
+                },
+                {
+                  "id": "c",
+                  "texte": "Des mises à jour régulières"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ne jamais mettre à jour pour ne rien casser"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Le rattrapage tous les deux ans finit toujours en urgence.",
+              "references": [
+                "owasp-dependances"
+              ]
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Un serveur renvoie Access-Control-Allow-Origin égal à l'origine reçue, avec Allow-Credentials: true. Quel risque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "N'importe quel site visité par un utilisateur connecté peut lire ses données"
+                },
+                {
+                  "id": "b",
+                  "texte": "Aucun, CORS est une protection"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le site devient plus lent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les cookies ne sont plus envoyés"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "CORS ouvre la lecture ; il faut une liste fixe d'origines.",
+              "references": [
+                "owasp-entetes"
+              ]
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Quel en-tête empêche d'afficher le site dans un cadre d'un autre site ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "frame-ancestors dans la CSP (ou X-Frame-Options)"
+                },
+                {
+                  "id": "b",
+                  "texte": "X-Content-Type-Options"
+                },
+                {
+                  "id": "c",
+                  "texte": "Referrer-Policy"
+                },
+                {
+                  "id": "d",
+                  "texte": "Strict-Transport-Security"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Protection contre le clickjacking."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Un dossier .git publié avec le site permet de télécharger le code et son historique.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Avec les secrets qui y auraient été commités."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Une faille exploitée activement est corrigée samedi. Que reste-t-il à faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Chercher des traces d'exploitation avant la correction"
+                },
+                {
+                  "id": "b",
+                  "texte": "Rien"
+                },
+                {
+                  "id": "c",
+                  "texte": "Supprimer les journaux"
+                },
+                {
+                  "id": "d",
+                  "texte": "Attendre la prochaine alerte"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Corriger ferme la porte ; il faut vérifier que personne n'est entré."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w5-developper-securise",
+      "titre": "Développer de façon sécurisée",
+      "resume": "Placer les contrôles tout au long du cycle : exigences de l'ASVS et modélisation des menaces avant le code, revue, SAST et analyse des dépendances pendant, DAST, tests automatisés et test d'intrusion sur l'application, signalements après. Journaliser, alerter et échouer proprement. Décider de l'ouverture du portail, puis la suite du cursus.",
+      "objectifs": [
+        "Mener une modélisation des menaces avec les quatre questions et STRIDE",
+        "Placer SAST, DAST, analyse des dépendances et tests dans le pipeline",
+        "Définir ce que l'application journalise, et ce qu'elle ne journalise jamais",
+        "Décider d'une mise en production à partir d'un rapport de test d'intrusion"
+      ],
+      "dureeEstimeeMinutes": 45,
+      "activites": [
+        {
+          "id": "la-securite-dans-le-cycle",
+          "type": "lecon",
+          "titre": "La sécurité dans le cycle de développement",
+          "dureeEstimeeMinutes": 13,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Corriger une injection en revue de code prend dix minutes ; la corriger après un test d'intrusion prend une journée ; la corriger après une fuite de données coûte bien plus. Le **développement sécurisé** consiste à placer des contrôles à chaque étape, pour trouver les failles le plus tôt possible.\n\n### Avant le code : exiger et modéliser\n\n- **Des exigences** : on choisit un niveau de l'ASVS, et ses exigences entrent dans les critères d'acceptation des fonctions (« la route vérifie que le colis appartient au compte connecté »).\n- **La [[modélisation des menaces]]** : pour chaque fonction importante, l'équipe se pose quatre questions simples, en une heure autour d'un schéma des flux de données :\n  1. Sur quoi travaillons-nous ?\n  2. Qu'est-ce qui peut mal tourner ?\n  3. Que faisons-nous contre ?\n  4. Avons-nous bien travaillé ?\n\nPour la deuxième question, la grille **STRIDE** aide à ne rien oublier : usurpation d'identité (*Spoofing*), altération (*Tampering*), répudiation, divulgation d'information, déni de service, élévation de privilèges (*Elevation of privilege*). C'est là qu'on trouve les failles de **conception**, celles qu'aucun outil ne voit : un changement d'adresse de livraison possible jusqu'à la dernière minute, sans confirmation, sur un colis de valeur.\n\n### Pendant le code : relire et analyser\n\n- **La revue de code** par un pair, avec quelques questions de sécurité : d'où vient cette donnée, où va-t-elle, qui a le droit ?\n- **Le [[SAST]]** (*Static Application Security Testing*) analyse le code source sans l'exécuter, et signale les motifs dangereux : une concaténation dans une requête SQL, un `exec`, un `innerHTML` (Semgrep, CodeQL, SonarQube). Rapide, il trouve tôt ; il produit aussi des faux positifs, qu'il faut trier et marquer.\n- **L'analyse des dépendances** (module 4) et **la détection des secrets** (formation « Cryptographie appliquée ») tournent à chaque modification.\n\n### Sur l'application en marche : tester\n\n- **Le [[DAST]]** (*Dynamic Application Security Testing*) attaque l'application déployée en préproduction, sans voir le code : il envoie des charges d'injection, vérifie les en-têtes, les cookies (ZAP, par exemple). Il trouve ce qui est réellement exploitable, mais tard, et ne voit pas le contrôle d'accès entre deux comptes.\n- **Les tests de sécurité automatisés**, écrits par l'équipe : les tests à deux comptes, les charges d'injection sur chaque route. Ils empêchent qu'une faille corrigée revienne.\n- **Le test d'intrusion**, par des spécialistes, avant une ouverture importante et ensuite à intervalles réguliers : il trouve ce que les outils ratent, les failles de logique et les enchaînements.\n\n**Schéma : les contrôles dans le pipeline du portail.**\n\n```text\n\n POSTE DU DÉVELOPPEUR\n détection des secrets\n      │ envoi\n      ▼\n DEMANDE DE FUSION\n revue · SAST · dépendances\n · tests automatisés\n      │ fusion\n      ▼\n PRÉPRODUCTION\n DAST · test d'intrusion\n avant ouverture\n      │ mise en production\n      ▼\n PRODUCTION\n surveillance · journaux\n · signalements externes\n```\n\n### Après la mise en production : écouter\n\nDes chercheurs trouveront des failles. Un fichier **`/.well-known/security.txt`** indique à qui les signaler, et une **politique de divulgation** dit comment elles seront traitées (sans poursuites pour qui respecte les règles). Certaines entreprises vont plus loin avec un programme de primes aux bogues."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Léa ajoute au pipeline du portail une analyse Semgrep et une analyse des dépendances, bloquantes pour les alertes graves, et une analyse ZAP chaque nuit sur la préproduction. Les tests à deux comptes d'Hugo tournent à chaque demande de fusion. La prochaine fonction, le changement d'adresse en cours de livraison, passera d'abord par une heure de modélisation des menaces avec Nadia."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Plus une faille est trouvée tôt, moins elle coûte.\n- Avant : exigences de l'ASVS, modélisation des menaces (quatre questions, STRIDE).\n- Pendant : revue de code, SAST, dépendances, secrets.\n- Sur l'application : DAST, tests automatisés, test d'intrusion.\n- Après : security.txt et politique de divulgation."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-modelisation",
+                "owasp-asvs",
+                "zap",
+                "rfc9116"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "journaliser-et-alerter",
+          "type": "lecon",
+          "titre": "Journaliser, alerter, échouer proprement",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Deux catégories du Top 10 2025 concernent ce qui se passe **quand ça tourne mal** : les défaillances de journalisation et d'alerte (A09), et la mauvaise gestion des conditions exceptionnelles (A10).\n\n### Ce que l'application doit journaliser\n\n- Les **connexions** réussies et échouées, les déconnexions, les changements de mot de passe et d'adresse e-mail, l'activation ou la désactivation du second facteur.\n- Les **refus d'accès** (403, 404 sur l'objet d'un autre) : un même compte qui en accumule des centaines énumère les identifiants.\n- Les **erreurs de validation** en série, les jetons CSRF invalides.\n- Les **actions sensibles** : changement d'adresse de livraison, changement de rôle, exports.\n\nPour chaque événement : quand, qui (compte, adresse IP), quoi, sur quel objet, avec quel résultat. Dans un format structuré (JSON), envoyé à un système central (la formation « Détection et supervision » y revient).\n\n### Ce qu'il ne faut jamais journaliser\n\nMots de passe (y compris ceux saisis par erreur dans le champ identifiant), identifiants de session, jetons, clés, numéros de carte bancaire complets, et le moins possible de données personnelles. Un journal est lu par beaucoup de monde et conservé longtemps.\n\nEt une donnée reçue **ne doit pas pouvoir fabriquer de fausses lignes** : un nom d'utilisateur qui contient un retour à la ligne suivi de « connexion réussie admin » trompe celui qui lit un journal en texte brut. Le format structuré règle le problème.\n\n### Alerter\n\nUn journal que personne ne lit ne sert qu'après coup. Quelques alertes simples font la différence : une rafale d'échecs de connexion, un compte qui lit des centaines de colis, un changement de rôle hors de l'outil d'administration.\n\n### Échouer proprement\n\nUne erreur inattendue (une base qui ne répond pas, une valeur absente, une exception non prévue) ne doit **jamais** :\n\n- **ouvrir l'accès** : une vérification de droit qui lève une exception aboutit à un **refus**, pas à la suite du traitement ;\n- **laisser un état à moitié fait** : un changement d'adresse et sa journalisation se font dans la même transaction ;\n- **révéler** des détails : le message générique pour l'utilisateur, le détail dans les journaux."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Une vérification qui échoue ouverte",
+              "markdown": "```js\nlet autorise = true;\ntry { autorise = await verifierDroit(compte, colis); } catch (err) { log.warn(err); }\nif (autorise) modifierAdresse(colis, nouvelleAdresse);\n```\n\nSi le service des droits ne répond pas, `autorise` reste à `true` : tout le monde peut modifier toutes les adresses pendant la panne. Il fallait partir de `false`."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Journaliser connexions, refus d'accès, erreurs en série, actions sensibles ; en format structuré.\n- Jamais de mots de passe, de jetons, de clés ; le moins possible de données personnelles.\n- Quelques alertes simples sur les comportements anormaux.\n- Une erreur aboutit à un refus, ne laisse pas d'état à moitié fait, ne révèle rien."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-journalisation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "placer-les-controles",
+          "type": "ordre",
+          "titre": "Remettre les contrôles dans l'ordre du cycle",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Une nouvelle fonction du portail, « changer l'adresse en cours de livraison », va de l'idée à la production. Remettez les contrôles de sécurité dans l'ordre où ils interviennent.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Modélisation des menaces de la fonction avec Nadia"
+            },
+            {
+              "id": "e2",
+              "texte": "Détection des secrets sur le poste avant l'envoi"
+            },
+            {
+              "id": "e3",
+              "texte": "Revue de code, SAST et analyse des dépendances sur la demande de fusion"
+            },
+            {
+              "id": "e4",
+              "texte": "Analyse DAST de la préproduction"
+            },
+            {
+              "id": "e5",
+              "texte": "Surveillance des changements d'adresse anormaux en production"
+            }
+          ],
+          "explication": "Du plus tôt au plus tard : chaque étape trouve ce que la précédente ne pouvait pas voir, et la modélisation des menaces trouve les failles de conception avant qu'une ligne soit écrite."
+        },
+        {
+          "id": "logivia-avant-l-ouverture",
+          "type": "scenario",
+          "titre": "Logivia : décider de l'ouverture du portail",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Le rapport du test d'intrusion est arrivé, deux semaines avant l'ouverture du portail aux destinataires. Léa, Nadia et Bertrand Muller, le directeur général, se réunissent pour décider. Vous animez la réunion.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Le rapport contient 2 failles critiques (l'IDOR sur les colis, déjà corrigé et vérifié, et l'assignation de masse, corrigée mais pas encore vérifiée par le testeur), 5 moyennes et 9 faibles. Bertrand demande : « On ouvre ou pas ? » Que proposez-vous ?",
+              "choix": [
+                {
+                  "texte": "Ouvrir à la date prévue si le testeur confirme la correction de l'assignation de masse ; les moyennes ont chacune un responsable et une date, les faibles entrent dans le carnet",
+                  "points": 2,
+                  "retour": "Une décision fondée sur le risque, avec une condition vérifiable. Les failles restantes sont suivies, pas oubliées.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Repousser l'ouverture jusqu'à ce que les seize failles soient corrigées",
+                  "points": 0,
+                  "retour": "Les faibles ne justifient pas un report ; on n'atteint jamais zéro faille. La question est le risque résiduel, pas le nombre.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Ouvrir à la date prévue, les corrections suivront",
+                  "points": 0,
+                  "retour": "Une faille critique non vérifiée sur une application ouverte à des milliers de destinataires : c'est accepter un risque que la direction ne connaît pas.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Une faille moyenne ne pourra pas être corrigée avant six semaines : la liste des colis d'un compte révèle le nom du livreur. Comment la traiter ?",
+              "choix": [
+                {
+                  "texte": "La faire accepter formellement par le responsable du portail, avec une date de correction, et la noter dans le registre des risques",
+                  "points": 2,
+                  "retour": "Une acceptation du risque est une décision, écrite et datée, prise par celui qui en a l'autorité (formation « Gouvernance, risques et conformité »).",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Ne pas en parler, elle est moyenne",
+                  "points": 0,
+                  "retour": "Une faille connue et tue reste une faille, et devient une faute le jour où elle sert.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Retirer le nom du livreur de la réponse dès cette semaine, et corriger le reste ensuite",
+                  "points": 2,
+                  "retour": "Un contournement simple qui supprime l'exposition : souvent la meilleure réponse quand la vraie correction prend du temps.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Que retenez-vous pour la suite ?",
+              "choix": [
+                {
+                  "texte": "Ajouter au pipeline un test automatisé pour chaque faille du rapport, et refaire un test d'intrusion après les grandes évolutions",
+                  "points": 2,
+                  "retour": "Chaque faille trouvée devient un test : elle ne reviendra pas sans qu'on le sache.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Refaire le même test d'intrusion chaque mois",
+                  "points": 1,
+                  "retour": "Coûteux, et un test d'intrusion ne remplace pas les contrôles automatiques à chaque modification.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Rien : le test d'intrusion est passé",
+                  "points": 0,
+                  "retour": "Le test donne une photographie à une date ; l'application change chaque semaine.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : une décision fondée sur le risque, des failles suivies, et des tests qui empêchent leur retour."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez la leçon sur le cycle de développement."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "et-maintenant",
+          "type": "lecon",
+          "titre": "Et maintenant : la suite du cursus",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vous savez maintenant regarder une application comme un attaquant, corriger les injections et le XSS, gérer sessions et cookies, vous protéger du CSRF, vérifier le contrôle d'accès avec deux comptes, vous méfier des adresses que le serveur va chercher, trier les alertes de dépendances, auditer une configuration, et placer les contrôles de sécurité tout au long du développement.\n\nDeux formations du cursus prolongent celle-ci :\n\n- **Sécurité du cloud et des conteneurs** : images, registres, secrets dans un cluster, et le service de métadonnées vu du côté du cloud ;\n- **Détection et supervision** : que faire des journaux de l'application, et comment repérer une attaque en cours.\n\nLogivia continue : le portail s'ouvre aux destinataires en janvier, avec un pipeline qui bloque les failles connues et des tests qui empêchent leur retour."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Trois vérifications à faire cette semaine",
+              "markdown": "1. Choisir une route de votre application qui prend un identifiant, et l'appeler avec un autre compte que le propriétaire de l'objet.\n2. Chercher dans votre code les contournements de l'encodage (`innerHTML`, `bypassSecurityTrust`, `{{{`, `|safe`) et les justifier un par un.\n3. Lancer une analyse des dépendances et trier les alertes selon l'exploitation et l'atteignabilité."
+            }
+          ]
+        },
+        {
+          "id": "fiches-w5",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Modélisation des menaces",
+              "verso": "Sur quoi travaillons-nous ? Qu'est-ce qui peut mal tourner ? Que faisons-nous contre ? Avons-nous bien travaillé ?"
+            },
+            {
+              "recto": "STRIDE",
+              "verso": "Usurpation, altération, répudiation, divulgation, déni de service, élévation de privilèges."
+            },
+            {
+              "recto": "SAST",
+              "verso": "Analyse du code source sans l'exécuter : tôt, avec des faux positifs."
+            },
+            {
+              "recto": "DAST",
+              "verso": "Attaque de l'application déployée, sans voir le code : réel, mais tard."
+            },
+            {
+              "recto": "Test d'intrusion",
+              "verso": "Des spécialistes ; trouve les failles de logique et les enchaînements."
+            },
+            {
+              "recto": "security.txt",
+              "verso": "Dit aux chercheurs à qui signaler une faille."
+            },
+            {
+              "recto": "À journaliser",
+              "verso": "Connexions, refus d'accès, erreurs en série, actions sensibles."
+            },
+            {
+              "recto": "Échouer fermé",
+              "verso": "Une vérification qui échoue aboutit à un refus."
+            }
+          ]
+        },
+        {
+          "id": "quiz-w5",
+          "type": "quiz",
+          "titre": "Quiz du module 5",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quel outil trouve les failles de conception qu'aucun analyseur ne voit ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La modélisation des menaces"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le SAST"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le DAST"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'analyse des dépendances"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle se fait avant le code, autour d'un schéma des flux.",
+              "references": [
+                "owasp-modelisation"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Quelle est la différence entre SAST et DAST ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le SAST analyse le code sans l'exécuter ; le DAST attaque l'application en marche sans voir le code"
+                },
+                {
+                  "id": "b",
+                  "texte": "Aucune, ce sont deux marques"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le SAST est manuel, le DAST automatique"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le DAST ne fonctionne qu'en production"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Ils se complètent : tôt avec des faux positifs, tard mais réel."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Un DAST détecte facilement qu'un utilisateur peut lire les colis d'un autre.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il ne connaît pas la notion de propriétaire : il faut des tests à deux comptes ou un test d'intrusion."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "À quoi sert le fichier /.well-known/security.txt ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À indiquer aux chercheurs à qui signaler une faille"
+                },
+                {
+                  "id": "b",
+                  "texte": "À bloquer les robots"
+                },
+                {
+                  "id": "c",
+                  "texte": "À lister les failles connues du site"
+                },
+                {
+                  "id": "d",
+                  "texte": "À configurer HTTPS"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Accompagné d'une politique de divulgation.",
+              "references": [
+                "rfc9116"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "choix_multiple",
+              "enonce": "Que faut-il journaliser ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les échecs de connexion"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les refus d'accès"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les changements de rôle"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les mots de passe saisis"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Jamais de mots de passe, de jetons ni de clés.",
+              "references": [
+                "owasp-journalisation"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Pourquoi journaliser en format structuré (JSON) plutôt qu'en texte libre ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une donnée reçue ne peut pas fabriquer de fausses lignes, et les journaux s'analysent automatiquement"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le JSON prend moins de place"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le texte libre est interdit par le RGPD"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il n'y a aucune différence"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un retour à la ligne dans un nom ne crée plus une ligne trompeuse."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Le service des droits ne répond pas. Que doit faire la route de changement d'adresse ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Refuser la modification"
+                },
+                {
+                  "id": "b",
+                  "texte": "Accepter, pour ne pas gêner le client"
+                },
+                {
+                  "id": "c",
+                  "texte": "Accepter et vérifier plus tard"
+                },
+                {
+                  "id": "d",
+                  "texte": "Afficher la pile d'appels"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Échouer fermé : une vérification qui échoue aboutit à un refus."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Le test d'intrusion trouve 16 failles, dont une critique corrigée mais non vérifiée. Que décider ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Ouvrir à condition que la correction soit vérifiée, et suivre les autres failles par gravité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Repousser jusqu'à zéro faille"
+                },
+                {
+                  "id": "c",
+                  "texte": "Ouvrir sans condition"
+                },
+                {
+                  "id": "d",
+                  "texte": "Refaire le test avec un autre prestataire"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La question est le risque résiduel, pas le nombre de failles."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Chaque faille trouvée en test d'intrusion devrait devenir un test automatisé.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Elle ne reviendra pas sans qu'on le sache."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Que signifie le E de STRIDE ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Élévation de privilèges"
+                },
+                {
+                  "id": "b",
+                  "texte": "Encodage"
+                },
+                {
+                  "id": "c",
+                  "texte": "Exfiltration"
+                },
+                {
+                  "id": "d",
+                  "texte": "Erreur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,8 @@
     "cyber-systemes.formation.json",
     "cyber-identites.formation.json",
     "cyber-gouvernance.formation.json",
-    "cyber-cryptographie.formation.json"
+    "cyber-cryptographie.formation.json",
+    "cyber-applications-web.formation.json"
   ],
   "fiches": [
     {
