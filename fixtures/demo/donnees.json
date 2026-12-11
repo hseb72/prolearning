@@ -9,7 +9,8 @@
     "cyber-reseaux.formation.json",
     "cyber-systemes.formation.json",
     "cyber-identites.formation.json",
-    "cyber-gouvernance.formation.json"
+    "cyber-gouvernance.formation.json",
+    "cyber-cryptographie.formation.json"
   ],
   "fiches": [
     {
