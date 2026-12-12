@@ -20,7 +20,8 @@ test.describe('cursus', () => {
     await playAs(page, 'Emma Petit');
     await page.goto('/parcours');
     const section = page.getByRole('region', { name: 'Cursus' });
-    await expect(section).toContainText('0/11 formations terminées · 1 bientôt disponible');
+    await expect(section).toContainText('0/11 formations terminées');
+    await expect(section).not.toContainText('bientôt disponible');
     await section
       .getByRole('link', {
         name: 'Voir le cursus « Cybersécurité : du socle à la réponse aux incidents »',
@@ -73,7 +74,7 @@ test.describe('cursus', () => {
       'Conseillé avant : Réseaux et protocoles, vus par la sécurité, Durcir les systèmes (Linux, Windows)',
     );
     await expect(step('Réponse aux incidents et gestion de crise')).toContainText(
-      'Bientôt disponible',
+      'Conseillé avant : Détection et supervision',
     );
     await expect(page.locator('.summary')).toContainText('Fondamentaux de la cybersécurité');
     await expect(step('Sécurité du cloud et des conteneurs')).toContainText(

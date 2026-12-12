@@ -325,6 +325,7 @@ describe.skipIf(!databasesAvailable)('évaluation, publication et copie des form
       'cyber-fondamentaux',
       'cyber-gouvernance',
       'cyber-identites',
+      'cyber-incidents',
       'cyber-reseaux',
       'cyber-systemes',
       'kubernetes-fondamentaux',
