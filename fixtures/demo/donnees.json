@@ -6,7 +6,15 @@
     "llm-comprendre-utiliser.formation.json",
     "llm-developper.formation.json",
     "cyber-fondamentaux.formation.json",
-    "cyber-reseaux.formation.json"
+    "cyber-reseaux.formation.json",
+    "cyber-systemes.formation.json",
+    "cyber-identites.formation.json",
+    "cyber-gouvernance.formation.json",
+    "cyber-cryptographie.formation.json",
+    "cyber-applications-web.formation.json",
+    "cyber-cloud-conteneurs.formation.json",
+    "cyber-detection.formation.json",
+    "cyber-incidents.formation.json"
   ],
   "fiches": [
     {
