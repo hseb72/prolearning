@@ -321,6 +321,7 @@ describe.skipIf(!databasesAvailable)('évaluation, publication et copie des form
       'cyber-applications-web',
       'cyber-cloud-conteneurs',
       'cyber-cryptographie',
+      'cyber-detection',
       'cyber-fondamentaux',
       'cyber-gouvernance',
       'cyber-identites',

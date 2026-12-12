@@ -1,0 +1,2801 @@
+{
+  "format": "3s-formation",
+  "formatVersion": "1.1",
+  "id": "cyber-detection",
+  "version": "1.0.0",
+  "langue": "fr",
+  "titre": "Détection et supervision",
+  "sousTitre": "Cursus Cybersécurité, étape 3",
+  "theme": "Cybersécurité",
+  "resume": "Journaux, SIEM et alertes : voir une attaque à temps, sans se noyer dans le bruit. Cinq modules pour organiser la détection autour de MITRE ATT&CK et choisir qui surveille, collecter et centraliser les bons journaux, écrire et tester des règles, trier les alertes et chasser les menaces, puis mesurer et améliorer la détection dans le respect des salariés. Trois travaux pratiques : reconstituer la chronologie d'une intrusion à partir de trois sources, remplacer une règle bruyante par des règles Sigma, trier une file d'alertes. Le fil rouge : Logivia, le transporteur fictif du cursus, qui découvre trop tard une intrusion par un compte de prestataire.",
+  "public": "Équipes d'exploitation et de sécurité, administrateurs systèmes et réseaux, référents sécurité, et toute personne appelée à lire des alertes ou à choisir un prestataire de détection",
+  "prerequis": "Les formations « Réseaux et protocoles, vus par la sécurité » et « Durcir les systèmes (Linux, Windows) » sont conseillées : la formation suppose de savoir lire un journal système et une adresse IP. Pour les travaux pratiques : un éditeur de texte ; `sigma-cli` est facultatif.",
+  "objectifs": [
+    "Organiser la détection autour des techniques des attaquants (MITRE ATT&CK) et choisir qui surveille",
+    "Choisir, collecter, horodater et centraliser les journaux utiles",
+    "Reconstituer la chronologie d'une intrusion à partir de sources différentes",
+    "Écrire, tester et documenter des règles de détection, notamment en Sigma",
+    "Trier une file d'alertes, chasser les menaces et utiliser le renseignement",
+    "Mesurer et améliorer la détection, dans le respect du RGPD et des salariés"
+  ],
+  "dureeEstimeeMinutes": 269,
+  "niveau": "intermediaire",
+  "motsCles": [
+    "cybersécurité",
+    "détection",
+    "supervision",
+    "journaux",
+    "SIEM",
+    "SOC",
+    "EDR",
+    "MITRE ATT&CK",
+    "Sigma",
+    "triage",
+    "chasse aux menaces",
+    "renseignement sur la menace",
+    "PDIS",
+    "RGPD"
+  ],
+  "auteurs": [
+    {
+      "nom": "3S - Pro Learning",
+      "role": "Conception pédagogique"
+    }
+  ],
+  "dateRevision": "2026-12-12",
+  "prochaineRevision": "2027-06-12",
+  "droits": "Formation interne 3S - Pro Learning, rédigée avec ses propres mots à partir des publications officielles (ANSSI, CNIL, NIST, MITRE, Microsoft) et des projets ouverts (Sigma, Atomic Red Team, MISP, OCSF) cités en référence. Logivia, ses salariés, ses journaux, ses alertes et les incidents décrits sont fictifs ; les adresses utilisées sont celles réservées à la documentation. Les noms de protocoles, de produits et d'organismes cités appartiennent à leurs détenteurs.",
+  "progression": {
+    "deblocage": "sequentiel",
+    "seuilReussite": 0.75
+  },
+  "references": [
+    {
+      "id": "anssi-journalisation",
+      "titre": "Recommandations de sécurité pour la mise en œuvre d'un système de journalisation",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-de-securite-pour-la-mise-en-oeuvre-dun-systeme-de-journalisation",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Collecte, horodatage, centralisation, protection et conservation des journaux.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "nist-csf",
+      "titre": "Cybersecurity Framework (CSF) 2.0",
+      "source": "NIST",
+      "url": "https://www.nist.gov/cyberframework",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les six fonctions de la cybersécurité, dont détecter ; utile pour situer la détection dans l'ensemble.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "mitre-attack",
+      "titre": "MITRE ATT&CK",
+      "source": "MITRE",
+      "url": "https://attack.mitre.org/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Base de connaissances des tactiques et techniques des attaquants, avec les sources de données qui permettent de les détecter.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "pyramide-douleur",
+      "titre": "The Pyramid of Pain",
+      "source": "David J. Bianco",
+      "url": "https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Pourquoi détecter les comportements gêne davantage un attaquant que bloquer ses adresses.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "anssi-pdis",
+      "titre": "Prestataires de détection des incidents de sécurité (PDIS)",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/prestataires-de-detection-des-incidents-de-securite-pdis",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Le référentiel et la liste des prestataires de détection qualifiés.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "ms-evenements",
+      "titre": "Events to Monitor",
+      "source": "Microsoft",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les événements Windows et Active Directory à surveiller, avec leur numéro.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "ocsf",
+      "titre": "Open Cybersecurity Schema Framework",
+      "source": "Projet OCSF",
+      "url": "https://ocsf.io/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Un schéma ouvert pour normaliser les événements de sécurité de sources différentes.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "nist-800-92",
+      "titre": "SP 800-92 : Guide to Computer Security Log Management",
+      "source": "NIST",
+      "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "La gestion des journaux de sécurité : collecte, stockage, analyse, conservation.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "cnil-journalisation",
+      "titre": "Recommandation relative aux mesures de journalisation",
+      "source": "CNIL",
+      "url": "https://www.cnil.fr/fr/la-cnil-publie-une-recommandation-relative-aux-mesures-de-journalisation",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Finalités, contenu, durée de conservation (six mois à un an) et protection des journaux.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "sigma",
+      "titre": "Sigma : règles de détection génériques",
+      "source": "SigmaHQ",
+      "url": "https://github.com/SigmaHQ/sigma",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le format Sigma, sa spécification et plusieurs milliers de règles publiques.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "atomic-red-team",
+      "titre": "Atomic Red Team",
+      "source": "Red Canary",
+      "url": "https://github.com/redcanaryco/atomic-red-team",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Petits tests, un par technique d'ATT&CK, pour vérifier qu'une règle se déclenche.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "misp",
+      "titre": "MISP : plateforme de partage du renseignement sur la menace",
+      "source": "Projet MISP",
+      "url": "https://www.misp-project.org/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Plateforme libre de partage d'indicateurs de compromission entre organisations.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "cert-fr",
+      "titre": "CERT-FR",
+      "source": "ANSSI",
+      "url": "https://www.cert.ssi.gouv.fr/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Alertes, avis de sécurité et rapports publics sur les menaces.",
+      "consulteLe": "2026-12-12"
+    }
+  ],
+  "glossaire": [
+    {
+      "terme": "Cas d'usage de détection",
+      "definition": "Description d'un scénario d'attaque à détecter : la technique visée, les sources de journaux, la règle, et la réponse attendue.",
+      "references": [
+        "mitre-attack"
+      ]
+    },
+    {
+      "terme": "Chasse aux menaces",
+      "definition": "Recherche active d'un attaquant déjà présent, à partir d'une hypothèse, sans attendre une alerte."
+    },
+    {
+      "terme": "Corrélation",
+      "definition": "Rapprochement d'événements de sources différentes qui, ensemble, révèlent une attaque.",
+      "references": [
+        "sigma"
+      ]
+    },
+    {
+      "terme": "EDR",
+      "definition": "Endpoint Detection and Response : agent installé sur les postes et serveurs qui enregistre leur activité, détecte les comportements suspects et permet d'isoler une machine."
+    },
+    {
+      "terme": "Faux positif",
+      "definition": "Alerte déclenchée par une activité légitime. Le faux négatif, à l'inverse, est une attaque qui ne déclenche rien."
+    },
+    {
+      "terme": "Indicateur de compromission",
+      "definition": "Trace technique d'une attaque connue : adresse, domaine, empreinte de fichier. Facile à exploiter, il périme vite.",
+      "references": [
+        "pyramide-douleur"
+      ]
+    },
+    {
+      "terme": "MITRE ATT&CK",
+      "definition": "Base de connaissances publique des tactiques et techniques des attaquants, devenue le langage commun de la détection.",
+      "references": [
+        "mitre-attack"
+      ]
+    },
+    {
+      "terme": "Normalisation",
+      "definition": "Traduction des événements de sources différentes dans un schéma commun, pour qu'un même champ porte partout le même nom.",
+      "references": [
+        "ocsf"
+      ]
+    },
+    {
+      "terme": "PDIS",
+      "definition": "Prestataire de détection des incidents de sécurité, qualifié par l'ANSSI.",
+      "references": [
+        "anssi-pdis"
+      ]
+    },
+    {
+      "terme": "Renseignement sur la menace",
+      "definition": "Connaissance des attaquants (objectifs, méthodes, outils, indicateurs), stratégique, opérationnelle ou technique.",
+      "references": [
+        "misp"
+      ]
+    },
+    {
+      "terme": "SIEM",
+      "definition": "Security Information and Event Management : outil qui centralise les journaux, les normalise, les conserve et y applique des règles de détection.",
+      "references": [
+        "anssi-journalisation"
+      ]
+    },
+    {
+      "terme": "Sigma",
+      "definition": "Format ouvert de règles de détection en YAML, traduit vers le langage de chaque SIEM.",
+      "references": [
+        "sigma"
+      ]
+    },
+    {
+      "terme": "SOC",
+      "definition": "Security Operations Center : l'équipe, interne ou prestataire, qui surveille les alertes, les trie et déclenche la réponse."
+    },
+    {
+      "terme": "Temps de présence",
+      "definition": "Durée pendant laquelle un attaquant reste dans un système avant d'être détecté."
+    },
+    {
+      "terme": "Triage",
+      "definition": "Traitement d'une alerte : la qualifier, l'enrichir, décider s'il s'agit d'un faux positif ou d'une attaque, puis escalader ou clore."
+    }
+  ],
+  "modules": [
+    {
+      "id": "d1-organiser-la-detection",
+      "titre": "Organiser la détection",
+      "resume": "Pourquoi détecter : la prévention échoue un jour, et le temps de présence de l'attaquant fait la différence. Partir des scénarios redoutés pour définir des cas d'usage. MITRE ATT&CK comme langage commun, indicateurs et comportements. Qui surveille et avec quels outils : SOC, SIEM, EDR, externalisation et qualification PDIS. Par où commencer chez Logivia.",
+      "objectifs": [
+        "Expliquer pourquoi le temps de présence de l'attaquant est l'enjeu de la détection",
+        "Construire un cas d'usage de détection à partir d'un scénario redouté",
+        "Décrire une attaque avec les tactiques et techniques de MITRE ATT&CK",
+        "Choisir une organisation de la surveillance et ses outils"
+      ],
+      "dureeEstimeeMinutes": 54,
+      "activites": [
+        {
+          "id": "pourquoi-detecter",
+          "type": "lecon",
+          "titre": "Pourquoi détecter, et quoi",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Logivia a beaucoup appris depuis les premières formations du cursus : les serveurs sont durcis, les comptes ont un second facteur, le portail est relu et testé. Pourtant, Nadia Benali, la RSSI, pose une question simple au comité de sécurité : « Si quelqu'un entre malgré tout, combien de temps mettrons-nous à le voir ? » Personne ne sait répondre. Les journaux existent, sur chaque serveur, chaque pare-feu, dans le cloud ; personne ne les regarde.\n\n### La prévention échoue toujours un jour\n\nUne protection parfaite n'existe pas : un mot de passe réutilisé, une faille publiée avant son correctif, un prestataire compromis. Ce qui fait la différence entre un incident maîtrisé et une catastrophe, c'est souvent le **temps** : un attaquant qui entre le lundi a besoin de jours, parfois de semaines, pour reconnaître le réseau, voler des comptes d'administration, trouver les sauvegardes et préparer un chiffrement ou une exfiltration. Le **[[temps de présence]]** de l'attaquant avant sa détection se compte encore en jours, voire en semaines, dans beaucoup d'organisations, et une part importante des intrusions est découverte par un tiers (un partenaire, les autorités, ou l'attaquant lui-même, qui réclame une rançon).\n\nLa **détection** vise à réduire ce délai : voir l'attaque **pendant** qu'elle se déroule, assez tôt pour l'arrêter.\n\n### Partir des risques, pas des journaux\n\nL'erreur classique : collecter tous les journaux possibles « pour voir », dans un outil coûteux, et attendre que des alertes apparaissent. On se retrouve avec des téraoctets que personne ne sait interroger.\n\nLa bonne démarche part de ce qu'on veut voir :\n\n1. **Les scénarios redoutés**, issus de l'analyse des risques (formation « Gouvernance, risques et conformité ») : rançongiciel, vol des données des destinataires, fraude au virement, détournement de colis.\n2. Pour chacun, **les étapes observables** de l'attaque : connexion avec un compte volé, élévation de privilèges, déplacement vers les serveurs, accès massif aux données, sortie de données.\n3. Pour chaque étape, **la source** qui la montre (journaux de l'annuaire, du VPN, du pare-feu, de l'outil de protection des postes) et **la règle** qui la signale.\n4. Pour chaque alerte, **qui** la traite et **comment** (une fiche réflexe).\n\nCet ensemble (un scénario, ses sources, sa règle, sa réponse) s'appelle un **[[cas d'usage de détection]]**. On commence par quelques cas d'usage bien choisis, qu'on maîtrise, plutôt que par cent règles dont personne ne comprend les alertes."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Un cas d'usage, en une fiche",
+              "markdown": "- **Scénario** : un attaquant devine le mot de passe d'un compte exposé sur le VPN.\n- **Étape observable** : de nombreux échecs d'authentification, sur des comptes différents, depuis une même adresse, puis un succès.\n- **Sources** : journaux du VPN, journaux de l'annuaire.\n- **Règle** : plus de dix comptes différents en échec depuis une même adresse en dix minutes ; alerte haute si un succès suit.\n- **Réponse** : vérifier le compte qui a réussi, couper sa session, changer son mot de passe, bloquer l'adresse."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- La prévention échoue un jour : ce qui compte, c'est le délai avant de voir l'attaquant.\n- Partir des scénarios redoutés, puis des étapes observables, des sources et des règles.\n- Un cas d'usage : un scénario, ses sources, sa règle, sa réponse.\n- Peu de cas d'usage maîtrisés valent mieux que beaucoup de règles incomprises."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-journalisation",
+                "nist-csf"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "le-langage-commun-mitre-attack",
+          "type": "lecon",
+          "titre": "Un langage commun : MITRE ATT&CK",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Pour parler des étapes d'une attaque sans réinventer le vocabulaire, les équipes de détection utilisent **[[MITRE ATT&CK]]**, une base de connaissances publique et gratuite, tenue par l'organisme américain MITRE à partir d'attaques réellement observées.\n\n### Tactiques et techniques\n\n- Une **tactique** est un **objectif** de l'attaquant à une étape : accès initial, exécution, persistance, élévation de privilèges, évasion des défenses, accès aux identifiants, découverte, mouvement latéral, collecte, commande et contrôle, exfiltration, impact.\n- Une **technique** est une **façon** d'atteindre cet objectif, avec un identifiant : T1110 *Brute Force* (dont la pulvérisation de mots de passe, T1110.003), T1566 *Phishing*, T1053 *Scheduled Task/Job*, T1486 *Data Encrypted for Impact*.\n- Chaque technique décrit les **sources de données** qui permettent de la voir, des **mesures** qui la contrent, et les **groupes** d'attaquants qui l'utilisent.\n\n**Schéma : une intrusion rangée par tactiques.**\n\n```text\n\n ACCÈS INITIAL\n mot de passe deviné (VPN)\n      │\n      ▼\n PERSISTANCE\n tâche planifiée créée\n      │\n      ▼\n ACCÈS AUX IDENTIFIANTS\n lecture de la mémoire\n      │\n      ▼\n MOUVEMENT LATÉRAL\n connexion à d'autres\n serveurs\n      │\n      ▼\n EXFILTRATION, IMPACT\n envoi des données,\n chiffrement\n```\n\n### À quoi cela sert\n\n- **Décrire** une alerte ou un incident avec des mots partagés par toute la profession, et par les rapports des CERT et des éditeurs.\n- **Cartographier la couverture** : pour chaque technique utile, a-t-on une source et une règle ? Une carte de couleurs montre vite les zones aveugles. Attention : l'objectif n'est **pas** de couvrir les quelque deux cents techniques, mais celles qu'utilisent les attaquants qui visent des entreprises comme la vôtre.\n- **Prioriser** à partir du renseignement sur la menace : les rançongiciels qui frappent les transporteurs utilisent tel accès initial et telles techniques de mouvement latéral ; c'est là qu'on commence.\n\n### Les indicateurs et les comportements\n\nUn **[[indicateur de compromission]]** (IOC) est une trace précise d'une attaque connue : une adresse IP, un nom de domaine, l'empreinte d'un fichier. Facile à chercher, mais facile à changer pour l'attaquant : une nouvelle adresse coûte quelques euros. Un **comportement** (« Word lance PowerShell avec une commande encodée », « un compte de service ouvre une session interactive ») est bien plus coûteux à modifier, parce qu'il découle de la façon de travailler de l'attaquant. Plus une détection vise haut dans cette échelle, plus elle dure."
+            },
+            {
+              "type": "approfondir",
+              "titre": "La pyramide de la douleur",
+              "markdown": "Le chercheur David Bianco a proposé en 2013 de classer les indicateurs selon la **douleur** que leur détection inflige à l'attaquant : empreintes de fichiers (triviales à changer), adresses IP, noms de domaine, traces sur le réseau et les machines, outils, et au sommet les **tactiques, techniques et procédures** (TTP). Détecter une empreinte gêne l'attaquant une minute ; détecter sa façon de voler des identifiants l'oblige à changer de méthode.",
+              "references": [
+                "pyramide-douleur"
+              ]
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- MITRE ATT&CK : tactiques (objectifs) et techniques (façons de faire), avec leurs sources de données.\n- Il sert à décrire, à cartographier la couverture et à prioriser.\n- Couvrir les techniques des attaquants qui vous visent, pas toute la matrice.\n- Les comportements durent plus longtemps que les indicateurs de compromission."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "mitre-attack",
+                "pyramide-douleur"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qui-surveille",
+          "type": "lecon",
+          "titre": "Qui surveille, et avec quels outils",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Le centre opérationnel de sécurité\n\nUn **[[SOC]]** (*Security Operations Center*) est l'équipe, les outils et les procédures qui surveillent en continu le système d'information. Il s'organise souvent en niveaux :\n\n| Niveau | Rôle |\n|---|---|\n| **Niveau 1** | Trier les alertes : vraie ou fausse, grave ou non, à traiter ou à escalader |\n| **Niveau 2** | Enquêter sur les alertes escaladées, qualifier l'incident, lancer les premières mesures |\n| **Niveau 3** | Les cas complexes, la chasse aux menaces, l'écriture et l'amélioration des règles |\n\nUne surveillance en continu, jour et nuit, demande au moins cinq à six personnes pour un seul poste tenu en permanence. C'est hors de portée de la plupart des entreprises de la taille de Logivia : elles **externalisent** tout ou partie à un prestataire, ou se limitent aux heures ouvrées avec une astreinte.\n\n### Les outils\n\n- Le **[[SIEM]]** (*Security Information and Event Management*) collecte les journaux de toutes les sources, les normalise, les conserve, permet de les interroger et applique les règles de détection. C'est le cœur de la supervision.\n- L'**[[EDR]]** (*Endpoint Detection and Response*) surveille en détail les postes et les serveurs (processus, fichiers, connexions), détecte les comportements suspects et permet d'**agir** à distance : isoler une machine du réseau, tuer un processus. Un **XDR** étend cette approche à d'autres sources (messagerie, identités, cloud).\n- Les **sondes réseau** (formation « Réseaux et protocoles ») observent les flux.\n- La plateforme d'**orchestration** (SOAR) automatise les gestes répétitifs : enrichir une alerte, bloquer une adresse, ouvrir un ticket.\n\n### Externaliser : à quoi faire attention\n\n- **Le périmètre** : quelles sources, quels cas d'usage, quelles heures, quels délais de prise en compte et de notification.\n- **Les droits** : le prestataire peut-il seulement prévenir, ou aussi isoler une machine, désactiver un compte ? Qui décide la nuit ?\n- **La connaissance du contexte** : le prestataire ne sait pas que le scanner de vulnérabilités tourne le mardi soir, ni que la DAF est en congé au Portugal. Sans ce contexte, il prévient pour rien, ou ne prévient pas.\n- **La confiance** : il voit tous vos journaux. En France, l'ANSSI **qualifie** des prestataires de détection des incidents de sécurité (**[[PDIS]]**), selon un référentiel d'exigences ; cette qualification est exigée pour certaines entités et recommandée pour les autres.\n- **La réversibilité** : les règles et les journaux doivent pouvoir être récupérés si l'on change de prestataire."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Nadia retient un modèle mixte : un prestataire surveille jour et nuit les sources les plus importantes (annuaire, VPN, outil de protection des postes, cloud), avec le droit d'isoler un poste ; Julien Roche et Hugo Perrin, l'apprenti, traitent en journée les alertes moins urgentes et tiennent le contexte à jour pour le prestataire."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un SOC : des personnes, des outils, des procédures, souvent en trois niveaux.\n- SIEM pour collecter et corréler, EDR pour voir et agir sur les machines.\n- Une surveillance jour et nuit est souvent externalisée : périmètre, droits, contexte, confiance, réversibilité.\n- En France, l'ANSSI qualifie des prestataires de détection (PDIS)."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-pdis"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "relier-technique-et-tactique",
+          "type": "association",
+          "titre": "Relier chaque observation à sa tactique",
+          "dureeEstimeeMinutes": 4,
+          "consigne": "Voici cinq observations faites pendant une intrusion. Associez chacune à la tactique de MITRE ATT&CK qu'elle illustre.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Une tâche planifiée qui relance un programme à chaque démarrage",
+              "droite": "Persistance"
+            },
+            {
+              "id": "p2",
+              "gauche": "Une connexion réussie au VPN après une rafale d'échecs sur de nombreux comptes",
+              "droite": "Accès initial"
+            },
+            {
+              "id": "p3",
+              "gauche": "La lecture de la mémoire du processus qui gère l'authentification sous Windows",
+              "droite": "Accès aux identifiants"
+            },
+            {
+              "id": "p4",
+              "gauche": "Une connexion du serveur de fichiers vers le serveur de paie avec un compte d'administration",
+              "droite": "Mouvement latéral"
+            },
+            {
+              "id": "p5",
+              "gauche": "2 Go envoyés vers un stockage en ligne inconnu à 3 heures du matin",
+              "droite": "Exfiltration"
+            }
+          ],
+          "explication": "Ranger chaque observation par tactique aide à reconstituer l'attaque et à repérer les étapes qu'on n'a pas vues."
+        },
+        {
+          "id": "logivia-par-ou-commencer",
+          "type": "scenario",
+          "titre": "Logivia : par où commencer ?",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Le comité de sécurité a accordé à Nadia un budget pour la détection : un SIEM de taille modeste et un prestataire pour la surveillance de nuit. Elle vous demande de l'aider à préparer les premiers choix.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Quelles sources faut-il raccorder en premier ?",
+              "choix": [
+                {
+                  "texte": "Toutes les sources disponibles, d'un coup, pour ne rien manquer",
+                  "points": 0,
+                  "retour": "Le volume ferait exploser le coût du SIEM, et personne ne saurait quoi chercher dans des téraoctets de journaux non choisis.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Celles qui montrent les étapes des scénarios redoutés : annuaire, VPN, outil de protection des postes, journaux d'audit du cloud",
+                  "points": 2,
+                  "retour": "Ces sources couvrent l'accès initial, l'usage des comptes et ce qui se passe sur les machines : l'essentiel des attaques par rançongiciel.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Les journaux des applications métier seulement",
+                  "points": 0,
+                  "retour": "Utiles plus tard, mais ils ne montrent ni l'accès initial ni les déplacements dans le réseau.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Le prestataire propose d'activer d'emblée ses 400 règles standard. Que répondez-vous ?",
+              "choix": [
+                {
+                  "texte": "D'accord, plus il y a de règles, mieux c'est",
+                  "points": 0,
+                  "retour": "Des centaines d'alertes par jour, sans le contexte de Logivia : la fatigue s'installe et les vraies alertes se perdent dans le bruit.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Commencer par une dizaine de cas d'usage liés aux scénarios redoutés, les régler pendant un mois, puis élargir",
+                  "points": 2,
+                  "retour": "Des alertes comprises, réglées sur le contexte de Logivia, avec une fiche réflexe pour chacune.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Aucune règle au début : on regardera les journaux quand il y aura un incident",
+                  "points": 0,
+                  "retour": "C'est la situation actuelle : les journaux servent après coup, quand ils n'ont pas déjà été écrasés.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "La nuit, le prestataire détecte un poste qui chiffre des fichiers. Que doit-il pouvoir faire ?",
+              "choix": [
+                {
+                  "texte": "Envoyer un courriel à Nadia, qui le lira à 8 h",
+                  "points": 0,
+                  "retour": "En six heures, un rançongiciel chiffre tout ce qu'il atteint.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Isoler le poste par l'outil de protection, puis appeler l'astreinte selon une procédure écrite et testée",
+                  "points": 2,
+                  "retour": "Le geste qui arrête la propagation est fait tout de suite, et la décision suivante revient à Logivia.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Éteindre tous les serveurs de Logivia",
+                  "points": 0,
+                  "retour": "Disproportionné, et on perd la mémoire des machines, utile à l'enquête. Un droit d'isoler un poste suffit.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : des sources choisies, quelques cas d'usage maîtrisés, et le droit d'agir la nuit."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez la leçon « Pourquoi détecter, et quoi »."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "fiches-d1",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Temps de présence",
+              "verso": "Le délai entre l'entrée de l'attaquant et sa détection : ce que la détection doit réduire."
+            },
+            {
+              "recto": "Cas d'usage de détection",
+              "verso": "Un scénario, ses sources, sa règle, sa réponse."
+            },
+            {
+              "recto": "Tactique (ATT&CK)",
+              "verso": "L'objectif de l'attaquant à une étape : persistance, mouvement latéral…"
+            },
+            {
+              "recto": "Technique (ATT&CK)",
+              "verso": "Une façon d'atteindre l'objectif, avec un identifiant (T1110…)."
+            },
+            {
+              "recto": "IOC ou comportement",
+              "verso": "L'IOC se change en minutes ; le comportement dure."
+            },
+            {
+              "recto": "SOC",
+              "verso": "Personnes, outils et procédures de surveillance, en trois niveaux."
+            },
+            {
+              "recto": "SIEM et EDR",
+              "verso": "Le SIEM collecte et corrèle ; l'EDR voit et agit sur les machines."
+            },
+            {
+              "recto": "PDIS",
+              "verso": "Prestataire de détection qualifié par l'ANSSI."
+            }
+          ]
+        },
+        {
+          "id": "quiz-d1",
+          "type": "quiz",
+          "titre": "Quiz du module 1",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Que cherche à réduire la détection ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le temps entre l'entrée de l'attaquant et le moment où on le voit"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le nombre de journaux"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le coût des pare-feu"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le nombre de mots de passe"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un attaquant a besoin de temps pour préparer son coup : le voir tôt permet de l'arrêter."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Par quoi commencer pour construire la détection ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Par les scénarios redoutés, leurs étapes observables, puis les sources et les règles"
+                },
+                {
+                  "id": "b",
+                  "texte": "Par collecter tous les journaux possibles"
+                },
+                {
+                  "id": "c",
+                  "texte": "Par acheter le SIEM le plus cher"
+                },
+                {
+                  "id": "d",
+                  "texte": "Par activer toutes les règles disponibles"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Partir des risques, pas des journaux.",
+              "references": [
+                "anssi-journalisation"
+              ]
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Dans MITRE ATT&CK, quelle est la différence entre tactique et technique ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La tactique est l'objectif de l'attaquant ; la technique, la façon de l'atteindre"
+                },
+                {
+                  "id": "b",
+                  "texte": "C'est la même chose"
+                },
+                {
+                  "id": "c",
+                  "texte": "La tactique est un logiciel"
+                },
+                {
+                  "id": "d",
+                  "texte": "La technique est un groupe d'attaquants"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Par exemple : persistance (tactique) par tâche planifiée (technique).",
+              "references": [
+                "mitre-attack"
+              ]
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "L'objectif est de couvrir les quelque deux cents techniques de la matrice ATT&CK.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "On couvre en priorité les techniques des attaquants qui visent des entreprises comme la sienne."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Pourquoi une détection fondée sur un comportement dure-t-elle plus qu'une détection fondée sur une adresse IP ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'attaquant change d'adresse en quelques minutes, mais change difficilement sa façon de travailler"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les adresses IP ne sont pas journalisées"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les comportements sont plus faciles à détecter"
+                },
+                {
+                  "id": "d",
+                  "texte": "Elle ne dure pas plus"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le haut de la pyramide de la douleur.",
+              "references": [
+                "pyramide-douleur"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Que permet un EDR qu'un SIEM ne fait pas en général ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Agir sur la machine : isoler un poste, tuer un processus"
+                },
+                {
+                  "id": "b",
+                  "texte": "Conserver les journaux de toutes les sources"
+                },
+                {
+                  "id": "c",
+                  "texte": "Écrire des politiques de sécurité"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien de plus"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le SIEM collecte et corrèle ; l'EDR voit en détail et agit."
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "À quoi faut-il veiller en externalisant la surveillance ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les droits du prestataire pour agir la nuit"
+                },
+                {
+                  "id": "b",
+                  "texte": "La transmission du contexte (exceptions, absences, maintenances)"
+                },
+                {
+                  "id": "c",
+                  "texte": "La récupération des règles et des journaux en cas de changement"
+                },
+                {
+                  "id": "d",
+                  "texte": "La couleur des rapports"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Sans contexte ni droits, le prestataire prévient pour rien, ou trop tard."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce que la qualification PDIS ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La qualification par l'ANSSI des prestataires de détection des incidents de sécurité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un logiciel de détection"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une norme ISO"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un format de journal"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle repose sur un référentiel d'exigences.",
+              "references": [
+                "anssi-pdis"
+              ]
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Une surveillance jour et nuit avec un seul poste tenu en permanence demande environ cinq à six personnes.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Il faut couvrir les nuits, les week-ends, les congés et les absences."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'un indicateur de compromission ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une trace précise d'une attaque connue : adresse, domaine, empreinte de fichier"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un compte compromis"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une alerte du SIEM"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un rapport d'audit"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Utile à rechercher, mais de courte durée de vie."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d2-collecter-et-centraliser",
+      "titre": "Collecter et centraliser les journaux",
+      "resume": "Choisir les sources selon leur valeur pour la détection et leur volume. Collecter, horodater (NTP, UTC, formats piégeux), normaliser dans un schéma commun, enrichir, conserver six mois à un an et protéger contre l'effacement, dans le respect du RGPD. TP : reconstituer la chronologie d'une intrusion à partir de trois sources.",
+      "objectifs": [
+        "Choisir les sources à raccorder en priorité",
+        "Organiser une collecte fiable et un horodatage cohérent",
+        "Expliquer l'intérêt de la normalisation et de l'enrichissement",
+        "Reconstituer la chronologie d'une intrusion à partir de sources différentes"
+      ],
+      "dureeEstimeeMinutes": 56,
+      "activites": [
+        {
+          "id": "choisir-les-sources",
+          "type": "lecon",
+          "titre": "Choisir les sources",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Les formations précédentes ont appris à **produire** des journaux : événements Windows et Linux (« Durcir les systèmes »), pare-feu, DNS et VPN (« Réseaux et protocoles »), connexions et fournisseur d'identité (« Identités et accès »), journaux applicatifs (« Sécurité des applications web »), audit du cloud et de Kubernetes (« Sécurité du cloud et des conteneurs »). Il s'agit maintenant de les **rassembler** pour les exploiter.\n\n### Toutes les sources ne se valent pas\n\n| Source | Ce qu'elle montre | Valeur pour la détection | Volume |\n|---|---|---|---|\n| **Annuaire et fournisseur d'identité** | Connexions, échecs, changements de comptes et de groupes | Très forte : presque toute attaque passe par un compte | Moyen |\n| **Outil de protection des postes (EDR)** | Processus, commandes, fichiers, connexions des machines | Très forte : l'exécution, la persistance, le vol d'identifiants | Élevé, mais déjà filtré par l'outil |\n| **VPN et accès distants** | Qui se connecte, d'où, quand | Forte : l'accès initial | Faible |\n| **Audit du cloud et de Kubernetes** | Qui a changé quoi dans les comptes et le cluster | Forte | Moyen |\n| **Messagerie** | Pièces jointes, liens, règles de transfert créées | Forte : l'hameçonnage, première porte d'entrée | Moyen |\n| **DNS et mandataire web** | Les domaines contactés | Forte : commande et contrôle, exfiltration | Élevé |\n| **Pare-feu** | Les flux autorisés et refusés | Moyenne : utile pour enquêter, bruyant pour alerter | Très élevé |\n| **Applications métier** | Actions sensibles (changement d'adresse, export) | Ciblée : fraude et vol de données | Variable |\n\nOn raccorde d'abord les sources à **forte valeur et volume raisonnable**, celles qu'exigent les premiers cas d'usage. Le coût d'un SIEM dépend souvent du volume ingéré : mieux vaut filtrer à la source les événements inutiles (les connexions réussies des comptes machines toutes les cinq minutes) que tout envoyer.\n\n### Ce que l'ANSSI recommande\n\nLes recommandations de l'ANSSI sur la journalisation insistent sur des sources et des événements précis : authentifications et usages de privilèges, changements de comptes et de droits, démarrage et arrêt des services, création de tâches planifiées et de services, modifications de la politique de sécurité, accès aux ressources sensibles. Elles demandent aussi de **journaliser la journalisation** : l'arrêt d'un agent de collecte, l'effacement d'un journal (événement Windows 1102) sont des alertes en soi."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Les sources à raccorder en premier : identités, EDR, VPN, audit du cloud, messagerie, DNS.\n- Le pare-feu sert surtout à enquêter ; ses journaux sont très volumineux.\n- Filtrer à la source ce qui est inutile ; le coût suit souvent le volume.\n- L'arrêt d'une collecte ou l'effacement d'un journal est une alerte en soi."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-journalisation",
+                "ms-evenements"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "centraliser-et-normaliser",
+          "type": "lecon",
+          "titre": "Centraliser, horodater, normaliser, conserver",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Collecter\n\nLes journaux arrivent par plusieurs chemins : un **agent** installé sur la machine qui lit les journaux locaux, le protocole **syslog** (de préférence sur TLS, puisqu'il est en clair par défaut), ou l'**API** d'un service en ligne. Chaque chemin peut tomber en panne sans bruit : on surveille qu'une source qui envoyait mille événements par heure n'en envoie pas soudain zéro.\n\n### Horodater\n\nUne enquête consiste souvent à **reconstituer une chronologie** à partir de sources différentes. Elle échoue si les horloges divergent ou si les fuseaux sont mélangés :\n\n- toutes les machines se synchronisent sur une même source de temps (**NTP**) ;\n- chaque événement porte son **fuseau** explicite, ou mieux, tout est stocké en **UTC** et affiché à l'heure locale ;\n- on se méfie des formats ambigus : `09/12/2026` est le 9 décembre en France et le 12 septembre aux États-Unis ; les journaux syslog traditionnels n'ont ni année ni fuseau.\n\n### Normaliser\n\nChaque source nomme les choses à sa façon : `src`, `SourceAddress`, `client.ip`, `IpAddress`. La **[[normalisation]]** range chaque événement dans un **schéma commun** (OCSF, Elastic Common Schema, ou le modèle du SIEM) : une adresse source s'appelle partout de la même façon, un compte aussi. Une règle écrite une fois s'applique alors à toutes les sources du même type, et une recherche « tout ce qu'a fait ce compte » parcourt d'un coup l'annuaire, le VPN et le cloud.\n\nOn **enrichit** aussi à l'arrivée : le pays d'une adresse IP, le propriétaire et la criticité d'une machine, le service d'un utilisateur.\n\n### Conserver et protéger\n\n- **La durée** : assez longue pour enquêter sur une intrusion découverte tard. L'ANSSI recommande de conserver les journaux de sécurité **au moins six mois**, idéalement un an ; on garde souvent quelques semaines « chaudes » (interrogeables vite) et le reste « froid » (archivé, moins cher).\n- **Les données personnelles** : les journaux en contiennent (comptes, adresses, parfois contenus). Le RGPD s'applique : finalité de sécurité déclarée, durée limitée, accès restreint, information des salariés (module 5). La CNIL a publié une recommandation sur les mesures de journalisation, qui retient une durée de six mois à un an dans le cas général.\n- **L'intégrité** : un attaquant qui obtient les droits d'administration cherche à effacer ses traces. Les journaux partent **vite** vers le SIEM, qui est administré par d'autres comptes que le reste du système, et leur stockage est protégé contre la modification.\n\n**Schéma : le trajet d'un événement.**\n\n```text\n\n SOURCE (serveur, VPN, cloud)\n horloge synchronisée (NTP)\n      │ agent, syslog TLS, API\n      ▼\n COLLECTE\n surveillée : une source\n muette est une alerte\n      │\n      ▼\n SIEM\n normalisation, enrichis-\n sement, règles, recherche\n      │\n      ▼\n STOCKAGE PROTÉGÉ\n chaud quelques semaines,\n froid jusqu'à un an\n```"
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Collecte par agent, syslog sur TLS ou API ; surveiller les sources qui se taisent.\n- Horloges synchronisées, fuseaux explicites, stockage en UTC.\n- Normaliser dans un schéma commun et enrichir à l'arrivée.\n- Conserver six mois à un an, protéger contre l'effacement, respecter le RGPD."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-journalisation",
+                "ocsf",
+                "nist-800-92",
+                "cnil-journalisation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-reconstituer-une-chronologie",
+          "type": "pratique",
+          "titre": "TP : reconstituer une chronologie à partir de trois sources",
+          "dureeEstimeeMinutes": 22,
+          "objectif": "À la fin de ce TP, vous saurez **ramener des journaux de sources différentes à une même heure**, les **relier** par les comptes et les adresses, et **reconstituer la chronologie** d'une intrusion, étape par étape, avec les tactiques de MITRE ATT&CK.",
+          "environnement": "- Un éditeur de texte ou un tableur.\n- Trois extraits de journaux de la nuit du 8 au 9 décembre 2026 : la passerelle VPN, le journal Sécurité du serveur de fichiers `srv-fichiers` (adresse 10.0.20.15), le pare-feu de sortie.\n- Contexte : les adresses 10.8.0.x sont attribuées par le VPN ; 10.0.30.5 est le serveur de sauvegarde, et la sauvegarde de `srv-fichiers` démarre chaque nuit à 3 h, heure de Paris ; le compte `prestataire-wms` sert au prestataire qui maintient le logiciel d'entrepôt, et il a été exempté du second facteur « temporairement » il y a huit mois. En décembre, Paris est à UTC+1.\n- Les journaux sont fictifs, et simplifiés pour tenir dans l'exercice.",
+          "fichiers": [
+            {
+              "nom": "journaux/vpn.log",
+              "langage": "texte",
+              "description": "La passerelle VPN, en UTC.",
+              "contenu": "# vpn.log - passerelle VPN de Logivia (heure UTC, format ISO 8601)\n2026-12-09T00:58:12Z auth=fail user=n.benali src=203.0.113.57\n2026-12-09T00:58:31Z auth=fail user=j.roche src=203.0.113.57\n2026-12-09T00:58:52Z auth=fail user=s.lambert src=203.0.113.57\n2026-12-09T00:59:10Z auth=fail user=l.fontaine src=203.0.113.57\n2026-12-09T00:59:33Z auth=fail user=k.haddad src=203.0.113.57\n2026-12-09T00:59:51Z auth=fail user=c.dubois src=203.0.113.57\n2026-12-09T01:00:14Z auth=fail user=h.perrin src=203.0.113.57\n2026-12-09T01:00:35Z auth=fail user=p.mercier src=203.0.113.57\n2026-12-09T01:00:58Z auth=fail user=t.weber src=203.0.113.57\n2026-12-09T01:01:19Z auth=fail user=b.muller src=203.0.113.57\n2026-12-09T01:01:40Z auth=fail user=e.marchand src=203.0.113.57\n2026-12-09T01:04:31Z auth=ok user=prestataire-wms src=203.0.113.57 mfa=exempte ip_attribuee=10.8.0.23\n2026-12-09T03:12:40Z session=fin user=prestataire-wms ip_attribuee=10.8.0.23 duree=7689s\n2026-12-09T06:52:03Z auth=ok user=j.roche src=198.51.100.14 mfa=ok ip_attribuee=10.8.0.31\n"
+            },
+            {
+              "nom": "journaux/srv-fichiers-securite.txt",
+              "langage": "texte",
+              "description": "Le journal Sécurité du serveur de fichiers, en heure de Paris.",
+              "contenu": "# srv-fichiers - extrait du journal Securite (export, heure locale de Paris, jj/mm/aaaa)\n09/12/2026 02:06:05  4624  Ouverture de session reussie   Compte=LOGIVIA\\prestataire-wms  Type=3  Source=10.8.0.23\n09/12/2026 02:12:48  5140  Acces a un partage reseau     Compte=LOGIVIA\\prestataire-wms  Partage=\\\\*\\Compta  Source=10.8.0.23\n09/12/2026 02:13:02  5140  Acces a un partage reseau     Compte=LOGIVIA\\prestataire-wms  Partage=\\\\*\\RH     Source=10.8.0.23\n09/12/2026 02:31:44  4698  Tache planifiee creee         Compte=LOGIVIA\\prestataire-wms  Tache=\\MiseAJourWMS  Action=powershell.exe -NoP -W Hidden -enc SQBFAFgA...\n09/12/2026 03:00:00  4624  Ouverture de session reussie   Compte=LOGIVIA\\svc-sauvegarde  Type=5  Source=-\n09/12/2026 04:09:57  4634  Fermeture de session           Compte=LOGIVIA\\prestataire-wms  Type=3\n"
+            },
+            {
+              "nom": "journaux/fw01.log",
+              "langage": "texte",
+              "description": "Le pare-feu de sortie, en UTC, sans année.",
+              "contenu": "# fw01 - pare-feu de sortie (syslog : heure UTC, sans annee)\nDec  9 01:32:10 fw01 action=allow src=10.0.20.15 dst=203.0.113.80 dport=443 proto=tcp sent=1840 rcvd=5213 duree=2\nDec  9 01:41:03 fw01 action=allow src=10.0.20.15 dst=203.0.113.80 dport=443 proto=tcp sent=2412339201 rcvd=88210 duree=1835\nDec  9 02:00:05 fw01 action=allow src=10.0.20.15 dst=10.0.30.5 dport=443 proto=tcp sent=10522331904 rcvd=1203 duree=3410\nDec  9 02:15:44 fw01 action=deny src=10.0.20.15 dst=203.0.113.81 dport=4444 proto=tcp sent=0 rcvd=0 duree=0\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Ramener tout à la même heure",
+              "markdown": "Pour chaque fichier, notez son fuseau et son format de date. Choisissez une heure de référence (UTC est le choix habituel) et convertissez les heures du journal Windows.",
+              "resultat": "Le VPN et le pare-feu sont en UTC ; le journal Windows est en heure de Paris (UTC+1) et au format jour/mois. Il faut donc retirer une heure aux événements Windows : l'ouverture de session de 02:06:05 a eu lieu à 01:06:05 UTC, la tâche planifiée de 02:31:44 à 01:31:44 UTC."
+            },
+            {
+              "titre": "Relier les sources",
+              "markdown": "Trouvez ce qui relie les trois journaux : un compte, une adresse attribuée par le VPN, l'adresse du serveur.",
+              "resultat": "Le compte `prestataire-wms` se connecte au VPN depuis 203.0.113.57 et reçoit 10.8.0.23 ; cette même adresse ouvre une session sur `srv-fichiers` ; `srv-fichiers` (10.0.20.15) contacte ensuite 203.0.113.80 sur Internet."
+            },
+            {
+              "titre": "Écrire la chronologie",
+              "markdown": "Dressez la liste des événements en UTC, du premier au dernier. Pour chacun, indiquez la tactique de MITRE ATT&CK. Écartez ce qui est normal.",
+              "resultat": "Une chronologie d'une dizaine de lignes, de la rafale d'échecs sur le VPN jusqu'à la tentative de connexion refusée sur le port 4444, sans la sauvegarde de 02:00 UTC ni la connexion de Julien à 06:52."
+            },
+            {
+              "titre": "Conclure et proposer",
+              "markdown": "Qu'est-ce qui a permis l'intrusion ? Quelles données sont probablement sorties ? Quelles règles de détection auraient donné l'alerte, et à quel moment ?",
+              "resultat": "Un compte exempté de second facteur, deviné par pulvérisation ; environ 2,4 Go probablement sortis après l'accès aux partages Compta et RH. Trois règles auraient donné l'alerte : la pulvérisation sur le VPN (dès 01:01), une tâche planifiée qui lance PowerShell encodé (01:31), un envoi massif vers une adresse inconnue (01:41)."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai converti les heures du journal Windows en UTC en retirant une heure"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai relié le VPN et le serveur de fichiers par l'adresse 10.8.0.23"
+            },
+            {
+              "id": "v3",
+              "texte": "Ma chronologie place la tâche planifiée avant le gros envoi vers 203.0.113.80"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai écarté la sauvegarde vers 10.0.30.5 et la connexion de Julien comme normales"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai identifié l'exemption de second facteur comme cause de l'intrusion"
+            }
+          ],
+          "solution": {
+            "titre": "La chronologie, en UTC",
+            "markdown": "| Heure (UTC) | Source | Événement | Tactique |\n|---|---|---|---|\n| 00:58:12 → 01:01:40 | VPN | 11 échecs, 11 comptes différents, une tentative chacun, depuis 203.0.113.57 | Accès aux identifiants (pulvérisation, T1110.003) |\n| 01:04:31 | VPN | Connexion réussie de `prestataire-wms`, **sans second facteur**, adresse 10.8.0.23 | Accès initial (comptes valides, T1078) |\n| 01:06:05 | srv-fichiers | Session réseau ouverte par `prestataire-wms` depuis 10.8.0.23 | Mouvement latéral |\n| 01:12:48 → 01:13:02 | srv-fichiers | Accès aux partages `Compta` et `RH` | Collecte |\n| 01:31:44 | srv-fichiers | Tâche planifiée `\\MiseAJourWMS` qui lance PowerShell caché et encodé | Persistance, exécution (T1053) |\n| 01:32:10 | Pare-feu | Premier contact court de srv-fichiers avec 203.0.113.80:443 | Commande et contrôle |\n| 01:41:03 | Pare-feu | Envoi de 2,4 Go vers 203.0.113.80:443 pendant 30 minutes | Exfiltration |\n| 02:15:44 | Pare-feu | Tentative vers 203.0.113.81:4444, **refusée** | Commande et contrôle |\n| 03:09:57 | srv-fichiers | Fin de la session du compte | |\n| 03:12:40 | VPN | Fin de la session VPN | |\n\n**Écartés** : à 02:00:05 UTC (3 h à Paris), les 10,5 Go vers 10.0.30.5 sont la sauvegarde habituelle, comme la session `svc-sauvegarde` de type 5 (service) ; à 06:52, Julien se connecte normalement, avec second facteur.\n\n**Le piège de l'heure** : lu sans conversion, le journal Windows place la tâche planifiée à 02:31, *après* l'envoi de 01:41, et l'on croirait que la tâche n'a rien à voir. Une fois tout en UTC, la tâche précède de dix minutes le premier contact avec 203.0.113.80 : c'est probablement elle qui envoie les données.\n\n**La cause** : un compte de prestataire exempté du second facteur « temporairement » depuis huit mois, avec un mot de passe assez faible pour être deviné en onze essais sur onze comptes. Il avait en plus des droits de lecture sur les partages Compta et RH, sans rapport avec la maintenance du logiciel d'entrepôt.\n\n**Les données** : environ 2,4 Go, probablement extraits des partages Compta et RH, dont des données personnelles de salariés. C'est un incident à notifier peut-être à la CNIL sous 72 heures (formation « Gouvernance, risques et conformité ») ; la formation « Réponse aux incidents » en reprend la conduite.\n\n**Les règles qui auraient alerté** :\n\n1. dix comptes différents en échec depuis une même adresse en dix minutes sur le VPN (01:01), alerte haute si un succès suit (01:04) ;\n2. création d'une tâche planifiée qui lance PowerShell avec une commande encodée (01:31) ;\n3. plus de 500 Mo envoyés vers une adresse jamais vue en une session (01:41).\n\nEt une mesure, plus forte que les trois : supprimer l'exemption de second facteur."
+          },
+          "nettoyage": "Rien à remettre en état : les journaux sont fictifs.",
+          "references": [
+            "mitre-attack",
+            "anssi-journalisation"
+          ]
+        },
+        {
+          "id": "fiches-d2",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Sources prioritaires",
+              "verso": "Identités, EDR, VPN, audit du cloud, messagerie, DNS."
+            },
+            {
+              "recto": "Pare-feu",
+              "verso": "Très volumineux : surtout utile pour enquêter."
+            },
+            {
+              "recto": "Journaliser la journalisation",
+              "verso": "L'arrêt d'une collecte ou l'effacement d'un journal (1102) est une alerte."
+            },
+            {
+              "recto": "Horodatage",
+              "verso": "NTP partout, fuseau explicite, stockage en UTC."
+            },
+            {
+              "recto": "Formats piégeux",
+              "verso": "09/12 : 9 décembre en France, 12 septembre aux États-Unis ; syslog sans année ni fuseau."
+            },
+            {
+              "recto": "Normalisation",
+              "verso": "Un schéma commun : une règle écrite une fois vaut pour toutes les sources."
+            },
+            {
+              "recto": "Conservation",
+              "verso": "Six mois à un an ; chaud quelques semaines, froid ensuite."
+            },
+            {
+              "recto": "Intégrité",
+              "verso": "Envoyer vite les journaux vers un SIEM administré par d'autres comptes."
+            }
+          ]
+        },
+        {
+          "id": "quiz-d2",
+          "type": "quiz",
+          "titre": "Quiz du module 2",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quelle source raccorder en priorité au SIEM ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les journaux de l'annuaire et du fournisseur d'identité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Tous les flux autorisés du pare-feu"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les journaux de l'imprimante"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les journaux de débogage des applications"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Presque toute attaque passe par un compte."
+            },
+            {
+              "id": "q2",
+              "type": "vrai_faux",
+              "enonce": "L'effacement d'un journal Windows (événement 1102) doit déclencher une alerte.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Un attaquant efface ses traces : c'est un signal fort.",
+              "references": [
+                "ms-evenements"
+              ]
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Pourquoi stocker tous les événements en UTC ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour pouvoir comparer des sources de fuseaux différents sans erreur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Parce que la loi l'impose"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour économiser de la place"
+                },
+                {
+                  "id": "d",
+                  "texte": "Parce que les serveurs sont en Angleterre"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une heure d'écart suffit à inverser l'ordre de deux événements."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Que permet la normalisation des journaux ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Écrire une règle ou une recherche une seule fois pour toutes les sources du même type"
+                },
+                {
+                  "id": "b",
+                  "texte": "Chiffrer les journaux"
+                },
+                {
+                  "id": "c",
+                  "texte": "Réduire le nombre de sources"
+                },
+                {
+                  "id": "d",
+                  "texte": "Supprimer les données personnelles"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une adresse source porte le même nom partout.",
+              "references": [
+                "ocsf"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Combien de temps conserver les journaux de sécurité ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Six mois au moins, idéalement un an"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une semaine"
+                },
+                {
+                  "id": "c",
+                  "texte": "Dix ans"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le moins possible"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une intrusion est souvent découverte tard ; la durée reste limitée au regard du RGPD.",
+              "references": [
+                "cnil-journalisation"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_multiple",
+              "enonce": "Lesquels sont des pièges d'horodatage ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une date au format 09/12/2026 lue par un outil américain"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un journal syslog sans année ni fuseau"
+                },
+                {
+                  "id": "c",
+                  "texte": "Des machines non synchronisées par NTP"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un horodatage ISO 8601 avec le suffixe Z"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Le format ISO 8601 avec fuseau est sans ambiguïté."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Une source qui envoyait mille événements par heure n'en envoie plus aucun. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La traiter comme une alerte : panne de collecte ou attaquant qui coupe la journalisation"
+                },
+                {
+                  "id": "b",
+                  "texte": "Rien, c'est une nuit calme"
+                },
+                {
+                  "id": "c",
+                  "texte": "Supprimer la source du SIEM"
+                },
+                {
+                  "id": "d",
+                  "texte": "Attendre la fin du mois"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une source muette est un angle mort."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Pourquoi le SIEM doit-il être administré par d'autres comptes que le reste du système ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour qu'un attaquant administrateur du système ne puisse pas effacer ses traces"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour des raisons de licence"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour aller plus vite"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas nécessaire"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "L'intégrité des journaux en dépend."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Les journaux de sécurité ne contiennent pas de données personnelles.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Comptes, adresses, parfois contenus : le RGPD s'applique."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Comment syslog doit-il transporter les journaux sur le réseau ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Sur TLS, puisqu'il est en clair par défaut"
+                },
+                {
+                  "id": "b",
+                  "texte": "En clair, ce n'est que du texte"
+                },
+                {
+                  "id": "c",
+                  "texte": "Par courriel"
+                },
+                {
+                  "id": "d",
+                  "texte": "Sur clé USB"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les journaux révèlent beaucoup sur le système."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d3-ecrire-des-regles",
+      "titre": "Écrire des règles de détection",
+      "resume": "Les familles de détection (indicateurs, événement unique, comportement, seuil, corrélation, anomalie), les faux positifs, les faux négatifs et la fatigue d'alerte. Écrire une règle en Sigma, mesurer son bruit, exclure nommément, la tester avec Atomic Red Team, la documenter et la versionner. TP : remplacer une règle bruyante par deux règles Sigma.",
+      "objectifs": [
+        "Choisir la famille de détection adaptée à une technique",
+        "Écrire une règle Sigma, y compris une corrélation à seuil",
+        "Mesurer le bruit d'une règle et choisir des exclusions précises",
+        "Tester une règle et documenter la réponse attendue"
+      ],
+      "dureeEstimeeMinutes": 60,
+      "activites": [
+        {
+          "id": "les-familles-de-detection",
+          "type": "lecon",
+          "titre": "Les familles de détection",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Une **règle de détection** décrit ce qui, dans les journaux, doit déclencher une alerte. Il en existe plusieurs familles, qui se complètent.\n\n| Famille | Principe | Exemple | Forces et limites |\n|---|---|---|---|\n| **Indicateurs** | Rechercher une valeur connue | Une adresse ou un domaine signalés par le CERT-FR | Simple, peu de faux positifs ; périme vite |\n| **Événement unique** | Un événement suffit à lui seul | Effacement du journal Sécurité ; ajout d'un compte au groupe des administrateurs du domaine | Fiable si l'événement est rare ; parfois légitime |\n| **Comportement** | Une combinaison de champs révèle une technique | Word ou Excel qui lance PowerShell ; PowerShell avec une commande encodée | Dure longtemps ; demande de connaître le normal |\n| **Seuil** | Trop d'événements d'un type dans une fenêtre | Plus de dix comptes en échec depuis une adresse en dix minutes | Bon pour la force brute ; le seuil se règle |\n| **Corrélation** | Une suite d'événements de sources différentes | Pulvérisation sur le VPN **puis** succès **puis** connexion à un serveur | Très parlant ; plus complexe à écrire et à maintenir |\n| **Anomalie** | Un écart à une habitude apprise | Un compte qui se connecte pour la première fois la nuit, depuis un nouveau pays | Trouve l'inconnu ; beaucoup de bruit sans réglage |\n\n### Faux positifs et faux négatifs\n\n- Un **[[faux positif]]** est une alerte sur une activité légitime : le scanner de vulnérabilités qui balaie le réseau, un administrateur qui lance PowerShell.\n- Un **faux négatif** est une attaque qui ne déclenche rien.\n\nLes deux coûtent. Trop de faux positifs, et les analystes cessent de lire les alertes : c'est la **fatigue d'alerte**, qui a laissé passer de vraies attaques dans des incidents célèbres. Trop de prudence dans les règles, et l'attaque passe. Le réglage d'une règle est un compromis, qui se revoit avec l'expérience.\n\nOn distingue aussi le **vrai positif bénin** : l'alerte décrit bien ce qui s'est passé (un compte ajouté au groupe des administrateurs), mais c'était prévu (un changement validé). La réponse n'est pas de supprimer la règle, mais de relier l'alerte au processus de changement.\n\n### La corrélation\n\nLa **[[corrélation]]** relie des événements qui, pris isolément, ne disent pas grand-chose. Un échec de connexion n'est rien ; onze échecs sur onze comptes différents, suivis d'un succès sur un compte sans second facteur, puis d'une connexion à un serveur de fichiers, racontent une intrusion. C'est la force d'un SIEM qui voit toutes les sources."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Indicateurs, événement unique, comportement, seuil, corrélation, anomalie : des familles complémentaires.\n- Faux positif : alerte sur une activité légitime ; faux négatif : attaque non détectée.\n- La fatigue d'alerte fait rater les vraies attaques.\n- Un vrai positif bénin se relie au processus de changement, sans supprimer la règle."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "mitre-attack",
+                "anssi-journalisation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ecrire-une-regle",
+          "type": "lecon",
+          "titre": "Écrire, tester et documenter une règle",
+          "dureeEstimeeMinutes": 13,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Le format Sigma\n\nChaque SIEM a son langage de requête. Pour écrire une règle une fois et la traduire vers n'importe quel outil, la communauté utilise **[[Sigma]]**, un format ouvert en YAML. Un dépôt public en contient plusieurs milliers, écrites et relues par des praticiens, rangées par source et étiquetées avec les techniques de MITRE ATT&CK.\n\n```yaml\ntitle: Tâche planifiée qui lance PowerShell encodé\nid: 6f1b2c4e-0a7d-4c5e-9b1a-2d3e4f5a6b7c\nstatus: experimental\ndescription: Création d'une tâche planifiée dont l'action lance PowerShell avec une commande encodée.\nreferences:\n  - https://attack.mitre.org/techniques/T1053/005/\ntags:\n  - attack.persistence\n  - attack.t1053.005\nlogsource:\n  product: windows\n  service: security\ndetection:\n  selection:\n    EventID: 4698\n    TaskContent|contains: 'powershell'\n  encodage:\n    TaskContent|contains:\n      - ' -enc'\n      - ' -EncodedCommand'\n  condition: selection and encodage\nfalsepositives:\n  - Outils d'administration qui encodent leurs scripts (à documenter et exclure nommément)\nlevel: high\n```\n\n- `logsource` dit **où** chercher ; `detection` décrit **quoi** ; `condition` combine les sélections ; les **modificateurs** (`|contains`, `|startswith`, `|endswith`, `|re`) affinent la comparaison.\n- `falsepositives` et `level` aident l'analyste qui recevra l'alerte.\n- Des **règles de corrélation** Sigma décrivent les seuils et les suites d'événements (compter les événements, ou les valeurs distinctes d'un champ, dans une fenêtre de temps).\n- Un convertisseur (`sigma-cli`, pySigma) traduit la règle dans le langage du SIEM.\n\n### Les étapes d'une bonne règle\n\n1. **Partir d'une technique** et de la façon dont elle apparaît dans **vos** journaux.\n2. **Écrire** la logique la plus précise possible : les champs, les valeurs, la fenêtre, le seuil.\n3. **Mesurer le bruit** : lancer la règle sur les trente derniers jours de journaux. Combien d'alertes ? Lesquelles sont légitimes ?\n4. **Exclure nommément** les cas légitimes connus : *ce* serveur, *ce* compte de service, *ce* créneau. Jamais une exclusion large (« tous les administrateurs »), que l'attaquant utilisera.\n5. **Tester** que la règle se déclenche vraiment : rejouer la technique dans un environnement de test. Le projet **Atomic Red Team** fournit de petits tests prêts à l'emploi, un par technique d'ATT&CK.\n6. **Documenter** la réponse : une **fiche réflexe** qui dit à l'analyste ce que signifie l'alerte, ce qu'il doit vérifier et qui prévenir.\n7. **Versionner** les règles dans un dépôt, avec revue, comme du code (« la détection en code ») : on sait qui a changé quoi, et pourquoi une exclusion existe."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Une exclusion large, et ce qu'elle coûte",
+              "markdown": "La règle « PowerShell lancé par un processus Office » sonne cinquante fois par jour à cause d'une macro de la comptabilité. Exclure « tous les postes de la comptabilité » ferait taire la règle là où l'hameçonnage frappe le plus. La bonne exclusion vise la macro précise (le nom et l'empreinte du fichier, la ligne de commande exacte), et l'on demande au passage à la comptabilité de remplacer cette macro."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Sigma : un format ouvert en YAML, traduit vers chaque SIEM ; des milliers de règles publiques.\n- Partir d'une technique, écrire précis, mesurer le bruit sur les journaux passés.\n- Exclure nommément, jamais largement.\n- Tester en rejouant la technique (Atomic Red Team), documenter la réponse, versionner les règles."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "sigma",
+                "atomic-red-team"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cycle-d-une-regle",
+          "type": "ordre",
+          "titre": "Le cycle de vie d'une règle",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Remettez dans l'ordre les étapes de création de la règle « pulvérisation de mots de passe sur le VPN ».",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Choisir la technique T1110.003 et regarder comment elle apparaît dans les journaux du VPN"
+            },
+            {
+              "id": "e2",
+              "texte": "Écrire la règle : dix comptes différents en échec depuis une adresse en dix minutes"
+            },
+            {
+              "id": "e3",
+              "texte": "La lancer sur les trente derniers jours et examiner chaque alerte"
+            },
+            {
+              "id": "e4",
+              "texte": "Exclure nommément l'adresse du test de charge mensuel du VPN"
+            },
+            {
+              "id": "e5",
+              "texte": "Rejouer une pulvérisation en environnement de test et vérifier l'alerte"
+            },
+            {
+              "id": "e6",
+              "texte": "Écrire la fiche réflexe et versionner la règle dans le dépôt"
+            }
+          ],
+          "explication": "Écrire, mesurer, exclure précisément, prouver que la règle se déclenche, puis documenter et versionner."
+        },
+        {
+          "id": "tp-ecrire-des-regles-sigma",
+          "type": "pratique",
+          "titre": "TP : remplacer une règle bruyante par deux règles Sigma",
+          "dureeEstimeeMinutes": 22,
+          "objectif": "À la fin de ce TP, vous saurez **analyser le bruit** d'une règle, écrire des règles **Sigma** précises (dont une règle de corrélation à seuil), choisir des **exclusions nommées**, et prévoir le **test** et la **fiche réflexe** qui les accompagnent.",
+          "environnement": "- Un éditeur de texte. Facultatif : `sigma-cli` (`pip install sigma-cli`) pour vérifier la syntaxe de vos règles (`sigma check`).\n- `regles/brouillon-echecs.yml` : la règle livrée avec le SIEM, qui alerte sur chaque échec de connexion Windows.\n- `exemples/evenements-vpn.json` : quelques événements du VPN, normalisés par le SIEM (champs `action`, `resultat`, `utilisateur`, `ip_source`).\n- `mesure-du-bruit.txt` : ce qu'ont donné, sur 30 jours, la règle actuelle et deux recherches préparées par Hugo.\n- Dans le SIEM de Logivia, les journaux du VPN sont déclarés avec `product: logivia_vpn` et `category: authentication`. Les données sont fictives.",
+          "fichiers": [
+            {
+              "nom": "regles/brouillon-echecs.yml",
+              "langage": "yaml",
+              "description": "La règle actuelle.",
+              "contenu": "# regles/brouillon-echecs.yml - regle actuelle, livree avec le SIEM\ntitle: Echec de connexion\nstatus: stable\nlogsource:\n  product: windows\n  service: security\ndetection:\n  selection:\n    EventID: 4625\n  condition: selection\nlevel: high\n"
+            },
+            {
+              "nom": "exemples/evenements-vpn.json",
+              "langage": "json",
+              "description": "Des événements du VPN, normalisés.",
+              "contenu": "[\n  {\"horodatage\": \"2026-12-09T00:58:12Z\", \"source\": \"vpn\", \"action\": \"auth\", \"resultat\": \"echec\", \"utilisateur\": \"n.benali\", \"ip_source\": \"203.0.113.57\"},\n  {\"horodatage\": \"2026-12-09T00:58:31Z\", \"source\": \"vpn\", \"action\": \"auth\", \"resultat\": \"echec\", \"utilisateur\": \"j.roche\", \"ip_source\": \"203.0.113.57\"},\n  {\"horodatage\": \"2026-12-09T00:58:52Z\", \"source\": \"vpn\", \"action\": \"auth\", \"resultat\": \"echec\", \"utilisateur\": \"s.lambert\", \"ip_source\": \"203.0.113.57\"},\n  {\"horodatage\": \"2026-12-09T01:01:40Z\", \"source\": \"vpn\", \"action\": \"auth\", \"resultat\": \"echec\", \"utilisateur\": \"e.marchand\", \"ip_source\": \"203.0.113.57\"},\n  {\"horodatage\": \"2026-12-09T01:04:31Z\", \"source\": \"vpn\", \"action\": \"auth\", \"resultat\": \"succes\", \"utilisateur\": \"prestataire-wms\", \"ip_source\": \"203.0.113.57\", \"mfa\": \"exempte\"},\n  {\"horodatage\": \"2026-12-09T07:41:02Z\", \"source\": \"vpn\", \"action\": \"auth\", \"resultat\": \"echec\", \"utilisateur\": \"h.perrin\", \"ip_source\": \"198.51.100.23\"},\n  {\"horodatage\": \"2026-12-09T07:41:30Z\", \"source\": \"vpn\", \"action\": \"auth\", \"resultat\": \"echec\", \"utilisateur\": \"h.perrin\", \"ip_source\": \"198.51.100.23\"},\n  {\"horodatage\": \"2026-12-09T07:42:05Z\", \"source\": \"vpn\", \"action\": \"auth\", \"resultat\": \"succes\", \"utilisateur\": \"h.perrin\", \"ip_source\": \"198.51.100.23\", \"mfa\": \"ok\"}\n]\n"
+            },
+            {
+              "nom": "mesure-du-bruit.txt",
+              "langage": "texte",
+              "description": "Le bruit mesuré sur 30 jours.",
+              "contenu": "Mesure du bruit sur 30 jours (export du SIEM, donnees fictives)\n\nRegle \"Echec de connexion\" (EventID 4625, tous comptes, tous postes)\n  Alertes : 94 117   (environ 3 100 par jour)\n  Principales origines :\n    61 %  comptes de service dont le mot de passe a change (srv-impression, svc-scan)\n    22 %  utilisateurs qui se trompent de mot de passe\n     9 %  postes deconnectes du domaine (cache de mot de passe perime)\n     8 %  autres\n  Alertes traitees par l'equipe : 0\n\nVPN (champ resultat = echec), regroupe par ip_source sur 10 minutes\n  Adresses avec au moins 10 utilisateurs differents en echec : 2\n    203.0.113.57    9 decembre, 11 utilisateurs, suivi d'un succes (prestataire-wms)\n    192.0.2.10      chaque premier lundi du mois, 50 utilisateurs : test de charge du VPN par le prestataire reseau\n  Adresses avec 3 echecs ou plus pour un meme utilisateur : 214 (oublis de mot de passe)\n\nTaches planifiees creees (EventID 4698) dont l'action contient \"powershell\" : 37\n  35 : outil d'inventaire \"InvLogivia\", action fixe :\n       powershell.exe -NoProfile -File C:\\Program Files\\InvLogivia\\collecte.ps1\n   1 : script de Julien (ticket CHG-2211)\n   1 : srv-fichiers, 9 decembre, action \"powershell.exe -NoP -W Hidden -enc SQBFAFgA...\"\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Comprendre pourquoi la règle actuelle ne sert à rien",
+              "markdown": "Lisez la règle et la mesure du bruit. Qu'est-ce qu'elle détecte vraiment ? Qu'est-ce qu'elle a raté ?",
+              "resultat": "Elle alerte sur chaque échec de connexion Windows : 3 100 alertes par jour, aucune traitée. Elle ne regarde pas le VPN, donc elle a raté la pulvérisation du 9 décembre, noyée de toute façon dans le bruit. Son niveau `high` est trompeur."
+            },
+            {
+              "titre": "Écrire la règle de pulvérisation sur le VPN",
+              "markdown": "Écrivez une règle de base qui sélectionne les échecs d'authentification du VPN, puis une règle de **corrélation** Sigma de type `value_count` : au moins dix utilisateurs différents en échec depuis une même `ip_source` en dix minutes. Prévoyez l'exclusion du test de charge.",
+              "resultat": "Deux documents YAML : une règle de base nommée, et une corrélation qui compte les valeurs distinctes de `utilisateur` par `ip_source` sur 10 minutes. L'adresse du test de charge est exclue nommément dans la règle de base."
+            },
+            {
+              "titre": "Écrire la règle de tâche planifiée",
+              "markdown": "Écrivez une règle sur l'événement 4698 qui détecte une action PowerShell **encodée**, puis vérifiez sur la mesure du bruit combien d'alertes elle aurait données sur 30 jours.",
+              "resultat": "Une seule alerte sur 30 jours : la tâche de `srv-fichiers` du 9 décembre. L'outil d'inventaire lance un fichier, sans `-enc` ; le script de Julien ne l'utilise pas non plus."
+            },
+            {
+              "titre": "Prévoir le test et la fiche réflexe",
+              "markdown": "Pour chaque règle, notez comment vous vérifierez qu'elle se déclenche, et ce que l'analyste doit faire quand elle sonne.",
+              "resultat": "Un test rejoué en environnement de test (une pulvérisation contre un VPN de test, un test Atomic Red Team de T1053.005), et une fiche de quelques lignes par règle."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai expliqué pourquoi la règle actuelle ne sert à rien (bruit, aucune alerte traitée, VPN absent)"
+            },
+            {
+              "id": "v2",
+              "texte": "Ma règle de pulvérisation compte les utilisateurs distincts par adresse source sur dix minutes"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai exclu nommément l'adresse du test de charge, pas une plage large"
+            },
+            {
+              "id": "v4",
+              "texte": "Ma règle de tâche planifiée vise la commande encodée et ne sonne pas sur l'outil d'inventaire"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai prévu un test et une fiche réflexe pour chaque règle"
+            }
+          ],
+          "solution": {
+            "titre": "Les règles proposées",
+            "markdown": "**Pulvérisation de mots de passe sur le VPN** :\n\n```yaml\ntitle: Échec d'authentification VPN\nname: logivia_vpn_echec_auth\nstatus: test\nlogsource:\n  product: logivia_vpn\n  category: authentication\ndetection:\n  selection:\n    action: auth\n    resultat: echec\n  test_de_charge:\n    ip_source: 192.0.2.10   # test de charge mensuel du prestataire réseau\n  condition: selection and not test_de_charge\nlevel: informational\n---\ntitle: Pulvérisation de mots de passe sur le VPN\nstatus: test\ncorrelation:\n  type: value_count\n  rules:\n    - logivia_vpn_echec_auth\n  group-by:\n    - ip_source\n  timespan: 10m\n  condition:\n    gte: 10\n    field: utilisateur\ntags:\n  - attack.credential-access\n  - attack.t1110.003\nfalsepositives:\n  - Test de charge du VPN non déclaré\nlevel: high\n```\n\n**Tâche planifiée qui lance PowerShell encodé** : la règle de la leçon « Écrire, tester et documenter une règle » convient telle quelle. Sur 30 jours, elle n'aurait sonné qu'une fois : le 9 décembre, sur `srv-fichiers`.\n\n**La règle actuelle** : la désactiver. Les échecs Windows restent utiles, mais autrement : une alerte pour un **compte d'administration** en échec répété, un tableau de bord des comptes de service en échec (à corriger par l'exploitation, pas par le SOC).\n\n**Pour aller plus loin** : une corrélation qui relie la pulvérisation à un **succès** depuis la même adresse dans l'heure (de type `temporal`) mérite le niveau `critical`. Sigma la permet ; tous les SIEM ne la traduisent pas encore.\n\n**Tests** :\n\n- pulvérisation : dix comptes de test en échec contre la passerelle VPN de préproduction, depuis une adresse de test ; l'alerte doit sortir en moins de dix minutes ;\n- tâche planifiée : le test Atomic Red Team de T1053.005 sur un poste de test, avec une commande encodée inoffensive.\n\n**Fiches réflexes** :\n\n- *Pulvérisation* : regarder si un succès suit depuis la même adresse ; si oui, couper la session, désactiver le compte, prévenir l'astreinte ; bloquer l'adresse ; vérifier que les comptes visés ont un second facteur.\n- *Tâche planifiée encodée* : décoder la commande (elle est en Base64, encodée en UTF-16), regarder qui a créé la tâche et depuis où ; si ce n'est pas un changement connu, isoler la machine par l'EDR et escalader."
+          },
+          "nettoyage": "Rien à remettre en état : les règles et les journaux sont fictifs. Ne lancez les tests Atomic Red Team que sur une machine de test, avec l'accord de son responsable.",
+          "references": [
+            "sigma",
+            "atomic-red-team"
+          ]
+        },
+        {
+          "id": "fiches-d3",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Familles de détection",
+              "verso": "Indicateurs, événement unique, comportement, seuil, corrélation, anomalie."
+            },
+            {
+              "recto": "Faux positif",
+              "verso": "Une alerte sur une activité légitime."
+            },
+            {
+              "recto": "Faux négatif",
+              "verso": "Une attaque qui ne déclenche rien."
+            },
+            {
+              "recto": "Vrai positif bénin",
+              "verso": "L'alerte est juste, mais l'action était prévue : relier au processus de changement."
+            },
+            {
+              "recto": "Fatigue d'alerte",
+              "verso": "Trop de bruit : les analystes cessent de lire, les vraies alertes passent."
+            },
+            {
+              "recto": "Sigma",
+              "verso": "Format ouvert en YAML, traduit vers chaque SIEM."
+            },
+            {
+              "recto": "Exclusion",
+              "verso": "Nommée et précise ; jamais « tous les administrateurs »."
+            },
+            {
+              "recto": "Atomic Red Team",
+              "verso": "Petits tests, un par technique, pour prouver qu'une règle se déclenche."
+            }
+          ]
+        },
+        {
+          "id": "quiz-d3",
+          "type": "quiz",
+          "titre": "Quiz du module 3",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quelle famille de détection convient le mieux à la pulvérisation de mots de passe ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un seuil : beaucoup de comptes différents en échec depuis une même adresse en peu de temps"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un indicateur : une adresse IP connue"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une anomalie de connexion la nuit"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucune, c'est indétectable"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "L'attaquant essaie un mot de passe par compte pour éviter les verrouillages : on compte les comptes, pas les échecs."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'un faux positif ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une alerte déclenchée par une activité légitime"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une attaque non détectée"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une alerte vraie mais bénigne"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une règle mal écrite qui ne se charge pas"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le faux négatif est l'attaque non détectée."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Une règle sonne 3 000 fois par jour et personne ne traite ses alertes. Quel est le risque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les vraies attaques se perdent dans le bruit : la fatigue d'alerte"
+                },
+                {
+                  "id": "b",
+                  "texte": "Aucun, il vaut mieux trop d'alertes que pas assez"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le SIEM va tomber en panne"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les journaux seront effacés"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une règle dont personne ne lit les alertes n'existe pas."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "À quoi sert le format Sigma ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À écrire une règle une fois et la traduire vers le langage de n'importe quel SIEM"
+                },
+                {
+                  "id": "b",
+                  "texte": "À chiffrer les journaux"
+                },
+                {
+                  "id": "c",
+                  "texte": "À collecter les journaux"
+                },
+                {
+                  "id": "d",
+                  "texte": "À remplacer MITRE ATT&CK"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un format ouvert en YAML, avec des milliers de règles publiques.",
+              "references": [
+                "sigma"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Une règle sonne sur une macro de la comptabilité. Quelle exclusion choisir ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La macro précise : nom, empreinte, ligne de commande exacte"
+                },
+                {
+                  "id": "b",
+                  "texte": "Tous les postes de la comptabilité"
+                },
+                {
+                  "id": "c",
+                  "texte": "Tous les fichiers Office"
+                },
+                {
+                  "id": "d",
+                  "texte": "Désactiver la règle"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une exclusion large crée un angle mort que l'attaquant utilisera."
+            },
+            {
+              "id": "q6",
+              "type": "vrai_faux",
+              "enonce": "Une règle qui n'a jamais sonné en production fonctionne forcément.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il faut prouver qu'elle se déclenche en rejouant la technique en environnement de test.",
+              "references": [
+                "atomic-red-team"
+              ]
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "Que doit accompagner une règle de détection ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une fiche réflexe pour l'analyste"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un test qui prouve qu'elle se déclenche"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une version dans un dépôt, avec revue"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une exclusion de tous les administrateurs"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "La détection se gère comme du code."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Qu'apporte la corrélation par rapport à une règle sur un événement isolé ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Elle relie des événements de sources différentes qui, ensemble, racontent une attaque"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle réduit le volume des journaux"
+                },
+                {
+                  "id": "c",
+                  "texte": "Elle chiffre les alertes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Elle remplace l'EDR"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Échecs, puis succès, puis connexion à un serveur : chacun seul n'est rien."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Un compte ajouté au groupe des administrateurs lors d'un changement validé est un vrai positif bénin.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "L'alerte est juste ; on la relie au processus de changement sans supprimer la règle."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi lancer une nouvelle règle sur les trente derniers jours de journaux avant de l'activer ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour mesurer son bruit et repérer les cas légitimes à exclure"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour remplir le SIEM"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour la traduire en Sigma"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On sait ainsi combien d'alertes elle produira, et pourquoi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d4-trier-et-enqueter",
+      "titre": "Trier les alertes et enquêter",
+      "resume": "Trier une alerte : qualifier, enrichir, décider, escalader ou clore, prioriser, regrouper les alertes liées, vérifier hors bande, lutter contre la fatigue d'alerte. Chasser les menaces par hypothèse et se servir du renseignement (CERT-FR, MISP). TP : trier la file d'alertes du lundi matin.",
+      "objectifs": [
+        "Trier une alerte de façon reproductible et justifiée",
+        "Prioriser une file et regrouper les alertes liées en un incident",
+        "Mener une chasse aux menaces à partir d'une hypothèse",
+        "Utiliser le renseignement sur la menace"
+      ],
+      "dureeEstimeeMinutes": 55,
+      "activites": [
+        {
+          "id": "trier-une-alerte",
+          "type": "lecon",
+          "titre": "Trier une alerte",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Une alerte n'est pas un incident : c'est une **question** posée à l'analyste. Le **[[triage]]** consiste à y répondre vite et de façon reproductible.\n\n### Les quatre temps du triage\n\n1. **Qualifier** : que dit l'alerte, exactement ? Quelle règle, quelle machine, quel compte, à quelle heure (en UTC) ?\n2. **Enrichir** : qui est ce compte, que fait cette machine, est-ce un actif critique ? L'adresse est-elle connue (renseignement sur la menace, historique) ? Y a-t-il eu un changement prévu ? D'autres alertes touchent-elles la même machine ou le même compte ?\n3. **Décider** :\n   - **faux positif** : l'activité est légitime et la règle s'est trompée ; on la règle (exclusion nommée) ;\n   - **vrai positif bénin** : l'alerte est juste, l'action était prévue ; on la relie au changement ;\n   - **vrai positif** : c'est une attaque, ou un doute sérieux subsiste ;\n4. **Escalader ou clore** : un vrai positif devient un **incident**, confié à l'astreinte selon la fiche réflexe ; tout le reste se clôt **avec une justification écrite**, que quelqu'un pourra relire.\n\n### Prioriser la file\n\nLes alertes ne se traitent pas dans l'ordre d'arrivée. On commence par celles qui combinent :\n\n- une **gravité** élevée (exécution de code, compte à privilèges, exfiltration) ;\n- un **actif critique** (contrôleur de domaine, serveur de paie, portail client) ;\n- une **corrélation** : plusieurs alertes sur la même machine ou le même compte racontent souvent la même histoire, et forment **un seul** incident.\n\n### Vérifier hors bande\n\nQuand une alerte met en cause une personne (un administrateur qui crée un compte, une connexion depuis l'étranger), on vérifie auprès d'elle **par un autre canal** que celui qui est peut-être compromis : un appel à un numéro connu, pas un courriel ni une messagerie liée au compte en cause.\n\n### La fatigue d'alerte\n\nUn analyste qui traite deux cents alertes par jour, dont quatre-vingt-dix-huit pour cent de faux positifs, finit par clore sans lire. Les remèdes :\n\n- régler ou supprimer les règles qui ne produisent jamais de vrai positif ;\n- regrouper les alertes liées en un seul dossier ;\n- automatiser l'enrichissement (qui est le compte, quel est l'actif), pour que l'analyste n'ait plus qu'à juger ;\n- mesurer le taux de faux positifs de chaque règle et le revoir chaque mois (module 5)."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Logivia : deux alertes, une histoire",
+              "markdown": "Lundi matin, Hugo voit deux alertes sur PC-COMPTA-03 : à 9 h 12, Word lance PowerShell avec une commande encodée ; à 9 h 40, 4 Go partent vers un service de stockage en ligne. Traitées séparément, la seconde aurait pu passer pour une sauvegarde personnelle. Ensemble, elles décrivent un hameçonnage suivi d'une exfiltration : un seul incident, à escalader tout de suite."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Qualifier, enrichir, décider, escalader ou clore : toujours avec une justification écrite.\n- Prioriser par gravité, criticité de l'actif et corrélation ; des alertes liées forment un seul incident.\n- Vérifier hors bande quand une personne est en cause.\n- Réduire la fatigue d'alerte : régler, regrouper, automatiser l'enrichissement, mesurer."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-pdis",
+                "mitre-attack"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-trier-une-file-d-alertes",
+          "type": "pratique",
+          "titre": "TP : trier la file d'alertes du lundi matin",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **trier** une file d'alertes : qualifier, enrichir avec le contexte, décider (faux positif, vrai positif bénin, vrai positif), **regrouper** les alertes liées et **prioriser** ce qui part en incident.",
+          "environnement": "- Un éditeur de texte.\n- `alertes.json` : les six alertes en attente lundi 14 décembre au matin (l'alerte A3 date du mardi suivant ; elle est jointe pour l'exercice).\n- `contexte-actifs.txt` : ce que l'équipe sait des personnes, des machines, des changements prévus, et la dernière alerte du CERT-FR.\n- Les données sont fictives.",
+          "fichiers": [
+            {
+              "nom": "alertes.json",
+              "langage": "json",
+              "description": "La file d'alertes.",
+              "contenu": "[\n  {\n    \"id\": \"A1\",\n    \"heure_utc\": \"2026-12-14T07:03:11Z\",\n    \"regle\": \"Connexion VPN depuis un nouveau pays\",\n    \"niveau\": \"moyen\",\n    \"details\": {\"utilisateur\": \"s.lambert\", \"pays\": \"PT\", \"ip_source\": \"198.51.100.140\", \"mfa\": \"ok\", \"appareil\": \"portable-dsi-0412 (connu)\"}\n  },\n  {\n    \"id\": \"A2\",\n    \"heure_utc\": \"2026-12-14T08:12:40Z\",\n    \"regle\": \"Processus Office qui lance PowerShell\",\n    \"niveau\": \"eleve\",\n    \"details\": {\"machine\": \"PC-COMPTA-03\", \"utilisateur\": \"a.martin\", \"parent\": \"WINWORD.EXE\", \"fichier\": \"Relance_facture_4471.docm\", \"commande\": \"powershell.exe -nop -w hidden -enc JABjAD0ATgBlAHcALQBPAGIA...\"}\n  },\n  {\n    \"id\": \"A3\",\n    \"heure_utc\": \"2026-12-15T21:05:00Z\",\n    \"regle\": \"Balayage de ports interne\",\n    \"niveau\": \"moyen\",\n    \"details\": {\"ip_source\": \"10.0.10.44\", \"ports_distincts\": 1000, \"machines_visees\": 254}\n  },\n  {\n    \"id\": \"A4\",\n    \"heure_utc\": \"2026-12-14T07:55:20Z\",\n    \"regle\": \"Echecs de connexion repetes\",\n    \"niveau\": \"faible\",\n    \"details\": {\"utilisateur\": \"h.perrin\", \"echecs\": 10, \"source\": \"messagerie, appareil iPhone-HP (connu)\", \"fenetre\": \"07:52 -> 07:55\"}\n  },\n  {\n    \"id\": \"A5\",\n    \"heure_utc\": \"2026-12-14T09:31:02Z\",\n    \"regle\": \"Ajout au groupe Admins du domaine\",\n    \"niveau\": \"eleve\",\n    \"details\": {\"compte_ajoute\": \"svc-backup2\", \"par\": \"j.roche\", \"machine\": \"srv-dc01\", \"compte_cree_a\": \"09:30:41Z\", \"ticket\": null}\n  },\n  {\n    \"id\": \"A6\",\n    \"heure_utc\": \"2026-12-14T08:40:15Z\",\n    \"regle\": \"Envoi massif vers un stockage en ligne\",\n    \"niveau\": \"moyen\",\n    \"details\": {\"machine\": \"PC-COMPTA-03\", \"destination\": \"stockage-en-ligne.example\", \"volume\": \"4,1 Go\", \"duree\": \"18 min\"}\n  }\n]\n"
+            },
+            {
+              "nom": "contexte-actifs.txt",
+              "langage": "texte",
+              "description": "Le contexte pour enrichir les alertes.",
+              "contenu": "Contexte de Logivia pour le triage (donnees fictives)\n\nPersonnes\n  s.lambert   Sophie Lambert, DAF. En conges au Portugal du 5 au 16 decembre (calendrier partage). Telephone et portable professionnels avec elle.\n  h.perrin    Hugo Perrin, apprenti. A change son mot de passe le lundi 14 decembre a 8 h 50 (journal de l'annuaire).\n  j.roche     Julien Roche, administrateur systeme. Seul a creer les comptes de service, toujours avec un ticket de changement (CHG-xxxx).\n  a.martin    Alice Martin, comptable, utilise PC-COMPTA-03.\n\nMachines et adresses\n  PC-COMPTA-03  poste de la comptabilite (acces aux partages Compta et a la paie)\n  10.0.10.44    scanner de vulnerabilites, balayage hebdomadaire le mardi de 22 h a 23 h 30\n  srv-dc01      controleur de domaine (actif critique)\n\nChangements prevus cette semaine\n  CHG-2240  mise a jour du portail client, jeudi soir\n  Aucun changement ne prevoit la creation d'un compte de service.\n\nRenseignement sur la menace\n  CERT-FR, 11 decembre : campagne d'hameconnage visant les services comptables avec des documents Word \"Relance facture\" qui lancent PowerShell encode.\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Qualifier et enrichir chaque alerte",
+              "markdown": "Pour chaque alerte, notez ce qu'elle dit exactement, puis ce que le contexte y ajoute : qui, quelle machine, quel changement prévu, quel renseignement.",
+              "resultat": "Un tableau de six lignes : alerte, faits, contexte."
+            },
+            {
+              "titre": "Décider",
+              "markdown": "Classez chaque alerte : faux positif, vrai positif bénin, vrai positif, ou doute à lever. Justifiez en une phrase.",
+              "resultat": "Deux alertes sont bénignes, une est un faux positif à régler, une demande une vérification immédiate hors bande, et deux sont un vrai positif."
+            },
+            {
+              "titre": "Regrouper et prioriser",
+              "markdown": "Repérez les alertes qui racontent la même histoire. Dans quel ordre traitez-vous la file ? Que faites-vous **dans les cinq premières minutes** ?",
+              "resultat": "Un ou deux incidents, avec une action immédiate pour chacun."
+            },
+            {
+              "titre": "Améliorer les règles",
+              "markdown": "Pour le faux positif et les alertes bénignes, proposez un réglage qui réduirait le bruit sans créer d'angle mort.",
+              "resultat": "Une exclusion nommée et un enrichissement automatique."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai relié A2 et A6, sur la même machine, en un seul incident"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai traité A5 comme un doute sérieux, vérifié auprès de Julien par un autre canal"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai classé A1 et A4 comme bénignes, avec une justification tirée du contexte"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai proposé une exclusion nommée pour A3, limitée à l'adresse et au créneau du scanner"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai commencé par isoler PC-COMPTA-03 et par lever le doute sur A5"
+            }
+          ],
+          "solution": {
+            "titre": "Le triage proposé",
+            "markdown": "| Alerte | Décision | Justification |\n|---|---|---|\n| **A2** Word lance PowerShell encodé | **Vrai positif, critique** | Document `.docm` « Relance facture », commande cachée et encodée : exactement la campagne signalée par le CERT-FR le 11 décembre |\n| **A6** 4,1 Go vers un stockage en ligne | **Vrai positif, lié à A2** | Même machine, 28 minutes après A2 : exfiltration probable des partages Compta et de la paie |\n| **A5** `svc-backup2` ajouté aux Admins du domaine | **Doute sérieux, à lever tout de suite** | Julien crée bien les comptes de service, mais toujours avec un ticket ; aucun ticket, aucun changement prévu ; compte créé et promu en 21 secondes. Son compte est peut-être compromis |\n| **A1** VPN depuis le Portugal | **Vrai positif bénin** | Sophie est en congés au Portugal, second facteur validé, appareil connu |\n| **A4** 10 échecs pour `h.perrin` | **Bénin** | Mot de passe changé à 8 h 50 Paris (7 h 50 UTC) ; le téléphone essaie encore l'ancien, deux minutes plus tard |\n| **A3** balayage depuis 10.0.10.44 | **Faux positif** | Scanner de vulnérabilités, mardi 22 h 05 à Paris, dans son créneau habituel |\n\n**Dans les cinq premières minutes** :\n\n1. **Isoler PC-COMPTA-03** par l'EDR (A2 + A6), sans l'éteindre, pour garder la mémoire ; prévenir l'astreinte : c'est un incident, avec des données personnelles probablement concernées (paie).\n2. **Appeler Julien sur son portable** (numéro connu, pas par la messagerie) : a-t-il créé `svc-backup2` ? S'il ne l'a pas fait, **désactiver** le compte, couper les sessions de `j.roche`, et ouvrir un second incident ; s'il l'a fait, lui demander de régulariser le ticket, et rappeler la règle.\n3. Chercher le même document `Relance_facture_4471.docm` dans la messagerie : qui d'autre l'a reçu ou ouvert ?\n\nA5 vient en deuxième, pas en dernier : un compte administrateur du domaine créé par un attaquant lui donnerait toute l'entreprise. Rien ne relie pour l'instant A5 à A2, mais rien ne l'exclut : l'enquête le dira.\n\n**Améliorer les règles** :\n\n- A3 : exclure **l'adresse 10.0.10.44 le mardi de 22 h à 23 h 30**, pas toute la plage 10.0.10.0/24 ni toute la semaine ; une alerte si le scanner balaie hors de son créneau reste utile.\n- A1 : enrichir automatiquement l'alerte avec l'état du second facteur et l'appareil ; si les deux sont connus et valides, abaisser le niveau.\n- A4 : relier automatiquement les échecs à un changement de mot de passe récent ; ne garder l'alerte que s'ils viennent d'un appareil inconnu.\n- A5 : relier l'alerte au registre des changements ; sans ticket, la passer en critique."
+          },
+          "nettoyage": "Rien à remettre en état : les alertes et le contexte sont fictifs.",
+          "references": [
+            "cert-fr",
+            "mitre-attack"
+          ]
+        },
+        {
+          "id": "chasser-et-se-renseigner",
+          "type": "lecon",
+          "titre": "Chasser les menaces et se renseigner",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### La chasse aux menaces\n\nLes règles ne détectent que ce qu'on a prévu. La **[[chasse aux menaces]]** part du principe inverse : **supposer** qu'un attaquant est déjà là, sans avoir déclenché d'alerte, et le chercher.\n\nUne chasse part d'une **hypothèse** précise et vérifiable :\n\n> « Si un attaquant a volé un compte de prestataire, il se connecte au VPN à des heures où le prestataire ne travaille pas. »\n\nPuis on :\n\n1. **cherche** dans les journaux (connexions VPN des comptes de prestataires, la nuit et le week-end, sur six mois) ;\n2. **analyse** chaque résultat : explication légitime ou non ;\n3. **conclut** : rien trouvé (l'hypothèse est écartée pour cette période), ou un incident ;\n4. **capitalise** : ce qu'on a cherché à la main devient, si possible, une **règle** ; ce qui manquait (une source, un champ) devient une demande de collecte.\n\nLes hypothèses viennent de MITRE ATT&CK (les techniques qu'on ne couvre pas encore), des incidents récents des autres, du renseignement sur la menace, ou d'une connaissance fine du système (« qui a le droit de lancer PowerShell sur les serveurs ? »).\n\nUne chasse qui ne trouve rien n'est pas un échec : elle a vérifié un angle mort, et produit souvent une règle ou un réglage.\n\n### Le renseignement sur la menace\n\nLe **[[renseignement sur la menace]]** (*threat intelligence*) rassemble ce qu'on sait des attaquants : qui ils sont, ce qu'ils visent, comment ils opèrent, avec quels outils et quelles adresses. Il se décline à trois niveaux :\n\n| Niveau | Pour qui | Exemple |\n|---|---|---|\n| **Stratégique** | Direction | « Les rançongiciels visent les transporteurs en fin d'année » |\n| **Opérationnel** | Équipe de détection | « Cette campagne passe par des documents Word de relance de facture » |\n| **Technique** | Outils | Adresses, domaines, empreintes de fichiers : des indicateurs de compromission |\n\nLes sources accessibles à une PME :\n\n- le **CERT-FR**, qui publie alertes, avis et rapports sur les menaces ;\n- le **CSIRT régional** et les **CERT sectoriels** ;\n- **MISP**, une plateforme libre de partage d'indicateurs entre organisations, utilisée par de nombreux CERT ;\n- les rapports publics des éditeurs de sécurité.\n\nUn indicateur ne vaut que s'il est **récent** et **utilisé** : on l'injecte dans le SIEM pour rechercher dans les journaux passés (l'attaquant est-il déjà venu ?) et alerter sur les nouveaux, puis on le retire quand il périme. Le renseignement opérationnel, lui, sert surtout à écrire des règles de comportement, qui durent plus longtemps."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Le partage avec MISP",
+              "markdown": "MISP organise les indicateurs en **événements** (une campagne, un incident), étiquetés selon leur niveau de partage (le protocole TLP : blanc ou clair, vert, ambre, rouge) et de confiance. Une organisation peut s'abonner aux flux de ses pairs, en recevoir automatiquement les indicateurs dans son SIEM, et partager les siens après un incident. Pour une PME, le plus simple est souvent de rejoindre une communauté existante (CSIRT régional, CERT sectoriel) plutôt que d'installer sa propre instance.",
+              "references": [
+                "misp"
+              ]
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Chasser : supposer l'attaquant présent, partir d'une hypothèse, chercher, conclure, capitaliser en règles.\n- Une chasse qui ne trouve rien a vérifié un angle mort.\n- Renseignement stratégique, opérationnel et technique ; CERT-FR, CSIRT régional, MISP.\n- Un indicateur sert à chercher dans le passé et à alerter, puis on le retire quand il périme."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "cert-fr",
+                "misp",
+                "pyramide-douleur"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fiches-d4",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Triage",
+              "verso": "Qualifier, enrichir, décider, escalader ou clore avec une justification."
+            },
+            {
+              "recto": "Prioriser",
+              "verso": "Gravité, criticité de l'actif, corrélation avec d'autres alertes."
+            },
+            {
+              "recto": "Alertes liées",
+              "verso": "Même machine ou même compte : souvent un seul incident."
+            },
+            {
+              "recto": "Hors bande",
+              "verso": "Vérifier auprès de la personne par un autre canal que celui peut-être compromis."
+            },
+            {
+              "recto": "Chasse aux menaces",
+              "verso": "Hypothèse → recherche → conclusion → règle."
+            },
+            {
+              "recto": "Renseignement",
+              "verso": "Stratégique (direction), opérationnel (détection), technique (indicateurs)."
+            },
+            {
+              "recto": "CERT-FR",
+              "verso": "Alertes, avis et rapports publics sur les menaces."
+            },
+            {
+              "recto": "MISP",
+              "verso": "Plateforme libre de partage d'indicateurs entre organisations."
+            }
+          ]
+        },
+        {
+          "id": "quiz-d4",
+          "type": "quiz",
+          "titre": "Quiz du module 4",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quelle est la bonne suite d'étapes du triage ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Qualifier, enrichir, décider, escalader ou clore"
+                },
+                {
+                  "id": "b",
+                  "texte": "Clore, puis enquêter si l'alerte revient"
+                },
+                {
+                  "id": "c",
+                  "texte": "Escalader toutes les alertes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Enrichir, puis supprimer la règle"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Toujours avec une justification écrite."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Deux alertes touchent le même poste à trente minutes d'intervalle : exécution suspecte, puis gros envoi vers Internet. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les traiter comme un seul incident, et l'escalader"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les traiter séparément, dans l'ordre d'arrivée"
+                },
+                {
+                  "id": "c",
+                  "texte": "Clore la seconde, qui est sans doute une sauvegarde"
+                },
+                {
+                  "id": "d",
+                  "texte": "Attendre une troisième alerte"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Ensemble, elles racontent une intrusion suivie d'une exfiltration."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Une alerte montre qu'un administrateur a créé un compte à privilèges sans ticket. Comment vérifier ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "En l'appelant à un numéro connu, par un autre canal que son compte"
+                },
+                {
+                  "id": "b",
+                  "texte": "En lui écrivant depuis la messagerie"
+                },
+                {
+                  "id": "c",
+                  "texte": "En supposant que c'est normal, il est administrateur"
+                },
+                {
+                  "id": "d",
+                  "texte": "En supprimant la règle"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Si son compte est compromis, l'attaquant lit sa messagerie."
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "Une chasse aux menaces qui ne trouve rien est un échec.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Elle a vérifié un angle mort et produit souvent une règle ou un réglage."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Par quoi commence une chasse aux menaces ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une hypothèse précise et vérifiable"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une alerte du SIEM"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un achat d'outil"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une coupure du réseau"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Par exemple : un compte de prestataire volé se connecte la nuit."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "À quoi sert un indicateur de compromission fourni par le CERT-FR ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À rechercher dans les journaux passés et à alerter sur les nouveaux, tant qu'il est récent"
+                },
+                {
+                  "id": "b",
+                  "texte": "À remplacer les règles de comportement"
+                },
+                {
+                  "id": "c",
+                  "texte": "À être gardé indéfiniment"
+                },
+                {
+                  "id": "d",
+                  "texte": "À bloquer tout le pays d'origine"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un indicateur périme vite ; on le retire ensuite.",
+              "references": [
+                "cert-fr"
+              ]
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce que MISP ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une plateforme libre de partage d'indicateurs entre organisations"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un antivirus"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une norme de gestion des risques"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un format de règles de détection"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Utilisée par de nombreux CERT.",
+              "references": [
+                "misp"
+              ]
+            },
+            {
+              "id": "q8",
+              "type": "choix_multiple",
+              "enonce": "Comment réduire la fatigue d'alerte ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Régler ou supprimer les règles qui ne produisent jamais de vrai positif"
+                },
+                {
+                  "id": "b",
+                  "texte": "Regrouper les alertes liées"
+                },
+                {
+                  "id": "c",
+                  "texte": "Automatiser l'enrichissement"
+                },
+                {
+                  "id": "d",
+                  "texte": "Clore les alertes sans les lire"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "L'analyste ne doit plus avoir qu'à juger."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Le scanner de vulnérabilités déclenche chaque semaine une alerte de balayage. Quel réglage choisir ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Exclure son adresse pendant son créneau habituel"
+                },
+                {
+                  "id": "b",
+                  "texte": "Exclure toute la plage réseau des serveurs"
+                },
+                {
+                  "id": "c",
+                  "texte": "Supprimer la règle de balayage"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ne rien changer"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un balayage hors créneau reste une alerte utile."
+            },
+            {
+              "id": "q10",
+              "type": "vrai_faux",
+              "enonce": "Une alerte « connexion depuis un nouveau pays » est forcément une attaque.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Un salarié en déplacement, second facteur validé depuis un appareil connu : c'est bénin. Le contexte décide."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d5-piloter-et-ameliorer",
+      "titre": "Piloter et améliorer la détection",
+      "resume": "Mesurer la détection (délais, couverture d'ATT&CK testée, faux positifs, sources muettes), l'exercer en équipe violette, revoir règles et exclusions, préparer le passage à la réponse. Surveiller dans les règles : RGPD, information des salariés, CSE, proportionnalité.",
+      "objectifs": [
+        "Choisir des indicateurs qui disent si l'on verrait une attaque",
+        "Organiser un exercice d'équipe violette et en tirer des actions",
+        "Préparer le passage de la détection à la réponse",
+        "Respecter le RGPD et le droit du travail dans la surveillance"
+      ],
+      "dureeEstimeeMinutes": 44,
+      "activites": [
+        {
+          "id": "mesurer-et-ameliorer",
+          "type": "lecon",
+          "titre": "Mesurer et améliorer la détection",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Une détection qu'on ne mesure pas se dégrade : les sources changent, les règles vieillissent, le bruit monte. Quelques indicateurs suffisent.\n\n### Les indicateurs utiles\n\n| Indicateur | Ce qu'il mesure | Comment le lire |\n|---|---|---|\n| **Délai de détection** (MTTD) | Du début de l'attaque à l'alerte | Il raccourcit le [[temps de présence]] de l'attaquant |\n| **Délai de prise en charge** | De l'alerte à son triage | Une alerte critique lue le lendemain ne sert à rien |\n| **Délai de résolution** (MTTR) | De l'alerte à la fin de l'incident | Mesure aussi la réponse, pas seulement la détection |\n| **Couverture d'ATT&CK** | Les techniques prioritaires couvertes par une règle **testée** | Une carte, technique par technique ; pas un pourcentage de toute la matrice |\n| **Taux de faux positifs par règle** | La part d'alertes classées faux positif | Au-delà de quelques dizaines par mois sans vrai positif, la règle se règle ou disparaît |\n| **Sources muettes** | Les sources qui n'envoient plus rien | Doit être nul ; chaque silence est une enquête |\n\nMéfiance envers les indicateurs qui flattent : « 2 000 règles actives » ou « 99 % des alertes traitées en moins d'une heure » ne disent rien si les règles ne se déclenchent pas ou si les alertes sont closes sans lecture. Un indicateur se lit toujours avec la question : **aurions-nous vu l'attaque ?**\n\n### Exercer : l'équipe violette\n\nLe meilleur moyen de savoir si l'on détecte, c'est d'essayer. Dans un **exercice d'équipe violette**, une équipe joue l'attaquant (rouge) et rejoue des techniques choisies, **à visage découvert**, pendant que l'équipe de détection (bleue) regarde ce qui remonte. Pour chaque technique :\n\n- l'alerte est-elle sortie ? en combien de temps ?\n- sinon : la source manquait-elle ? le champ ? la règle ? la règle était-elle trop étroite ?\n- l'analyste a-t-il compris l'alerte et suivi la fiche réflexe ?\n\nChaque trou devient une action : collecter une source, écrire une règle, corriger une fiche. On rejoue la technique une fois la correction faite. Les tests d'Atomic Red Team et les scénarios tirés d'incidents réels (comme celui du 9 décembre) en sont la matière.\n\n### Revoir les règles\n\nUne revue régulière, mensuelle pour les règles bruyantes, semestrielle pour toutes :\n\n- une règle qui n'a jamais sonné : est-elle encore testée ? la source existe-t-elle encore ?\n- une règle très bruyante : la régler ou la supprimer ;\n- chaque **exclusion** : est-elle toujours justifiée ? (le serveur exclu a-t-il été décommissionné, son adresse réattribuée ?) ;\n- les nouvelles techniques et les nouveaux actifs (le portail dans le cloud) : sont-ils couverts ?\n\n### Passer la main à la réponse\n\nLa détection s'arrête là où l'incident commence. Le passage doit être clair :\n\n- **qui** l'analyste prévient, et par quel canal (l'astreinte, un numéro connu) ;\n- **ce qu'il transmet** : la chronologie, les machines et comptes en cause, les alertes liées, ce qui a déjà été fait ;\n- **ce qu'il a le droit de faire seul** : isoler un poste par l'EDR, désactiver un compte, bloquer une adresse ; tout le reste se décide avec le responsable de l'incident.\n\nLa formation « Réponse aux incidents et gestion de crise » prend le relais à ce moment."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Délai de détection, délai de prise en charge, couverture d'ATT&CK testée, faux positifs par règle, sources muettes.\n- Un indicateur se lit avec une question : aurions-nous vu l'attaque ?\n- L'exercice d'équipe violette prouve ce qu'on détecte et révèle les trous.\n- Revoir règles et exclusions ; préparer le passage à la réponse : qui prévenir, quoi transmettre, quoi faire seul."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "atomic-red-team",
+                "mitre-attack",
+                "nist-csf"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "surveiller-dans-les-regles",
+          "type": "lecon",
+          "titre": "Surveiller dans les règles : salariés et vie privée",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Les journaux de sécurité décrivent l'activité de personnes : connexions, sites visités, fichiers ouverts. Les collecter et les analyser est un **traitement de données personnelles**, soumis au RGPD et au Code du travail.\n\n### Ce que demandent la loi et la CNIL\n\n- **Une finalité précise** : la sécurité du système d'information. Les journaux ne servent pas à surveiller la productivité, ni à vérifier les horaires.\n- **La proportionnalité** : collecter ce qui sert à détecter et enquêter, pas tout « au cas où » ; limiter l'accès aux analystes qui en ont besoin.\n- **L'information des salariés** : la charte informatique ou une note dit quels journaux sont collectés, pourquoi, combien de temps, et qui y accède. Aucun dispositif de contrôle de l'activité ne peut être mis en place à l'insu des salariés.\n- **Le comité social et économique** (CSE) est informé et consulté avant la mise en place d'un dispositif qui permet de contrôler l'activité des salariés, ce qu'est un SIEM.\n- **Une durée de conservation** définie : six mois à un an, comme recommandé par la CNIL, sauf incident en cours.\n- **Le registre des traitements** mentionne la journalisation ; une analyse d'impact (AIPD) peut être nécessaire pour un dispositif étendu, par exemple l'analyse de comportement des utilisateurs.\n- **La protection des journaux eux-mêmes** : ils sont sensibles ; les accès aux journaux sont eux-mêmes journalisés.\n\n### Les situations délicates\n\n- Une alerte révèle qu'un salarié consulte des sites sans rapport avec son travail : ce n'est pas un sujet de sécurité tant qu'il n'y a pas de risque. L'analyste ne fait pas la police des usages.\n- Une enquête porte sur un salarié précis (suspicion de vol de données) : elle se décide avec la direction, les ressources humaines et le délégué à la protection des données, pas par l'analyste seul, et dans le respect des droits de la personne.\n- Les fichiers et messages identifiés comme **personnels** ne s'ouvrent pas hors de la présence du salarié, sauf risque ou événement particulier."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Logivia : la demande du directeur d'agence",
+              "markdown": "Le directeur de l'agence de Mâcon demande à Hugo « la liste des heures de connexion de Karim sur le mois, pour vérifier ses horaires ». Hugo refuse poliment et renvoie vers Claire Dubois, aux ressources humaines, et vers Élodie Marchand, déléguée à la protection des données : les journaux de sécurité ne servent pas au contrôle des horaires, et la charte de Logivia le dit."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Les journaux sont des données personnelles : finalité de sécurité, proportionnalité, conservation limitée.\n- Salariés informés, CSE consulté, registre à jour ; AIPD pour un dispositif étendu.\n- L'analyste ne fait pas la police des usages ; une enquête sur une personne se décide avec la direction, les RH et le DPO."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "cnil-journalisation"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "du-trou-a-la-regle",
+          "type": "ordre",
+          "titre": "De l'exercice à la correction",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Remettez dans l'ordre le traitement d'une technique non détectée lors d'un exercice d'équipe violette.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "L'équipe rouge rejoue la création d'un compte de service à privilèges, à visage découvert"
+            },
+            {
+              "id": "e2",
+              "texte": "Aucune alerte ne sort : l'équipe bleue constate le trou"
+            },
+            {
+              "id": "e3",
+              "texte": "L'analyse montre que les journaux du contrôleur de domaine ne remontent plus depuis une mise à jour"
+            },
+            {
+              "id": "e4",
+              "texte": "La collecte est rétablie, et une alerte « source muette » est ajoutée"
+            },
+            {
+              "id": "e5",
+              "texte": "L'équipe rouge rejoue la technique : l'alerte sort en deux minutes"
+            },
+            {
+              "id": "e6",
+              "texte": "La carte de couverture et le compte rendu de l'exercice sont mis à jour"
+            }
+          ],
+          "explication": "Rejouer, constater, comprendre, corriger, rejouer pour prouver, puis consigner."
+        },
+        {
+          "id": "logivia-le-bilan-des-six-mois",
+          "type": "scenario",
+          "titre": "Logivia : le bilan des six mois",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Six mois après l'incident du 9 décembre, Nadia présente au comité de direction le bilan de la détection. Bertrand Muller, le directeur général, et Sophie Lambert, la DAF, posent les questions.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Bertrand demande : « Concrètement, est-ce qu'on verrait aujourd'hui une attaque comme celle de décembre ? » Que présente Nadia ?",
+              "choix": [
+                {
+                  "texte": "Le résultat de l'exercice d'équipe violette du mois dernier : l'attaque de décembre rejouée étape par étape, avec l'heure de chaque alerte et les deux étapes encore non détectées",
+                  "points": 2,
+                  "retour": "Une réponse vérifiée, qui montre aussi ce qui manque : la direction peut décider en connaissance de cause.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Le nombre de règles actives : 1 800, contre 40 il y a six mois",
+                  "points": 0,
+                  "retour": "Le nombre de règles ne dit pas si elles se déclenchent, ni si quelqu'un lit leurs alertes.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "« Oui, nous avons acheté un SIEM »",
+                  "points": 0,
+                  "retour": "Un outil n'est pas une détection : il faut des sources, des règles testées et des personnes.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Sophie remarque que le prestataire de détection coûte cher et propose de ne garder la surveillance qu'aux heures ouvrées. Que conseille Nadia ?",
+              "choix": [
+                {
+                  "texte": "Rappeler que l'attaque de décembre a eu lieu entre 1 h et 3 h du matin ; garder une surveillance continue au moins pour les alertes critiques, quitte à réduire le périmètre du reste",
+                  "points": 2,
+                  "retour": "Les attaquants choisissent les nuits et les week-ends. On ajuste le périmètre, pas les heures.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Accepter : les alertes de la nuit seront lues le matin",
+                  "points": 0,
+                  "retour": "En décembre, l'exfiltration a duré trente minutes, à 2 h du matin. Le matin, il était trop tard.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Doubler le contrat pour tout surveiller davantage",
+                  "points": 0,
+                  "retour": "Plus de surveillance sans priorités n'apporte que du bruit et des coûts.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Bertrand propose enfin d'utiliser le SIEM pour repérer « les salariés qui passent trop de temps sur Internet ». Que répond Nadia ?",
+              "choix": [
+                {
+                  "texte": "Que la finalité déclarée des journaux est la sécurité ; un autre usage demanderait une autre base légale, l'information des salariés et la consultation du CSE, et elle le déconseille",
+                  "points": 2,
+                  "retour": "Détourner les journaux de sécurité ruinerait la confiance des salariés et exposerait Logivia à la CNIL.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Que c'est possible dès demain",
+                  "points": 0,
+                  "retour": "Ce serait un détournement de finalité, interdit par le RGPD, sans information ni consultation du CSE.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Qu'il suffit de ne pas le dire aux salariés",
+                  "points": 0,
+                  "retour": "Un contrôle à l'insu des salariés est illicite, et la preuve obtenue ainsi serait irrecevable.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : des preuves, des priorités et le respect des salariés."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez les leçons sur la mesure et sur la surveillance des salariés."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "et-maintenant",
+          "type": "lecon",
+          "titre": "Et maintenant : la suite du cursus",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vous savez maintenant organiser la détection autour de MITRE ATT&CK, choisir et centraliser les journaux, reconstituer une chronologie, écrire et tester des règles Sigma, trier une file d'alertes, chasser les menaces, mesurer et exercer la détection, dans le respect des salariés.\n\nUne formation termine le cursus :\n\n- **Réponse aux incidents et gestion de crise** : quand l'alerte est réelle, que faire, dans quel ordre, avec qui, et comment communiquer.\n\nLogivia continue : l'exemption de second facteur du prestataire a disparu, trois règles auraient vu l'attaque du 9 décembre, et un exercice d'équipe violette est prévu chaque semestre."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Trois vérifications à faire cette semaine",
+              "markdown": "1. Vérifier qu'une alerte sort quand une source de journaux devient muette.\n2. Choisir une règle de votre SIEM et retrouver le test qui prouve qu'elle se déclenche.\n3. Relire ce que votre charte informatique dit de la journalisation."
+            }
+          ]
+        },
+        {
+          "id": "fiches-d5",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "MTTD",
+              "verso": "Délai entre le début d'une attaque et l'alerte."
+            },
+            {
+              "recto": "MTTR",
+              "verso": "Délai entre l'alerte et la fin de l'incident."
+            },
+            {
+              "recto": "Couverture d'ATT&CK",
+              "verso": "Techniques prioritaires couvertes par une règle testée."
+            },
+            {
+              "recto": "Équipe violette",
+              "verso": "Attaque rejouée à visage découvert pour vérifier ce qui est détecté."
+            },
+            {
+              "recto": "Revue des règles",
+              "verso": "Règles muettes, bruyantes, exclusions encore justifiées, nouveaux actifs."
+            },
+            {
+              "recto": "Passage à la réponse",
+              "verso": "Qui prévenir, quoi transmettre, ce que l'analyste fait seul."
+            },
+            {
+              "recto": "Journaux et RGPD",
+              "verso": "Finalité de sécurité, proportionnalité, conservation limitée."
+            },
+            {
+              "recto": "CSE",
+              "verso": "Informé et consulté avant un dispositif qui permet de contrôler l'activité."
+            }
+          ]
+        },
+        {
+          "id": "quiz-d5",
+          "type": "quiz",
+          "titre": "Quiz du module 5",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quel indicateur dit le mieux si la détection fonctionne ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le résultat d'un exercice où l'on rejoue des attaques : alertes sorties, délais, trous"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le nombre de règles actives"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le volume de journaux collectés"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le prix du SIEM"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un indicateur se lit avec la question : aurions-nous vu l'attaque ?"
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Que mesure le délai de détection (MTTD) ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le temps entre le début d'une attaque et l'alerte"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le temps de résolution d'un incident"
+                },
+                {
+                  "id": "c",
+                  "texte": "La durée de conservation des journaux"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le temps de réponse du SIEM"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il réduit le temps de présence de l'attaquant."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'un exercice d'équipe violette ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une équipe rejoue des techniques à visage découvert pendant que la détection observe ce qui remonte"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un test d'intrusion secret"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une formation à la sensibilisation"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un audit de conformité"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Chaque trou devient une action, puis on rejoue.",
+              "references": [
+                "atomic-red-team"
+              ]
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "Une couverture d'ATT&CK se mesure en comptant les techniques pour lesquelles une règle existe, testée ou non.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Seule une règle testée compte ; et on vise les techniques prioritaires, pas toute la matrice.",
+              "references": [
+                "mitre-attack"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "choix_multiple",
+              "enonce": "Que vérifie une revue des règles ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les règles qui n'ont jamais sonné"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les règles très bruyantes"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les exclusions encore justifiées"
+                },
+                {
+                  "id": "d",
+                  "texte": "La couleur des tableaux de bord"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Une exclusion devenue inutile est un angle mort."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Un directeur demande les heures de connexion d'un salarié pour vérifier ses horaires. Que fait l'analyste ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Il refuse et renvoie vers les ressources humaines et le DPO : ce n'est pas la finalité des journaux de sécurité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il envoie l'export"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il le fait discrètement"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il supprime les journaux"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Détourner la finalité est interdit par le RGPD.",
+              "references": [
+                "cnil-journalisation"
+              ]
+            },
+            {
+              "id": "q7",
+              "type": "vrai_faux",
+              "enonce": "Le CSE doit être informé et consulté avant la mise en place d'un dispositif permettant de contrôler l'activité des salariés.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Un SIEM qui journalise les connexions en fait partie."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Au passage de la détection à la réponse, que transmet l'analyste ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La chronologie, les machines et comptes en cause, les alertes liées et ce qui a déjà été fait"
+                },
+                {
+                  "id": "b",
+                  "texte": "Seulement le numéro de l'alerte"
+                },
+                {
+                  "id": "c",
+                  "texte": "Rien, la réponse refait tout"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les journaux bruts de tout le mois"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est le point de départ de la réponse à l'incident."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "La direction veut limiter la surveillance aux heures ouvrées pour économiser. Quel est le risque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les attaques ont souvent lieu la nuit et le week-end, précisément quand personne ne regarde"
+                },
+                {
+                  "id": "b",
+                  "texte": "Aucun"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les journaux seront perdus"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le SIEM s'arrêtera"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Garder au moins les alertes critiques en continu."
+            },
+            {
+              "id": "q10",
+              "type": "vrai_faux",
+              "enonce": "Une alerte « source muette » est utile.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Une source qui se tait est un angle mort, parfois créé par l'attaquant."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

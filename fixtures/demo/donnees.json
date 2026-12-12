@@ -12,7 +12,8 @@
     "cyber-gouvernance.formation.json",
     "cyber-cryptographie.formation.json",
     "cyber-applications-web.formation.json",
-    "cyber-cloud-conteneurs.formation.json"
+    "cyber-cloud-conteneurs.formation.json",
+    "cyber-detection.formation.json"
   ],
   "fiches": [
     {
