@@ -38,12 +38,12 @@ describe.skipIf(!databasesAvailable)('jeu de démonstration et réinitialisation
 
   it('charge un jeu complet et cohérent', async () => {
     const summary = await loadDemo(databases.demo);
-    expect(summary).toEqual({ comptes: 5, formations: 11, fiches: 7, sessions: 10, demandes: 6 });
+    expect(summary).toEqual({ comptes: 5, formations: 12, fiches: 7, sessions: 10, demandes: 6 });
 
     await post('/api/space', { space: 'demo' });
     const catalogue = (await get('/api/catalogue')).json();
     // Les 7 fiches, plus les parcours LLM et cybersécurité, présentés sans fiche (« parcoursSeul »).
-    expect(catalogue).toHaveLength(16);
+    expect(catalogue).toHaveLength(17);
     const togaf = (await get('/api/catalogue/togaf-fondamentaux')).json();
     expect(togaf.formationId).toBe('togaf10');
     expect(togaf.formats).toEqual(['distance', 'site', 'en-ligne']);
@@ -60,7 +60,7 @@ describe.skipIf(!databasesAvailable)('jeu de démonstration et réinitialisation
     ]);
     expect(file.surMesure.map((d: Json) => d.statut).sort()).toEqual(['a_traiter', 'en_cours']);
     expect((await get('/api/parcours')).json().map((p: Json) => p.id)).toEqual([
-      // Par titre : Architecture…, Cryptographie…, Développer…, Durcir…, Fondamentaux…, Gouvernance…, IA générative…, Identités…, Kubernetes…, Réseaux…, Sécurité des applications web
+      // Par titre : Architecture…, Cryptographie…, Développer…, Durcir…, Fondamentaux…, Gouvernance…, IA générative…, Identités…, Kubernetes…, Réseaux…, Sécurité des applications web, Sécurité du cloud…
       'togaf10',
       'cyber-cryptographie',
       'llm-developper',
@@ -72,8 +72,9 @@ describe.skipIf(!databasesAvailable)('jeu de démonstration et réinitialisation
       'kubernetes-fondamentaux',
       'cyber-reseaux',
       'cyber-applications-web',
+      'cyber-cloud-conteneurs',
     ]);
-    // Le cursus cybersécurité : onze étapes, dont huit déjà publiées.
+    // Le cursus cybersécurité : onze étapes, dont neuf déjà publiées.
     const cursus = (await get('/api/cursus/cybersecurite')).json();
     expect(cursus.total).toBe(11);
     expect(cursus.etapes.filter((s: Json) => s.disponible).map((s: Json) => s.formation)).toEqual([
@@ -85,6 +86,7 @@ describe.skipIf(!databasesAvailable)('jeu de démonstration et réinitialisation
       'cyber-cryptographie',
       'cyber-applications-web',
       'kubernetes-fondamentaux',
+      'cyber-cloud-conteneurs',
     ]);
     expect(cursus.niveaux.map((n: string[]) => n.length)).toEqual([2, 4, 4, 1]);
   });

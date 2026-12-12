@@ -319,6 +319,7 @@ describe.skipIf(!databasesAvailable)('évaluation, publication et copie des form
     // La démonstration a son jeu de départ, la production sa version publiée.
     expect(await ids('demo')).toEqual([
       'cyber-applications-web',
+      'cyber-cloud-conteneurs',
       'cyber-cryptographie',
       'cyber-fondamentaux',
       'cyber-gouvernance',
