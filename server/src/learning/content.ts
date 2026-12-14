@@ -30,7 +30,8 @@ export async function allCurrentFormations(db: pg.Pool): Promise<RawFormation[]>
      JOIN pl_formation_versions v ON v.formation_id = f.id AND v.version = f.current_version
      ORDER BY v.titre`,
   );
-  return res.rows.map((r) => r.content);
+  // Ordre français, quel que soit le classement de la base (octet par octet sous CloudNativePG).
+  return res.rows.map((r) => r.content).sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
 }
 
 export function findActivity(
