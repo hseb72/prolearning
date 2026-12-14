@@ -710,6 +710,10 @@ export const LABELS = {
     } as Record<string, string>,
     searchPlaceholder: 'Rechercher une formation',
     emptyFilter: 'Aucune formation ne correspond à ces critères.',
+    cursusHeading: 'Cursus',
+    cursusIntro:
+      'Plusieurs formations en ligne à suivre dans un ordre conseillé, pour couvrir un domaine de bout en bout.',
+    coursesHeading: 'Formations',
     draftTag: 'Brouillon',
     cardInfo: (online: boolean, sessions: number) =>
       [
@@ -1243,6 +1247,7 @@ export const LABELS = {
         : ''),
     open: 'Voir le cursus',
     openLabel: (titre: string) => `Voir le cursus « ${titre} »`,
+    draftTag: 'Brouillon',
     back: 'Retour',
     backLabel: 'Mon parcours en ligne',
     audience: 'Pour qui :',

@@ -180,4 +180,42 @@ test.describe('cursus', () => {
     await confirmDialog(page, 'Supprimer');
     await expect(row).toHaveCount(0);
   });
+
+  test('le catalogue présente les cursus publiés', async ({ page }) => {
+    await playAs(page, 'Emma Petit');
+    await page.goto('/catalogue');
+    const section = page.getByRole('region', { name: 'Cursus' });
+    await expect(
+      section.getByRole('heading', {
+        level: 3,
+        name: 'Cybersécurité : du socle à la réponse aux incidents',
+      }),
+    ).toBeVisible();
+    await expect(section).toContainText('0/10 formations terminées');
+    await expect(section).not.toContainText('Brouillon');
+    await expectNoHorizontalOverflow(page);
+
+    // Un cursus est fait de parcours en ligne : le filtre « Sur site » le masque.
+    const formats = page.getByRole('group', { name: 'Format' });
+    await formats.getByRole('button', { name: 'Sur site' }).click();
+    await expect(section).toHaveCount(0);
+    await formats.getByRole('button', { name: 'En ligne' }).click();
+    await page.getByLabel('Rechercher une formation').fill('cybersecurite');
+    await expect(section).toBeVisible();
+    await page.getByLabel('Rechercher une formation').fill('togaf');
+    await expect(section).toHaveCount(0);
+    await page.getByLabel('Rechercher une formation').fill('');
+
+    await section
+      .getByRole('link', {
+        name: 'Voir le cursus « Cybersécurité : du socle à la réponse aux incidents »',
+      })
+      .click();
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Cybersécurité : du socle à la réponse aux incidents',
+      }),
+    ).toBeVisible();
+  });
 });

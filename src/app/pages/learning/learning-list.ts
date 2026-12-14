@@ -8,6 +8,7 @@ import { LABELS } from '../../labels';
 import { CourseCard } from '../../ui/course-card';
 import { EmptyState } from '../../ui/empty';
 import { Tag } from '../../ui/tag';
+import { CursusCards } from '../cursus/cursus-cards';
 import { LearnerProfileCard } from './profile';
 
 /**
@@ -16,7 +17,7 @@ import { LearnerProfileCard } from './profile';
  */
 @Component({
   selector: 'app-learning-list',
-  imports: [RouterLink, CourseCard, EmptyState, Tag, LearnerProfileCard],
+  imports: [RouterLink, CourseCard, CursusCards, EmptyState, Tag, LearnerProfileCard],
   template: `
     <p class="eyebrow">{{ labels.eyebrow }}</p>
     <h1>{{ labels.listTitle }}</h1>
@@ -40,23 +41,7 @@ import { LearnerProfileCard } from './profile';
         <section class="cursus" aria-labelledby="cursus-heading">
           <h2 id="cursus-heading">{{ cursusLabels.listHeading }}</h2>
           <p class="muted">{{ cursusLabels.listIntro }}</p>
-          <div class="grid">
-            @for (c of cursus.value(); track c.id) {
-              <article class="card cursus-card">
-                <p class="eyebrow">{{ cursusLabels.eyebrow }}</p>
-                <h3>{{ c.titre }}</h3>
-                <p class="small muted">
-                  {{ cursusLabels.cardInfo(c.terminees, c.total, c.disponibles) }}
-                </p>
-                <a
-                  class="btn small"
-                  [routerLink]="['/cursus', c.id]"
-                  [attr.aria-label]="cursusLabels.openLabel(c.titre)"
-                  >{{ cursusLabels.open }}</a
-                >
-              </article>
-            }
-          </div>
+          <app-cursus-cards [cursus]="cursus.value()!" />
         </section>
         <h2>{{ labels.formationsHeading }}</h2>
       }
@@ -98,19 +83,6 @@ import { LearnerProfileCard } from './profile';
   styles: `
     .cursus {
       margin: 24px 0 8px;
-    }
-    .cursus-card {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      h3,
-      p {
-        margin: 0;
-      }
-      .btn {
-        align-self: flex-start;
-        margin-top: auto;
-      }
     }
   `,
 })
