@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import type { CourseCard as Course, Format, SessionView } from '@shared/catalog';
+import type { CursusCard } from '@shared/cursus';
 import { AuthService } from '../../core/auth';
 import { LABELS } from '../../labels';
 import { CourseCard } from '../../ui/course-card';
@@ -10,6 +11,7 @@ import { EmptyState } from '../../ui/empty';
 import { FilterChips } from '../../ui/filter-chips';
 import { Stat } from '../../ui/stat';
 import { Tag } from '../../ui/tag';
+import { CursusCards } from '../cursus/cursus-cards';
 import { CourseSheet, FORMAT_KIND, orderedFormats } from './course-sheet';
 
 const normalize = (s: string) =>
@@ -26,7 +28,17 @@ type FormatFilter = 'toutes' | Format;
  */
 @Component({
   selector: 'app-catalog',
-  imports: [RouterLink, CourseCard, CourseSheet, Dialog, EmptyState, FilterChips, Stat, Tag],
+  imports: [
+    RouterLink,
+    CourseCard,
+    CourseSheet,
+    CursusCards,
+    Dialog,
+    EmptyState,
+    FilterChips,
+    Stat,
+    Tag,
+  ],
   template: `
     <p class="eyebrow">{{ labels.eyebrow }}</p>
     <div class="page-head">
@@ -69,6 +81,14 @@ type FormatFilter = 'toutes' | Format;
         />
       </div>
       <p class="visually-hidden" role="status">{{ labels.results(filtered().length) }}</p>
+      @if (cursusShown().length) {
+        <section class="cursus" aria-labelledby="catalog-cursus-heading">
+          <h2 id="catalog-cursus-heading">{{ labels.cursusHeading }}</h2>
+          <p class="muted">{{ labels.cursusIntro }}</p>
+          <app-cursus-cards [cursus]="cursusShown()" [withSummary]="true" />
+        </section>
+        <h2>{{ labels.coursesHeading }}</h2>
+      }
       @if (!filtered().length) {
         <app-empty>{{ all().length ? labels.emptyFilter : labels.emptyCatalog }}</app-empty>
       } @else {
@@ -112,6 +132,11 @@ type FormatFilter = 'toutes' | Format;
       }
     </app-dialog>
   `,
+  styles: `
+    .cursus {
+      margin: 8px 0 24px;
+    }
+  `,
 })
 export class CatalogPage {
   private readonly auth = inject(AuthService);
@@ -141,7 +166,21 @@ export class CatalogPage {
     return params ? { url: '/api/sessions', params } : undefined;
   });
 
+  private readonly cursus = httpResource<CursusCard[]>(() => {
+    const params = this.params();
+    return params ? { url: '/api/cursus', params } : undefined;
+  });
+
   protected readonly all = computed(() => this.courses.value() ?? []);
+  /** Cursus : des parcours en ligne, donc masqués par les filtres « à distance » et « sur site ». */
+  protected readonly cursusShown = computed(() => {
+    const format = this.format();
+    if (format !== 'toutes' && format !== 'en-ligne') return [];
+    const q = normalize(this.query().trim());
+    return (this.cursus.value() ?? []).filter(
+      (c) => !q || normalize(`${c.titre} ${c.resume}`).includes(q),
+    );
+  });
   private readonly upcoming = computed(() =>
     (this.sessions.value() ?? []).filter((s) => !s.annulee && new Date(s.debut) > new Date()),
   );
