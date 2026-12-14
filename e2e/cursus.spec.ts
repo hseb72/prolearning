@@ -141,4 +141,43 @@ test.describe('cursus', () => {
     await confirmDialog(page, 'Supprimer');
     await expect(row).toHaveCount(0);
   });
+
+  test('l’équipe formation exporte un cursus, puis l’importe sous un autre identifiant', async ({
+    page,
+  }, info) => {
+    const id = `import-${info.project.name}-${info.workerIndex}-${Date.now()}`;
+    await playAs(page, 'Bruno Lefèvre');
+    const exported = await page.request.get('/api/cursus/cybersecurite/export');
+    expect(exported.ok()).toBe(true);
+    expect(exported.headers()['content-disposition']).toContain('cybersecurite.cursus.json');
+    const file = (await exported.json()) as Record<string, unknown>;
+    expect(file['format']).toBe('3s-cursus');
+
+    await openAdmin(page, 'Cursus');
+    const zone = page.locator('app-cursus-import');
+    // Un fichier qui n'est pas un cursus est refusé, avec la raison.
+    await zone.getByLabel('Choisir un fichier').setInputFiles({
+      name: 'faux.cursus.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"format":"autre"}'),
+    });
+    await expect(zone.getByRole('alert')).toContainText("ce fichier n'est pas un cursus");
+    await zone.getByRole('button', { name: 'Annuler' }).click();
+
+    await zone.getByLabel('Choisir un fichier').setInputFiles({
+      name: `${id}.cursus.json`,
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ ...file, id, titre: `Cursus importé ${id}` })),
+    });
+    await expect(zone).toContainText('11 formations');
+    await expect(zone).toContainText('il arrivera en brouillon');
+    await zone.getByRole('button', { name: 'Importer', exact: true }).click();
+
+    const row = page.locator('li.row').filter({ hasText: `Cursus importé ${id}` });
+    await expect(row).toContainText('Brouillon · 11 formations');
+    await expectNoHorizontalOverflow(page);
+    await row.getByRole('button', { name: /^Supprimer/ }).click();
+    await confirmDialog(page, 'Supprimer');
+    await expect(row).toHaveCount(0);
+  });
 });

@@ -7,13 +7,14 @@ import { CursusService } from '../../core/cursus';
 import { AdminNav } from '../../layout/admin-nav';
 import { LABELS } from '../../labels';
 import { ConfirmService } from '../../ui/confirm';
+import { CursusImport } from './cursus-import';
 import { EmptyState } from '../../ui/empty';
 import { ToastService } from '../../ui/toast';
 
 /** Administration › Cursus (équipe formation) : la liste, publiés et brouillons. */
 @Component({
   selector: 'app-cursus-admin',
-  imports: [AdminNav, EmptyState, RouterLink],
+  imports: [AdminNav, CursusImport, EmptyState, RouterLink],
   template: `
     <app-admin-nav />
     <p class="eyebrow">{{ labels.title }}</p>
@@ -22,6 +23,7 @@ import { ToastService } from '../../ui/toast';
     <p>
       <a class="btn" routerLink="/administration/cursus/nouveau">{{ labels.create }}</a>
     </p>
+    <app-cursus-import (imported)="list.reload()" />
 
     @if (list.isLoading() && !list.hasValue()) {
       <p role="status">{{ cursus.loading }}</p>
@@ -46,6 +48,9 @@ import { ToastService } from '../../ui/toast';
               </a>
               <a class="btn ghost small" [routerLink]="['/administration/cursus', c.id]">
                 {{ labels.edit }}<span class="visually-hidden"> : {{ c.titre }}</span>
+              </a>
+              <a class="btn ghost small" [href]="exportUrl(c.id)" download>
+                {{ labels.export }}<span class="visually-hidden"> : {{ c.titre }}</span>
               </a>
               <button class="btn ghost small" type="button" (click)="remove(c)">
                 {{ labels.remove }}<span class="visually-hidden"> : {{ c.titre }}</span>
@@ -101,6 +106,10 @@ export class CursusAdminPage {
       ? { url: '/api/cursus', params: { espace: me.space, compte: me.actor.id } }
       : undefined;
   });
+
+  protected exportUrl(id: string): string {
+    return `/api/cursus/${encodeURIComponent(id)}/export`;
+  }
 
   protected async remove(c: CursusCard): Promise<void> {
     const ok = await this.confirm.ask({

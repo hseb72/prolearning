@@ -3,12 +3,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type pg from 'pg';
 import { z } from 'zod';
-import { CURSUS_ID_PATTERN, cursusProblems } from '../../shared/cursus.js';
 import { COURSE_ID_PATTERN, MODALITES } from '../../shared/catalog.js';
 import { parisLocalToIso } from '../../shared/paris-time.js';
 import { REPORT_CATEGORIES, REPORT_STATUSES } from '../../shared/feedback.js';
 import { CUSTOM_STATUSES, REGISTRATION_STATUSES } from '../../shared/requests.js';
 import { ROLES } from '../../shared/roles.js';
+import { parseCursusFile } from './cursus-file.js';
 import { importPackage } from './format/import.js';
 import { readPackage } from './format/package.js';
 import type { SpaceFiles } from './storage.js';
@@ -98,23 +98,15 @@ const dataFile = z.object({
       }),
     )
     .default([]),
-  /** Cursus : formations enchaînées, publiées ou à venir (cf. shared/cursus.ts). */
+  /**
+   * Cursus : fichiers d'échange de `fixtures/cursus/` (cf. docs/format/format-cursus.md),
+   * avec leur état de publication dans la démonstration.
+   */
   cursus: z
     .array(
       z.object({
-        id: z.string().regex(CURSUS_ID_PATTERN),
-        titre: z.string().min(1),
-        resume: z.string().default(''),
-        public: z.string().default(''),
+        fichier: z.string().regex(/^[a-z0-9-]+\.cursus\.json$/),
         publie: z.boolean(),
-        etapes: z.array(
-          z.object({
-            formation: z.string().regex(CURSUS_ID_PATTERN),
-            titre: z.string().min(1),
-            resume: z.string().default(''),
-            prerequis: z.array(z.string()).default([]),
-          }),
-        ),
       }),
     )
     .default([]),
@@ -419,13 +411,14 @@ export async function loadDemo(
             [account(a.compte).id, formation.id, formation.version, a.etoiles, a.commentaire],
           );
         }
-        for (const c of data.cursus) {
-          const problems = cursusProblems(c.etapes);
-          if (problems.length) throw new Error(`Cursus ${c.id} : ${problems.join(' ')}`);
+        for (const entry of data.cursus) {
+          const read = parseCursusFile(readFileSync(join(dir, 'cursus', entry.fichier), 'utf8'));
+          if (!read.file) throw new Error(`Cursus ${entry.fichier} : ${read.problemes.join(' ')}`);
+          const c = read.file;
           await client.query(
             `INSERT INTO pl_cursus (id, title, summary, audience, published, steps)
              VALUES ($1, $2, $3, $4, $5, $6)`,
-            [c.id, c.titre, c.resume, c.public, c.publie, JSON.stringify(c.etapes)],
+            [c.id, c.titre, c.resume, c.public, entry.publie, JSON.stringify(c.etapes)],
           );
         }
         for (const r of data.signalements) {

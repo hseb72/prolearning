@@ -69,8 +69,12 @@ describe.skipIf(!databasesAvailable)('cursus', () => {
   afterAll(() => closeTestDatabases(databases));
 
   const db = () => databases.production;
-  const call = (method: 'GET' | 'PUT' | 'DELETE', url: string, cookie: string, payload?: object) =>
-    app.inject({ method, url, headers: { cookie }, ...(payload ? { payload } : {}) });
+  const call = (
+    method: 'GET' | 'PUT' | 'POST' | 'DELETE',
+    url: string,
+    cookie: string,
+    payload?: object,
+  ) => app.inject({ method, url, headers: { cookie }, ...(payload ? { payload } : {}) });
   const publish = async (id: string, titre: string) => {
     const f = formation(id, titre);
     await storeFormation(
@@ -129,6 +133,123 @@ describe.skipIf(!databasesAvailable)('cursus', () => {
       await db().query("SELECT action FROM pl_audit_log WHERE action LIKE 'cursus.%' ORDER BY id")
     ).rows.map((r) => r.action);
     expect(actions).toEqual(['cursus.create', 'cursus.update', 'cursus.delete']);
+  });
+
+  const importFile = (cookie: string, file: unknown, appliquer = false) =>
+    call('POST', '/api/cursus/import', cookie, {
+      contenu: typeof file === 'string' ? file : JSON.stringify(file),
+      appliquer,
+    });
+
+  it('s’exporte et se réimporte à l’identique ; un nouveau cursus arrive en brouillon', async () => {
+    await call('PUT', '/api/cursus/cyber', equipe, cyber);
+    await publish('cyber-fondamentaux', 'Fondamentaux de la cybersécurité');
+    const exported = await call('GET', '/api/cursus/cyber/export', equipe);
+    expect(exported.statusCode).toBe(200);
+    expect(exported.headers['content-disposition']).toBe(
+      'attachment; filename="cyber.cursus.json"',
+    );
+    const file = exported.json();
+    expect(file).toEqual({
+      format: '3s-cursus',
+      formatVersion: '1.0',
+      id: 'cyber',
+      titre: cyber.titre,
+      resume: cyber.resume,
+      public: cyber.public,
+      etapes: cyber.etapes,
+    });
+    expect((await call('GET', '/api/cursus/cyber/export', lea)).statusCode).toBe(403);
+    await call('DELETE', '/api/cursus/cyber', equipe);
+
+    // Vérification : rien n'est enregistré.
+    const report = (await importFile(equipe, exported.body)).json();
+    expect(report).toEqual({
+      applied: false,
+      problemes: [],
+      cursus: { id: 'cyber', titre: 'Cybersécurité', etapes: 4 },
+      remplace: null,
+      aVenir: ['Prévu : cyber-reseaux', 'Prévu : cyber-identites', 'Prévu : cyber-applications'],
+      publie: false,
+    });
+    expect((await call('GET', '/api/cursus/cyber/definition', equipe)).statusCode).toBe(404);
+
+    const applied = await importFile(equipe, exported.body, true);
+    expect(applied.json()).toMatchObject({ applied: true, publie: false });
+    expect((await call('GET', '/api/cursus/cyber/definition', equipe)).json()).toEqual({
+      id: 'cyber',
+      ...cyber,
+      publie: false,
+    });
+    const audit = await db().query(
+      "SELECT details FROM pl_audit_log WHERE action = 'cursus.import'",
+    );
+    expect(audit.rows.map((r) => r.details)).toEqual([{ id: 'cyber', etapes: 4, remplace: false }]);
+  });
+
+  it('remplace un cursus existant à l’import, en gardant son état de publication', async () => {
+    await call('PUT', '/api/cursus/cyber', equipe, cyber);
+    const file = (await call('GET', '/api/cursus/cyber/export', equipe)).json();
+    const changed = { ...file, titre: 'Cybersécurité, édition 2027' };
+    expect((await importFile(equipe, changed)).json()).toMatchObject({
+      remplace: { titre: 'Cybersécurité', publie: true },
+      publie: true,
+    });
+    expect((await importFile(equipe, changed, true)).statusCode).toBe(200);
+    expect((await call('GET', '/api/cursus/cyber/definition', equipe)).json()).toMatchObject({
+      titre: 'Cybersécurité, édition 2027',
+      publie: true,
+    });
+  });
+
+  it('refuse un fichier de cursus invalide et dit pourquoi, sans rien enregistrer', async () => {
+    const file = {
+      format: '3s-cursus',
+      formatVersion: '1.0',
+      id: 'cyber',
+      titre: 'Cybersécurité',
+      resume: '',
+      public: '',
+      etapes: cyber.etapes,
+    };
+    const problems = async (content: unknown) =>
+      (await importFile(equipe, content)).json().problemes;
+    expect(await problems('{ pas du json')).toEqual(["Le fichier n'est pas un JSON valide."]);
+    expect(await problems({ ...file, format: '3s-formation' })).toEqual([
+      "format : « 3s-cursus » attendu ; ce fichier n'est pas un cursus.",
+    ]);
+    expect(await problems({ ...file, formatVersion: '2.0' })).toEqual([
+      'formatVersion : seule la version « 1.0 » est lue.',
+    ]);
+    const { titre: _titre, ...withoutTitle } = file;
+    expect(await problems(withoutTitle)).toEqual(['titre : champ obligatoire absent.']);
+    expect(await problems({ ...file, id: 'Pas_Bon' })).toEqual([
+      'id : identifiant invalide (lettres minuscules, chiffres et tirets).',
+    ]);
+    expect(await problems({ ...file, publie: true })).toEqual([
+      'le fichier : champ inconnu « publie ».',
+    ]);
+    expect(await problems({ ...file, etapes: [step('a', ['b']), step('b', ['a'])] })).toEqual([
+      'Les prérequis forment une boucle : « a » → « b » → « a ».',
+    ]);
+    const refused = await importFile(equipe, { ...file, etapes: [] }, true);
+    expect(refused.statusCode).toBe(422);
+    expect(refused.json()).toMatchObject({
+      applied: false,
+      problemes: ['etapes : au moins 1 élément attendu.'],
+    });
+    expect((await importFile(lea, file)).statusCode).toBe(403);
+    expect((await db().query('SELECT count(*)::int AS n FROM pl_cursus')).rows[0].n).toBe(0);
+  });
+
+  it('lit le cursus Cybersécurité livré dans fixtures/cursus/', async () => {
+    const content = readFileSync(
+      join(import.meta.dirname, '..', '..', 'fixtures', 'cursus', 'cybersecurite.cursus.json'),
+      'utf8',
+    );
+    const report = (await importFile(equipe, content)).json();
+    expect(report.problemes).toEqual([]);
+    expect(report.cursus).toMatchObject({ id: 'cybersecurite', etapes: 11 });
   });
 
   it('refuse un cursus incohérent et dit pourquoi', async () => {
