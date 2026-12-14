@@ -20,7 +20,8 @@ test.describe('cursus', () => {
     await playAs(page, 'Emma Petit');
     await page.goto('/parcours');
     const section = page.getByRole('region', { name: 'Cursus' });
-    await expect(section).toContainText('0/11 formations terminées · 8 bientôt disponibles');
+    await expect(section).toContainText('0/11 formations terminées');
+    await expect(section).not.toContainText('bientôt disponible');
     await section
       .getByRole('link', {
         name: 'Voir le cursus « Cybersécurité : du socle à la réponse aux incidents »',
@@ -46,11 +47,35 @@ test.describe('cursus', () => {
         .filter({ has: page.getByRole('heading', { level: 4, name: titre, exact: true }) });
     await expect(step('Fondamentaux de la cybersécurité')).toContainText('Prête');
     await expect(step('Kubernetes : les fondamentaux')).toContainText('Prête');
-    // Réseaux est publiée, mais son prérequis n'est pas encore fait.
-    const reseaux = step('Réseaux et protocoles, vus par la sécurité');
-    await expect(reseaux).toContainText('Prérequis à faire');
-    await expect(reseaux).toContainText('Conseillé avant : Fondamentaux de la cybersécurité');
-    await expect(step('Durcir les systèmes (Linux, Windows)')).toContainText('Bientôt disponible');
+    // Réseaux, Durcir, Identités et Gouvernance sont publiées, mais leur prérequis n'est pas encore fait.
+    for (const titre of [
+      'Réseaux et protocoles, vus par la sécurité',
+      'Durcir les systèmes (Linux, Windows)',
+      'Identités et accès',
+      'Gouvernance, risques et conformité',
+    ]) {
+      await expect(step(titre)).toContainText('Prérequis à faire');
+      await expect(step(titre)).toContainText('Conseillé avant : Fondamentaux de la cybersécurité');
+    }
+    await expect(step('Cryptographie appliquée')).toContainText('Prérequis à faire');
+    await expect(step('Cryptographie appliquée')).toContainText(
+      'Conseillé avant : Réseaux et protocoles, vus par la sécurité',
+    );
+    await expect(step('Sécurité des applications web')).toContainText('Prérequis à faire');
+    await expect(step('Sécurité des applications web')).toContainText(
+      'Conseillé avant : Réseaux et protocoles, vus par la sécurité, Identités et accès',
+    );
+    await expect(step('Sécurité du cloud et des conteneurs')).toContainText('Prérequis à faire');
+    await expect(step('Sécurité du cloud et des conteneurs')).toContainText(
+      'Conseillé avant : Durcir les systèmes (Linux, Windows), Identités et accès, Kubernetes : les fondamentaux',
+    );
+    await expect(step('Détection et supervision')).toContainText('Prérequis à faire');
+    await expect(step('Détection et supervision')).toContainText(
+      'Conseillé avant : Réseaux et protocoles, vus par la sécurité, Durcir les systèmes (Linux, Windows)',
+    );
+    await expect(step('Réponse aux incidents et gestion de crise')).toContainText(
+      'Conseillé avant : Détection et supervision',
+    );
     await expect(page.locator('.summary')).toContainText('Fondamentaux de la cybersécurité');
     await expect(step('Sécurité du cloud et des conteneurs')).toContainText(
       'Après : Durcir les systèmes (Linux, Windows), Identités et accès, Kubernetes : les fondamentaux',
@@ -112,6 +137,45 @@ test.describe('cursus', () => {
     await openAdmin(page, 'Cursus');
     const row = page.locator('li.row').filter({ hasText: `Cursus d’essai ${id}` });
     await expect(row).toContainText('Brouillon · 2 formations · 1 publiée');
+    await row.getByRole('button', { name: /^Supprimer/ }).click();
+    await confirmDialog(page, 'Supprimer');
+    await expect(row).toHaveCount(0);
+  });
+
+  test('l’équipe formation exporte un cursus, puis l’importe sous un autre identifiant', async ({
+    page,
+  }, info) => {
+    const id = `import-${info.project.name}-${info.workerIndex}-${Date.now()}`;
+    await playAs(page, 'Bruno Lefèvre');
+    const exported = await page.request.get('/api/cursus/cybersecurite/export');
+    expect(exported.ok()).toBe(true);
+    expect(exported.headers()['content-disposition']).toContain('cybersecurite.cursus.json');
+    const file = (await exported.json()) as Record<string, unknown>;
+    expect(file['format']).toBe('3s-cursus');
+
+    await openAdmin(page, 'Cursus');
+    const zone = page.locator('app-cursus-import');
+    // Un fichier qui n'est pas un cursus est refusé, avec la raison.
+    await zone.getByLabel('Choisir un fichier').setInputFiles({
+      name: 'faux.cursus.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"format":"autre"}'),
+    });
+    await expect(zone.getByRole('alert')).toContainText("ce fichier n'est pas un cursus");
+    await zone.getByRole('button', { name: 'Annuler' }).click();
+
+    await zone.getByLabel('Choisir un fichier').setInputFiles({
+      name: `${id}.cursus.json`,
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ ...file, id, titre: `Cursus importé ${id}` })),
+    });
+    await expect(zone).toContainText('11 formations');
+    await expect(zone).toContainText('il arrivera en brouillon');
+    await zone.getByRole('button', { name: 'Importer', exact: true }).click();
+
+    const row = page.locator('li.row').filter({ hasText: `Cursus importé ${id}` });
+    await expect(row).toContainText('Brouillon · 11 formations');
+    await expectNoHorizontalOverflow(page);
     await row.getByRole('button', { name: /^Supprimer/ }).click();
     await confirmDialog(page, 'Supprimer');
     await expect(row).toHaveCount(0);

@@ -1,0 +1,2976 @@
+{
+  "format": "3s-formation",
+  "formatVersion": "1.1",
+  "id": "cyber-incidents",
+  "version": "1.0.0",
+  "langue": "fr",
+  "titre": "Réponse aux incidents et gestion de crise",
+  "sousTitre": "Cursus Cybersécurité, étape 4",
+  "theme": "Cybersécurité",
+  "resume": "Qualifier, contenir, éradiquer, communiquer : la conduite d'un incident, jusqu'au retour d'expérience. Cinq modules pour se préparer à la réponse, qualifier et confiner un incident, enquêter et éradiquer l'attaquant, gérer la crise avec la direction et tenir les obligations de notification, puis rétablir l'activité, apprendre et s'exercer. Trois travaux pratiques : qualifier et confiner la première heure d'un rançongiciel, préparer le jour de l'éradication, tenir les délais et informer les personnes concernées. Le fil rouge : Logivia, le transporteur fictif du cursus, frappé par un rançongiciel une nuit de janvier.",
+  "public": "Équipes d'exploitation et de sécurité, référents sécurité, membres de la direction, juristes, responsables de la communication et des ressources humaines appelés à siéger dans une cellule de crise",
+  "prerequis": "La formation « Détection et supervision » est conseillée : la formation suppose de savoir ce que sont un SIEM, un EDR et une alerte, et de lire une chronologie. Pour les travaux pratiques : un éditeur de texte.",
+  "objectifs": [
+    "Préparer l'organisation, les outils et les appuis extérieurs avant un incident",
+    "Qualifier un incident et le confiner sans détruire les preuves",
+    "Collecter les preuves, comprendre l'attaque et planifier une éradication complète",
+    "Piloter une crise avec la direction et communiquer",
+    "Tenir les obligations de notification et de plainte et leurs délais",
+    "Rétablir l'activité, mener un retour d'expérience et organiser des exercices"
+  ],
+  "dureeEstimeeMinutes": 301,
+  "niveau": "intermediaire",
+  "motsCles": [
+    "cybersécurité",
+    "réponse aux incidents",
+    "gestion de crise",
+    "rançongiciel",
+    "confinement",
+    "éradication",
+    "preuves",
+    "krbtgt",
+    "cellule de crise",
+    "communication de crise",
+    "CNIL",
+    "NIS 2",
+    "plainte",
+    "retour d'expérience",
+    "exercice de crise"
+  ],
+  "auteurs": [
+    {
+      "nom": "3S - Pro Learning",
+      "role": "Conception pédagogique"
+    }
+  ],
+  "dateRevision": "2026-12-12",
+  "prochaineRevision": "2027-06-12",
+  "droits": "Formation interne 3S - Pro Learning, rédigée avec ses propres mots à partir des publications officielles (ANSSI, CNIL, NIST, IETF, Microsoft, textes européens et français) citées en référence. Logivia, ses salariés, ses clients, ses journaux et la crise décrite sont fictifs ; les adresses utilisées sont celles réservées à la documentation, et le numéro de téléphone est fictif. Les noms de produits et d'organismes cités appartiennent à leurs détenteurs.",
+  "progression": {
+    "deblocage": "sequentiel",
+    "seuilReussite": 0.75
+  },
+  "references": [
+    {
+      "id": "nist-800-61",
+      "titre": "SP 800-61 Rev. 3 : Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "source": "NIST",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "La réponse aux incidents, rattachée aux fonctions du Cybersecurity Framework 2.0.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "anssi-crise",
+      "titre": "Crise d'origine cyber, les clés d'une gestion opérationnelle et stratégique",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/crise-dorigine-cyber-les-cles-dune-gestion-operationnelle-et-strategique",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Organisation, cellules de crise, rythme, communication et sortie de crise.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "anssi-rancongiciel",
+      "titre": "Attaques par rançongiciels, tous concernés : comment les anticiper et réagir en cas d'incident ?",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/attaques-par-rancongiciels-tous-concernes",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Prévention, premiers gestes, rançon, sauvegardes et reconstruction.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "anssi-exercice",
+      "titre": "Organiser un exercice de gestion de crise cyber",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/organiser-un-exercice-de-gestion-de-crise-cyber",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Objectifs, scénario, stimuli, animation et retour d'expérience d'un exercice.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "anssi-pris",
+      "titre": "Prestataires de réponse aux incidents de sécurité (PRIS)",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/prestataires-de-reponse-aux-incidents-de-securite-pris",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Le référentiel et la liste des prestataires de réponse aux incidents qualifiés.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "cybermalveillance",
+      "titre": "Cybermalveillance.gouv.fr",
+      "source": "GIP ACYMA",
+      "url": "https://www.cybermalveillance.gouv.fr/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Dispositif national d'assistance aux victimes : diagnostic, orientation vers des prestataires, aide à la plainte.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "cnil-violations",
+      "titre": "Notifier une violation de données personnelles",
+      "source": "CNIL",
+      "url": "https://www.cnil.fr/fr/notifier-une-violation-de-donnees-personnelles",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Quand et comment notifier, information des personnes, formulaire en ligne.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "nis2",
+      "titre": "Directive (UE) 2022/2555 (NIS 2)",
+      "source": "Union européenne (EUR-Lex)",
+      "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022L2555",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Texte officiel ; article 23 pour la notification des incidents importants.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "code-assurances",
+      "titre": "Code des assurances, article L12-10-1",
+      "source": "Légifrance",
+      "url": "https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006073984",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Plainte sous 72 heures, condition de l'indemnisation des pertes liées à une cyberattaque.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "rfc3227",
+      "titre": "RFC 3227 : Guidelines for Evidence Collection and Archiving",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc3227",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "L'ordre de volatilité et les principes de collecte des preuves.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "ms-krbtgt",
+      "titre": "AD Forest Recovery : resetting the krbtgt password",
+      "source": "Microsoft",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Pourquoi et comment réinitialiser deux fois le mot de passe du compte krbtgt.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "mitre-attack",
+      "titre": "MITRE ATT&CK",
+      "source": "MITRE",
+      "url": "https://attack.mitre.org/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Tactiques et techniques des attaquants, dont la persistance, pour orienter l'enquête.",
+      "consulteLe": "2026-12-12"
+    }
+  ],
+  "glossaire": [
+    {
+      "terme": "Cellule de crise",
+      "definition": "Groupe réuni pour mener une crise : décisionnel (direction, métiers, juridique, communication) et opérationnel (équipes techniques, prestataires).",
+      "references": [
+        "anssi-crise"
+      ]
+    },
+    {
+      "terme": "Chaîne de conservation des preuves",
+      "definition": "Registre qui retrace, pour chaque preuve, son empreinte, qui l'a collectée, quand, comment, où elle est rangée et chaque passage de main en main."
+    },
+    {
+      "terme": "Confinement",
+      "definition": "Ensemble des mesures qui empêchent une attaque de s'étendre et l'attaquant d'agir, sans détruire les traces.",
+      "references": [
+        "nist-800-61"
+      ]
+    },
+    {
+      "terme": "Crise cyber",
+      "definition": "Incident dont les effets dépassent le fonctionnement normal de l'organisation et engagent sa direction.",
+      "references": [
+        "anssi-crise"
+      ]
+    },
+    {
+      "terme": "DMIA",
+      "definition": "Durée maximale d'interruption admissible : le temps au-delà duquel l'arrêt d'une activité devient inacceptable."
+    },
+    {
+      "terme": "Éradication",
+      "definition": "Retrait de l'attaquant, de ses accès et de ses outils, et correction de ce qui l'a laissé entrer.",
+      "references": [
+        "nist-800-61"
+      ]
+    },
+    {
+      "terme": "Exercice sur table",
+      "definition": "Exercice où un scénario de crise est déroulé autour d'une table ; les participants disent ce qu'ils feraient.",
+      "references": [
+        "anssi-exercice"
+      ]
+    },
+    {
+      "terme": "Incident de sécurité",
+      "definition": "Événement qui porte atteinte, ou menace de porter atteinte, à la disponibilité, à l'intégrité ou à la confidentialité du système d'information ou des données.",
+      "references": [
+        "nist-800-61"
+      ]
+    },
+    {
+      "terme": "Main courante",
+      "definition": "Journal horodaté des faits, décisions et actions d'un incident ou d'une crise, tenu dès la première minute.",
+      "references": [
+        "anssi-crise"
+      ]
+    },
+    {
+      "terme": "Moyens hors bande",
+      "definition": "Moyens de communication et de travail qui ne dépendent pas du système d'information attaqué."
+    },
+    {
+      "terme": "Ordre de volatilité",
+      "definition": "Ordre de collecte des traces, de la plus fragile (la mémoire vive) à la plus durable (les archives).",
+      "references": [
+        "rfc3227"
+      ]
+    },
+    {
+      "terme": "Patient zéro",
+      "definition": "La première machine compromise lors d'une attaque."
+    },
+    {
+      "terme": "Plan de continuité d'activité",
+      "definition": "Organisation prévue à l'avance pour faire fonctionner les activités essentielles malgré l'indisponibilité de tout ou partie du système d'information."
+    },
+    {
+      "terme": "PRIS",
+      "definition": "Prestataire de réponse aux incidents de sécurité, qualifié par l'ANSSI.",
+      "references": [
+        "anssi-pris"
+      ]
+    },
+    {
+      "terme": "Rançongiciel",
+      "definition": "Logiciel malveillant qui chiffre les données et réclame une rançon ; souvent précédé d'un vol de données (double extorsion).",
+      "references": [
+        "anssi-rancongiciel"
+      ]
+    },
+    {
+      "terme": "Retour d'expérience",
+      "definition": "Analyse menée après un incident, sans chercher de coupable, pour comprendre ce qui s'est passé et décider des améliorations."
+    }
+  ],
+  "modules": [
+    {
+      "id": "i1-se-preparer",
+      "titre": "Se préparer à la réponse",
+      "resume": "Événement, incident et crise ; les six étapes de la réponse ; les plans technique et stratégique. Se préparer avant : qui décide, cellule de crise, astreinte, annuaire imprimé, moyens hors bande, fiches réflexes, cartographie, sauvegardes hors ligne, prestataire qualifié, assurance, autorités. Les rôles et la main courante.",
+      "objectifs": [
+        "Distinguer événement, incident et crise",
+        "Décrire les étapes de la réponse à un incident",
+        "Préparer l'organisation, les outils et les appuis extérieurs avant un incident",
+        "Répartir les rôles et tenir une main courante"
+      ],
+      "dureeEstimeeMinutes": 54,
+      "activites": [
+        {
+          "id": "incident-et-crise",
+          "type": "lecon",
+          "titre": "Incident, crise : de quoi parle-t-on ?",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "En décembre, Logivia a découvert une intrusion par le compte d'un prestataire (formation « Détection et supervision »). L'équipe a bien réagi, mais en improvisant : qui prévenir à 3 heures du matin, qui décide de couper un serveur, qui appelle la CNIL ? Nadia Benali, la RSSI, obtient du directeur général, Bertrand Muller, un mois pour préparer la réponse aux incidents. Cette formation suit ce travail, puis l'épreuve qui l'attend.\n\n### Événement, incident, crise\n\n- Un **événement** de sécurité est un fait observable : une alerte, une connexion inhabituelle, un message signalé par un salarié.\n- Un **[[incident de sécurité]]** est un événement qui porte atteinte, ou menace de porter atteinte, à la disponibilité, à l'intégrité ou à la confidentialité du système d'information ou des données : un poste infecté, un compte volé, des données exfiltrées.\n- Une **[[crise cyber]]** est un incident dont les effets dépassent ce que l'organisation sait traiter dans son fonctionnement normal : l'activité est arrêtée ou gravement touchée, les décisions engagent la direction, l'image, les finances ou la loi. Une crise se gère avec la direction, pas seulement avec l'équipe technique.\n\nLa plupart des incidents ne deviennent jamais des crises : un poste infecté, isolé en dix minutes et réinstallé, est un incident traité. Mais une crise commence presque toujours par un incident qu'on a sous-estimé.\n\n### Les étapes de la réponse\n\nLa réponse à un incident suit un cycle, décrit par le NIST et repris par l'ANSSI sous des noms voisins.\n\n**Schéma : le cycle de la réponse à un incident.**\n\n```text\n\n PRÉPARATION\n      │\n      ▼\n DÉTECTION ET QUALIFICATION\n      │\n      ▼\n CONFINEMENT\n      │\n      ▼\n ÉRADICATION\n      │\n      ▼\n RÉTABLISSEMENT\n      │\n      ▼\n RETOUR D'EXPÉRIENCE\n      │\n      └──▶ retour à PRÉPARATION\n```\n\n1. **Préparation** : l'organisation, les outils, les contacts et les exercices, avant tout incident.\n2. **Détection et qualification** : reconnaître l'incident, en mesurer le périmètre et la gravité.\n3. **[[Confinement]]** : empêcher l'attaque de s'étendre, sans détruire les traces.\n4. **[[Éradication]]** : retirer l'attaquant, ses accès et ses outils, et corriger ce qui l'a laissé entrer.\n5. **Rétablissement** : remettre l'activité en marche, de façon contrôlée, et surveiller.\n6. **Retour d'expérience** : comprendre et s'améliorer.\n\nEn pratique, les étapes se chevauchent : on confine en continuant d'enquêter, on découvre une nouvelle machine touchée pendant l'éradication. Le cycle est un repère, pas une procédure linéaire.\n\n### Deux temps qui se mêlent\n\nUne crise cyber se mène sur deux plans à la fois :\n\n- le **plan technique** (opérationnel) : comprendre, confiner, éradiquer, reconstruire ;\n- le **plan stratégique** (décisionnel) : continuer l'activité malgré tout, informer, notifier, décider (payer ou non, porter plainte, communiquer).\n\nLes deux plans ont des rythmes différents ; ils doivent se parler à heures fixes."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Événement : un fait observable ; incident : une atteinte réelle ou probable ; crise : un incident qui dépasse le fonctionnement normal.\n- Six étapes : préparation, détection et qualification, confinement, éradication, rétablissement, retour d'expérience.\n- Les étapes se chevauchent ; le cycle est un repère.\n- Une crise se mène sur deux plans : technique et stratégique."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "nist-800-61",
+                "anssi-crise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "se-preparer-avant",
+          "type": "lecon",
+          "titre": "Se préparer avant l'incident",
+          "dureeEstimeeMinutes": 13,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "On ne prépare pas la réponse pendant l'incident. Ce qui n'existe pas avant (un numéro de téléphone, une sauvegarde hors ligne, un contrat avec un prestataire) n'existera pas à 4 heures du matin, quand le réseau sera coupé.\n\n### L'organisation\n\n- **Qui décide** : la direction désigne à l'avance qui peut déclencher la crise, couper l'accès à Internet, arrêter une application, engager un prestataire, parler à la presse. Une décision qu'il faut faire valider par trois personnes injoignables ne sera pas prise.\n- **Une [[cellule de crise]]** : deux niveaux, souvent. La cellule **décisionnelle** (direction générale, métiers, juridique, communication, RSSI) fixe les priorités et décide. La cellule **opérationnelle** (DSI, exploitation, sécurité, prestataires) mène l'enquête et les actions techniques.\n- **Une astreinte** : qui reçoit l'appel la nuit et le week-end, avec quelle autorité.\n\n### Les outils et les contacts\n\n- **Un annuaire de crise** imprimé et hors du système d'information : direction, équipes, prestataires, assureur, avocat, autorités, avec des numéros de téléphone **personnels** joignables quand la messagerie est tombée.\n- **Des [[moyens hors bande]]** : des moyens de communication qui ne dépendent pas du système attaqué (téléphones portables, une messagerie de secours, des ordinateurs portables neufs ou isolés). Si l'attaquant est administrateur de l'annuaire, il lit la messagerie de l'entreprise, y compris les échanges sur la réponse.\n- **Des fiches réflexes** : pour les situations prévisibles (rançongiciel, compte compromis, fuite de données, fraude au virement), ce qu'on fait dans la première heure.\n- **Une cartographie à jour** : les applications, leurs serveurs, leurs dépendances, et leur priorité pour l'activité. Le jour J, on n'a pas le temps de découvrir de quoi dépend le logiciel de l'entrepôt.\n- **Des sauvegardes hors ligne** ou immuables, qu'un administrateur compromis ne peut pas effacer, et dont la restauration a été **exercée**.\n\n### Les appuis extérieurs\n\n- **Un prestataire de réponse aux incidents**, idéalement qualifié par l'ANSSI (**[[PRIS]]**), avec un contrat signé à l'avance : le jour de l'incident, on gagne des heures précieuses en n'ayant pas à négocier un devis.\n- **L'assurance cyber**, si elle existe : ses conditions (délais de déclaration, prestataires imposés ou agréés, garanties) doivent être connues **avant**.\n- **Les autorités et services publics** : CERT-FR (pour les entités régulées et les opérateurs importants), **Cybermalveillance.gouv.fr** pour les PME (assistance, orientation vers des prestataires de proximité), CSIRT régional, police ou gendarmerie pour la plainte, CNIL pour les violations de données personnelles."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Logivia : le kit de crise",
+              "markdown": "Nadia prépare une boîte rangée dans le coffre de l'accueil et une copie chez Bertrand : l'annuaire de crise imprimé, deux ordinateurs portables neufs jamais raccordés à l'annuaire de Logivia, une clé 4G, les fiches réflexes, le contrat signé avec un prestataire qualifié et le numéro de l'assureur. Elle crée aussi un groupe sur une messagerie hors de Logivia, avec les membres des deux cellules."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Ce que contient une fiche réflexe « rançongiciel »",
+              "markdown": "Une page, pas plus, lisible sous le stress :\n\n1. Ne pas éteindre les machines touchées ; les **isoler du réseau** (câble débranché, Wi-Fi coupé, isolement par l'EDR).\n2. Prévenir l'astreinte et la RSSI par téléphone, pas par la messagerie.\n3. Noter l'heure, la machine, le message affiché (photo avec un téléphone).\n4. Ne rien supprimer, ne pas lancer d'antivirus « pour nettoyer », ne pas contacter l'attaquant.\n5. Si plusieurs machines sont touchées : décision de couper les liaisons entre sites et vers Internet, par la personne désignée.\n6. Déconnecter et protéger les sauvegardes.",
+              "references": [
+                "anssi-rancongiciel"
+              ]
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Ce qui n'existe pas avant l'incident n'existera pas pendant.\n- Qui décide quoi, une cellule de crise à deux niveaux, une astreinte.\n- Annuaire imprimé, moyens hors bande, fiches réflexes, cartographie, sauvegardes hors ligne exercées.\n- Contrat avec un prestataire qualifié (PRIS), conditions de l'assurance, contacts des autorités connus à l'avance."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-crise",
+                "anssi-pris",
+                "cybermalveillance",
+                "anssi-rancongiciel"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qui-fait-quoi",
+          "type": "lecon",
+          "titre": "Qui fait quoi dans la réponse",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Les rôles de la cellule opérationnelle\n\n| Rôle | Mission |\n|---|---|\n| **Responsable de l'incident** | Coordonne l'équipe technique, tient les priorités, fait le point avec la cellule décisionnelle |\n| **Analystes** | Enquêtent : journaux, machines, chronologie, périmètre |\n| **Exploitation** | Applique les mesures : isoler, couper, restaurer, reconstruire |\n| **Scribe** | Tient la **[[main courante]]** : chaque fait, décision et action, avec l'heure et l'auteur |\n| **Prestataire** | Apporte expertise et bras, sous la coordination du responsable de l'incident |\n\n### Les rôles de la cellule décisionnelle\n\n| Rôle | Mission |\n|---|---|\n| **Directeur de crise** | Souvent le directeur général ou son délégué : décide, arbitre, fixe le rythme |\n| **Métiers** | Disent ce qui est vital, organisent le fonctionnement en mode dégradé |\n| **Juridique et DPO** | Obligations de notification, plainte, contrats, preuves |\n| **Communication** | Salariés, clients, partenaires, presse |\n| **RSSI** | Fait le lien entre les deux cellules, traduit l'état technique en risques et en choix |\n| **Ressources humaines** | Salariés au chômage technique, horaires, épuisement des équipes |\n\n### La main courante\n\nLa main courante est le journal de la crise. Elle sert à :\n\n- **se coordonner** : chacun sait ce qui a été fait, par qui, à quelle heure ;\n- **décider** : la cellule décisionnelle voit l'état réel, pas des rumeurs ;\n- **prouver** : pour l'assureur, la plainte, la CNIL, l'ANSSI ;\n- **apprendre** : le retour d'expérience s'appuie sur elle.\n\nElle se tient dès la première minute, hors du système attaqué (un cahier, un document sur un poste isolé), en heure précise et en phrases factuelles : « 04 h 31, Julien débranche srv-wms01 du réseau », pas « on a sécurisé ».\n\n### Tenir dans la durée\n\nUne crise cyber dure des jours, souvent des semaines. Les équipes s'épuisent, et un administrateur qui n'a pas dormi depuis trente heures fait des erreurs graves. Dès le premier jour, on organise des **relèves**, on impose le repos, et on écarte de la cellule ceux qui ne sont pas indispensables."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Responsable de l'incident, analystes, exploitation, scribe, prestataire côté opérationnel.\n- Directeur de crise, métiers, juridique, communication, RSSI, RH côté décisionnel.\n- La main courante, tenue dès la première minute et hors du système attaqué, sert à se coordonner, décider, prouver et apprendre.\n- Organiser les relèves dès le premier jour."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-crise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "relier-roles-et-actions",
+          "type": "association",
+          "titre": "Qui fait quoi ?",
+          "dureeEstimeeMinutes": 4,
+          "consigne": "Associez chaque action à la personne de Logivia qui doit la porter pendant une crise.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Décider de couper la liaison de toute l'entreprise vers Internet",
+              "droite": "Bertrand Muller, directeur de crise"
+            },
+            {
+              "id": "p2",
+              "gauche": "Organiser le chargement des camions avec des bons papier",
+              "droite": "Karim Haddad, entrepôt de Mâcon"
+            },
+            {
+              "id": "p3",
+              "gauche": "Évaluer s'il faut notifier la CNIL",
+              "droite": "Élodie Marchand, juriste et DPO"
+            },
+            {
+              "id": "p4",
+              "gauche": "Isoler les serveurs touchés et protéger les sauvegardes",
+              "droite": "Julien Roche, exploitation"
+            },
+            {
+              "id": "p5",
+              "gauche": "Noter chaque fait et chaque décision, avec l'heure",
+              "droite": "Hugo Perrin, scribe"
+            },
+            {
+              "id": "p6",
+              "gauche": "Traduire l'état technique en choix pour la direction",
+              "droite": "Nadia Benali, RSSI"
+            }
+          ],
+          "explication": "Chacun son rôle : la direction décide, les métiers organisent le mode dégradé, le juridique traite les obligations, l'exploitation agit, le scribe trace, la RSSI fait le lien."
+        },
+        {
+          "id": "logivia-l-exercice-de-preparation",
+          "type": "scenario",
+          "titre": "Logivia : trois questions avant la crise",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Nadia présente au comité de direction son plan de préparation. Trois questions restent à trancher, et le budget est limité.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Sophie Lambert, la DAF, propose de garder les numéros de crise « dans l'annuaire de la messagerie, c'est là que tout le monde les cherche ». Que répond Nadia ?",
+              "choix": [
+                {
+                  "texte": "Un annuaire imprimé, avec des numéros joignables hors de Logivia, rangé en deux endroits, et revu chaque trimestre",
+                  "points": 2,
+                  "retour": "Le jour d'un rançongiciel, la messagerie est souvent la première chose qui tombe, ou que l'attaquant lit.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "D'accord, avec une copie dans le partage réseau",
+                  "points": 0,
+                  "retour": "Le partage réseau sera chiffré avec le reste.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Chacun garde les numéros dans son téléphone",
+                  "points": 1,
+                  "retour": "Mieux que la messagerie, mais incomplet et jamais à jour. Une liste commune imprimée fait mieux.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Le budget permet une seule de ces dépenses cette année. Laquelle choisir en priorité ?",
+              "choix": [
+                {
+                  "texte": "Des sauvegardes hors ligne ou immuables, avec un test de restauration complet du logiciel d'entrepôt",
+                  "points": 2,
+                  "retour": "Sans sauvegarde intacte, il ne reste que la reconstruction à partir de rien, ou la rançon. C'est la mesure qui sauve l'entreprise.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Un nouvel antivirus plus cher",
+                  "points": 0,
+                  "retour": "Il réduirait peut-être le risque, mais ne sauverait rien le jour où l'attaque réussit.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Une formation à la négociation avec les attaquants",
+                  "points": 0,
+                  "retour": "L'ANSSI recommande de ne pas payer ; la négociation, si elle a lieu, se fait avec des spécialistes et n'est pas une priorité.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Faut-il signer dès maintenant un contrat avec un prestataire de réponse aux incidents, alors qu'aucun incident n'est en cours ?",
+              "choix": [
+                {
+                  "texte": "Oui : un contrat cadre avec un prestataire qualifié, des délais d'intervention garantis, et ses conditions vérifiées avec l'assureur",
+                  "points": 2,
+                  "retour": "Le jour J, on appelle un numéro au lieu de chercher, comparer et négocier pendant que l'attaque s'étend.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Non : on cherchera le jour venu",
+                  "points": 0,
+                  "retour": "Un vendredi à 4 heures, les bons prestataires sont déjà occupés ailleurs ; ceux qui restent ne connaissent pas Logivia.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Non : Julien saura faire",
+                  "points": 0,
+                  "retour": "Julien sera indispensable pour l'exploitation ; l'enquête et la reconstruction demandent d'autres compétences et d'autres bras.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : Logivia saura qui appeler, avec quoi, et aura de quoi repartir."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez la leçon « Se préparer avant l'incident »."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "fiches-i1",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Incident",
+              "verso": "Atteinte réelle ou probable à la disponibilité, l'intégrité ou la confidentialité."
+            },
+            {
+              "recto": "Crise",
+              "verso": "Incident qui dépasse le fonctionnement normal et engage la direction."
+            },
+            {
+              "recto": "Six étapes",
+              "verso": "Préparation, détection et qualification, confinement, éradication, rétablissement, retour d'expérience."
+            },
+            {
+              "recto": "Cellule de crise",
+              "verso": "Décisionnelle (direction, métiers, juridique, communication) et opérationnelle (technique)."
+            },
+            {
+              "recto": "Hors bande",
+              "verso": "Moyens de communication qui ne dépendent pas du système attaqué."
+            },
+            {
+              "recto": "Annuaire de crise",
+              "verso": "Imprimé, numéros joignables hors de l'entreprise, revu régulièrement."
+            },
+            {
+              "recto": "PRIS",
+              "verso": "Prestataire de réponse aux incidents qualifié par l'ANSSI ; contrat signé avant."
+            },
+            {
+              "recto": "Main courante",
+              "verso": "Journal horodaté des faits, décisions et actions, tenu dès la première minute."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i1",
+          "type": "quiz",
+          "titre": "Quiz du module 1",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qui distingue une crise cyber d'un incident ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Ses effets dépassent le fonctionnement normal et engagent la direction"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle touche plus de dix postes"
+                },
+                {
+                  "id": "c",
+                  "texte": "Elle est forcément causée par un rançongiciel"
+                },
+                {
+                  "id": "d",
+                  "texte": "Elle est déclarée par l'ANSSI"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une crise se gère avec la direction, pas seulement avec l'équipe technique.",
+              "references": [
+                "anssi-crise"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Quelle étape vient juste après la qualification d'un incident ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le confinement"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le retour d'expérience"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le rétablissement"
+                },
+                {
+                  "id": "d",
+                  "texte": "La préparation"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On empêche d'abord l'attaque de s'étendre.",
+              "references": [
+                "nist-800-61"
+              ]
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Pourquoi imprimer l'annuaire de crise ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Parce que la messagerie et les partages peuvent être indisponibles ou lus par l'attaquant"
+                },
+                {
+                  "id": "b",
+                  "texte": "Par habitude"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que la loi l'impose"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour économiser des licences"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les moyens hors bande ne dépendent pas du système attaqué."
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "On peut chercher un prestataire de réponse aux incidents le jour de l'incident sans perdre de temps.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Contrat, délais et conditions de l'assurance se règlent avant.",
+              "references": [
+                "anssi-pris"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Qui tient la main courante ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un scribe désigné, dès la première minute"
+                },
+                {
+                  "id": "b",
+                  "texte": "Personne, on reconstitue après"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'attaquant"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le prestataire seulement, à la fin"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle sert à se coordonner, décider, prouver et apprendre."
+            },
+            {
+              "id": "q6",
+              "type": "choix_multiple",
+              "enonce": "Que contient un kit de crise ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un annuaire imprimé"
+                },
+                {
+                  "id": "b",
+                  "texte": "Des ordinateurs portables jamais raccordés à l'annuaire de l'entreprise"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les fiches réflexes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le mot de passe de l'administrateur du domaine, en clair sur un post-it"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Le kit permet de travailler quand le système d'information est hors service."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Quelle dépense de préparation a le plus de chances de sauver l'entreprise après un rançongiciel ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Des sauvegardes hors ligne ou immuables dont la restauration a été exercée"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un écran plus grand pour le SOC"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un abonnement à une revue spécialisée"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un deuxième pare-feu identique"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans sauvegarde intacte, il ne reste que la reconstruction à partir de rien ou la rançon.",
+              "references": [
+                "anssi-rancongiciel"
+              ]
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "À qui une PME peut-elle demander de l'aide en cas de cyberattaque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Cybermalveillance.gouv.fr, qui oriente vers des prestataires de proximité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Personne, il faut se débrouiller"
+                },
+                {
+                  "id": "c",
+                  "texte": "Au fournisseur de son antivirus uniquement"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aux attaquants"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le dispositif public d'assistance aux victimes.",
+              "references": [
+                "cybermalveillance"
+              ]
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Les étapes de la réponse se déroulent toujours strictement l'une après l'autre.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Elles se chevauchent : on confine en enquêtant, on découvre une machine pendant l'éradication."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi organiser des relèves dès le premier jour d'une crise ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Parce qu'une crise dure des jours ou des semaines, et que la fatigue cause des erreurs graves"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour respecter les horaires de bureau"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour réduire le nombre de personnes informées"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un administrateur épuisé peut aggraver l'incident."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i2-qualifier-et-contenir",
+      "titre": "Qualifier et confiner",
+      "resume": "Les premiers gestes face à un rançongiciel, qualifier un incident (quoi, où, depuis quand, impact, confiance) et mesurer sa gravité. Confiner : isoler, désactiver les comptes, couper les liaisons, protéger les sauvegardes ; arbitrer les coûts ; préserver les preuves ; le mode dégradé. TP : qualifier et confiner la première heure.",
+      "objectifs": [
+        "Appliquer les premiers gestes sans détruire les preuves",
+        "Qualifier un incident et fixer sa gravité",
+        "Établir un plan de confinement priorisé et arbitrer ses coûts",
+        "Tenir une main courante exploitable"
+      ],
+      "dureeEstimeeMinutes": 57,
+      "activites": [
+        {
+          "id": "les-premieres-heures",
+          "type": "lecon",
+          "titre": "Les premières heures : qualifier",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vendredi 15 janvier, 4 h 12. À l'entrepôt de Mâcon, l'équipe de nuit de Karim Haddad ne peut plus imprimer les bons de préparation : le logiciel d'entrepôt ne répond plus. Sur l'écran du serveur, un fichier « LISEZ-MOI.txt » annonce que les données ont été chiffrées et volées par un **[[rançongiciel]]**, et donne une adresse pour « négocier ». Karim appelle le numéro d'astreinte de la fiche réflexe, affichée au mur.\n\n### Les premiers gestes\n\nLes premières minutes comptent plus que les suivantes, et les erreurs les plus graves s'y commettent. Les bons réflexes :\n\n1. **Ne pas éteindre** les machines touchées : la mémoire contient des traces précieuses (processus, connexions, parfois la clé de chiffrement). **Les isoler du réseau** à la place : câble débranché, Wi-Fi coupé, isolement par l'EDR.\n2. **Prévenir** par téléphone l'astreinte et la RSSI, en suivant la fiche réflexe.\n3. **Noter** tout, avec l'heure : c'est le début de la main courante. Photographier les écrans.\n4. **Ne pas toucher** : pas de nettoyage, pas d'antivirus lancé dans l'urgence, pas de restauration précipitée, pas de contact avec l'attaquant.\n\n### Qualifier l'incident\n\nQualifier, c'est répondre vite à quelques questions, même avec des réponses partielles, et les mettre à jour à mesure que l'enquête avance :\n\n- **Quoi** : quel type d'attaque (rançongiciel, vol de données, compte compromis, fraude) ?\n- **Où** : quelles machines, quels comptes, quels sites, quelles applications ? Le périmètre est-il en train de s'étendre ?\n- **Depuis quand** : l'attaque est-elle en cours ? Depuis combien de temps l'attaquant est-il là ? (Un chiffrement est presque toujours la **fin** d'une intrusion commencée des jours ou des semaines plus tôt.)\n- **Quel impact** : sur l'activité (les camions partent-ils ?), sur les données (personnelles, de clients, financières ?), sur les obligations (CNIL, NIS 2, contrats) ?\n- **Quelle confiance** : qu'est-ce qui est établi, qu'est-ce qui est supposé ?\n\n### Mesurer la gravité\n\nUne échelle simple, fixée à l'avance, évite les débats à 4 heures du matin :\n\n| Niveau | Exemple | Qui est prévenu |\n|---|---|---|\n| **1. Faible** | Un poste infecté, isolé, sans donnée sensible | Astreinte, traitement normal |\n| **2. Significatif** | Un compte d'administration compromis, un serveur touché | RSSI, responsable de l'incident |\n| **3. Grave** | Plusieurs serveurs touchés, données personnelles en cause, activité perturbée | Direction ; cellule de crise en veille |\n| **4. Critique** | Activité arrêtée, chiffrement étendu, exfiltration avérée | **Cellule de crise déclenchée** |\n\nDans le doute, on qualifie **haut** : il est plus facile de démobiliser une cellule de crise que de rattraper six heures perdues."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Logivia, 4 h 40",
+              "markdown": "Julien Roche, d'astreinte, se connecte à la console de l'EDR depuis son portable de crise. Il voit des détections de chiffrement sur le serveur d'entrepôt, sur srv-fichiers et sur trois postes de Mâcon. Nadia qualifie au niveau 4 : activité arrêtée, chiffrement sur plusieurs sites, une note qui parle de données volées. Elle appelle Bertrand Muller, qui déclenche la cellule de crise pour 6 heures, en visioconférence sur la messagerie de secours."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Ne pas éteindre, isoler ; prévenir par téléphone ; tout noter ; ne rien nettoyer ni restaurer dans l'urgence.\n- Qualifier : quoi, où, depuis quand, quel impact, quelle confiance ; mettre à jour en continu.\n- Un chiffrement est la fin d'une intrusion, pas son début.\n- Une échelle de gravité fixée à l'avance ; dans le doute, qualifier haut."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-rancongiciel",
+                "nist-800-61"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "confiner-sans-detruire",
+          "type": "lecon",
+          "titre": "Confiner sans détruire",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Le **confinement** empêche l'attaque de s'étendre et l'attaquant d'agir, le temps de comprendre et de préparer l'éradication. C'est une suite de décisions, souvent difficiles, parce que chaque mesure a un coût.\n\n### Les mesures de confinement\n\nDu plus ciblé au plus large :\n\n- **Isoler les machines touchées** : par l'EDR quand il le permet (la machine reste allumée et joignable par les analystes), sinon en débranchant le câble.\n- **Désactiver les comptes compromis**, ou soupçonnés de l'être, en commençant par les comptes d'administration et de service.\n- **Bloquer les indicateurs connus** : adresses et domaines de l'attaquant sur le pare-feu et le DNS.\n- **Couper les liaisons** entre sites, vers les prestataires (accès à distance, VPN), puis vers Internet.\n- **Protéger les sauvegardes** : déconnecter le serveur de sauvegarde, vérifier que la copie hors ligne est intacte et ne pas la raccorder au réseau infecté.\n- **Arrêter des applications**, voire tout le système d'information, en dernier recours.\n\n### Les arbitrages\n\n| Mesure | Ce qu'elle protège | Ce qu'elle coûte |\n|---|---|---|\n| Couper Internet | Arrête l'exfiltration et le pilotage par l'attaquant | Messagerie, portail clients, logiciels en ligne arrêtés |\n| Désactiver un compte d'administration | Retire un accès à l'attaquant | Les administrateurs perdent aussi l'accès ; prévoir un compte de secours |\n| Isoler un serveur | Stoppe la propagation depuis lui | L'application qu'il sert s'arrête |\n| Agir vite et visiblement | Limite les dégâts | L'attaquant voit qu'il est découvert et peut accélérer (chiffrer, effacer) |\n\nPendant un **chiffrement en cours**, la priorité est d'arrêter la propagation, quitte à tout couper : les dégâts croissent de minute en minute. Pour une **intrusion discrète**, sans chiffrement, on peut au contraire observer quelques heures pour comprendre l'étendue avant d'agir, afin de retirer l'attaquant d'un seul coup (module 3).\n\n### Préserver les preuves\n\nLe confinement ne doit pas effacer les traces dont l'enquête, l'assureur et la plainte auront besoin :\n\n- garder les machines allumées et isolées, ou copier leur mémoire avant de les éteindre ;\n- ne pas réinstaller ni restaurer une machine avant d'en avoir fait une copie (module 3) ;\n- exporter les journaux qui risquent d'être écrasés (pare-feu, VPN, EDR, annuaire) ;\n- consigner chaque mesure dans la main courante : un serveur débranché à 4 h 31 explique un trou dans les journaux.\n\n### Le mode dégradé\n\nPendant que l'équipe technique confine, les métiers font tourner l'activité autrement : bons de préparation papier, tournées imprimées depuis la dernière exportation, ligne téléphonique pour les clients. C'est le **[[plan de continuité d'activité]]** ; sans lui, chaque heure de confinement coûte une heure d'arrêt total."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Éteindre ou non : l'exception",
+              "markdown": "La règle est d'isoler sans éteindre. Mais si une machine chiffre activement des partages partagés par toute l'entreprise et qu'on ne peut ni l'isoler par l'EDR ni la débrancher rapidement (un serveur virtuel dont on n'a plus l'accès à l'hyperviseur, par exemple), la couper peut sauver des téraoctets. La décision appartient au responsable de l'incident ; elle se note dans la main courante, avec la raison."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Isoler, désactiver les comptes, bloquer les indicateurs, couper les liaisons, protéger les sauvegardes, arrêter en dernier recours.\n- Chaque mesure a un coût : on arbitre, et la direction décide des plus lourdes.\n- Chiffrement en cours : couper vite ; intrusion discrète : comprendre avant d'agir.\n- Préserver les preuves et tout consigner ; le mode dégradé fait tourner l'activité pendant ce temps."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-rancongiciel",
+                "anssi-crise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-qualifier-et-confiner",
+          "type": "pratique",
+          "titre": "TP : qualifier et confiner la première heure",
+          "dureeEstimeeMinutes": 22,
+          "objectif": "À la fin de ce TP, vous saurez transformer des notes prises dans l'urgence en **main courante** exploitable, **qualifier** un incident (périmètre, gravité, confiance) et établir un **plan de confinement** priorisé, sans détruire les preuves.",
+          "environnement": "- Un éditeur de texte.\n- `main-courante-brute.txt` : les notes prises par Hugo au téléphone, entre 4 h 12 et 5 h 05 (heure de Paris).\n- `inventaire.txt` : l'extrait de la cartographie de Logivia.\n- `extrait-edr.json` : les détections de l'EDR, en UTC (Paris est à UTC+1 en janvier).\n- Il est 5 h 10. La cellule de crise se réunit à 6 h. Les données sont fictives.",
+          "fichiers": [
+            {
+              "nom": "main-courante-brute.txt",
+              "langage": "texte",
+              "description": "Les notes prises au téléphone.",
+              "contenu": "NOTES PRISES AU TELEPHONE - Hugo, vendredi 15 janvier (heures de Paris)\n\n4h12 karim appelle, wms plante, ecran bizarre sur le serveur, fichier lisez-moi\n4h15 j'appelle julien pas de reponse\n4h19 julien rappelle, il se connecte\nvers 4h25 karim dit que les PC de quai 2 et 3 affichent aussi le message ?? ou c'etait le 4\n4h31 julien a debranche srv-wms01 je crois\njulien dit que l'edr montre plein de trucs, chiffrement, srv-fichiers aussi\n4h38 karim veut redemarrer le serveur pour voir si ca repart -> j'ai dit d'attendre\n4h40 nadia appelee, niveau 4\n4h44 julien a vu dans la console de sauvegarde que des points de restauration ont ete supprimes cette nuit !!!\n4h50 bertrand OK cellule de crise 6h visio sur la messagerie de secours\n4h52 julien coupe le lien VPN des prestataires\nquelqu'un a lance un scan antivirus sur un PC de quai (pas sur qui)\n5h05 la copie hors ligne du mardi est dans le coffre, disque pas branche depuis mardi 18h\n"
+            },
+            {
+              "nom": "inventaire.txt",
+              "langage": "texte",
+              "description": "La cartographie simplifiée.",
+              "contenu": "INVENTAIRE SIMPLIFIE (cartographie de Logivia, extrait, donnees fictives)\n\nNom             Site     Role                                   Criticite\nsrv-dc01/02     Lyon     Controleurs de domaine                 critique\nsrv-wms01       Macon    Logiciel d'entrepot (WMS)               critique (camions)\nsrv-tms01       Lyon     Planification des tournees (TMS)        critique (camions)\nsrv-fichiers    Lyon     Partages (Compta, RH, Exploitation)     elevee\nsrv-paie        Lyon     Paie (donnees personnelles)             elevee\nsrv-sauvegarde  Lyon     Serveur de sauvegarde (console, disques) critique pour la reprise\nsrv-admin02     Lyon     Serveur de rebond des administrateurs   elevee\nportail-cloud   Cloud    Portail de suivi des colis (cluster)    elevee, separe de l'annuaire\nPC-QUAI-01..06  Macon    Postes des quais                        moyenne\nmessagerie      SaaS     Messagerie en ligne, comptes de l'annuaire  elevee\n\nLiaisons : Lyon <-> Macon par VPN site a site ; VPN prestataires ; Internet par le pare-feu fw01 a Lyon.\nCompte de service svc-sauvegarde : membre du groupe Admins du domaine (ecart connu, non corrige).\nCopie hors ligne : disque deconnecte chaque mardi 18h, range dans le coffre.\n"
+            },
+            {
+              "nom": "extrait-edr.json",
+              "langage": "json",
+              "description": "Les détections de l'EDR.",
+              "contenu": "[\n  {\"heure_utc\": \"2027-01-15T02:47:10Z\", \"machine\": \"srv-admin02\", \"detection\": \"Outil d'execution a distance (PsExec) lance vers 14 machines\", \"compte\": \"LOGIVIA\\\\svc-sauvegarde\"},\n  {\"heure_utc\": \"2027-01-15T02:58:31Z\", \"machine\": \"srv-sauvegarde\", \"detection\": \"Suppression de points de restauration par la ligne de commande\", \"compte\": \"LOGIVIA\\\\svc-sauvegarde\"},\n  {\"heure_utc\": \"2027-01-15T03:05:02Z\", \"machine\": \"srv-fichiers\", \"detection\": \"Chiffrement massif de fichiers (extension .lkx)\", \"compte\": \"LOGIVIA\\\\svc-sauvegarde\", \"etat\": \"en cours\"},\n  {\"heure_utc\": \"2027-01-15T03:06:44Z\", \"machine\": \"srv-wms01\", \"detection\": \"Chiffrement massif de fichiers (extension .lkx)\", \"compte\": \"LOGIVIA\\\\svc-sauvegarde\", \"etat\": \"arrete (machine debranchee a 03:31)\"},\n  {\"heure_utc\": \"2027-01-15T03:09:15Z\", \"machine\": \"PC-QUAI-02\", \"detection\": \"Chiffrement massif de fichiers\", \"compte\": \"LOGIVIA\\\\svc-sauvegarde\", \"etat\": \"en cours\"},\n  {\"heure_utc\": \"2027-01-15T03:09:20Z\", \"machine\": \"PC-QUAI-03\", \"detection\": \"Chiffrement massif de fichiers\", \"compte\": \"LOGIVIA\\\\svc-sauvegarde\", \"etat\": \"en cours\"},\n  {\"heure_utc\": \"2027-01-15T03:09:41Z\", \"machine\": \"PC-QUAI-04\", \"detection\": \"Chiffrement massif de fichiers\", \"compte\": \"LOGIVIA\\\\svc-sauvegarde\", \"etat\": \"en cours\"},\n  {\"heure_utc\": \"2027-01-15T03:12:00Z\", \"machine\": \"srv-paie\", \"detection\": \"Tentative d'execution bloquee par l'EDR\", \"compte\": \"LOGIVIA\\\\svc-sauvegarde\"},\n  {\"heure_utc\": \"2027-01-15T03:30:00Z\", \"machine\": \"fw01\", \"detection\": \"Connexion sortante active de srv-admin02 vers 198.51.100.77:443 depuis 9 jours (balise)\", \"compte\": null}\n]\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Remettre la main courante au propre",
+              "markdown": "Réécrivez les notes de Hugo en main courante : une ligne par fait, décision ou action, avec l'heure (Paris), l'auteur et la source. Distinguez ce qui est **établi** de ce qui est **à vérifier**. Ajoutez les détections de l'EDR, converties en heure de Paris.",
+              "resultat": "Une chronologie de 02 h 47 UTC (3 h 47 Paris) à 5 h 05, où les incertitudes sont marquées et où chaque action a un auteur. Deux points sont à éclaircir d'urgence."
+            },
+            {
+              "titre": "Qualifier l'incident",
+              "markdown": "Répondez aux questions : quoi, où, depuis quand, quel impact, quelle confiance. Fixez le niveau de gravité.",
+              "resultat": "Un rançongiciel avec probable vol de données, piloté depuis srv-admin02 avec le compte svc-sauvegarde ; l'attaquant est là depuis au moins neuf jours ; niveau 4."
+            },
+            {
+              "titre": "Établir le plan de confinement",
+              "markdown": "Listez, dans l'ordre, les mesures à prendre **avant 6 h**, avec qui les fait et ce qu'elles coûtent. Indiquez celles qui demandent une décision de la direction.",
+              "resultat": "Une dizaine de mesures ordonnées, dont deux à faire valider par Bertrand."
+            },
+            {
+              "titre": "Dire ce qu'il ne faut pas faire",
+              "markdown": "Relevez dans les notes les gestes dangereux, faits ou envisagés, et ce qu'il faut répondre.",
+              "resultat": "Trois gestes à arrêter ou à éviter."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "Ma main courante donne pour chaque ligne l'heure, l'auteur, la source, et marque ce qui est à vérifier"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai converti les heures de l'EDR en heure de Paris avant de les mêler aux notes"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai identifié svc-sauvegarde et srv-admin02 comme cœur de l'attaque, et la présence depuis neuf jours"
+            },
+            {
+              "id": "v4",
+              "texte": "Mon plan isole les postes et srv-fichiers, désactive svc-sauvegarde, coupe la balise et protège la copie hors ligne"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai relevé le redémarrage envisagé, l'antivirus lancé et le risque de rebrancher la copie hors ligne"
+            }
+          ],
+          "solution": {
+            "titre": "Une proposition",
+            "markdown": "**Main courante (heure de Paris)** :\n\n| Heure | Auteur / source | Fait, décision ou action |\n|---|---|---|\n| 03:47 | EDR | srv-admin02 lance PsExec vers 14 machines avec `svc-sauvegarde` |\n| 03:58 | EDR | Points de restauration supprimés sur srv-sauvegarde (`svc-sauvegarde`) |\n| 04:05 | EDR | Chiffrement en cours sur srv-fichiers |\n| 04:06 | EDR | Chiffrement sur srv-wms01 |\n| 04:09 | EDR | Chiffrement en cours sur PC-QUAI-02, 03, 04 |\n| 04:12 | Karim (téléphone) | WMS hors service, note de rançon sur srv-wms01 |\n| 04:12 | EDR | Exécution bloquée sur srv-paie |\n| 04:15 | Hugo | Appel à Julien, sans réponse |\n| 04:19 | Julien | Rappelle, se connecte à l'EDR |\n| ~04:25 | Karim | Message sur des postes de quai : **à vérifier** (EDR : 02, 03, 04) |\n| 04:30 | fw01 | Balise de srv-admin02 vers 198.51.100.77:443, active depuis 9 jours |\n| 04:31 | Julien | Débranche srv-wms01 (**confirmé par l'EDR** : arrêt à 04:31) |\n| 04:38 | Hugo | Demande à Karim de ne pas redémarrer le serveur |\n| 04:40 | Nadia | Qualification niveau 4 |\n| 04:44 | Julien | Constate la suppression de points de restauration |\n| 04:50 | Bertrand | Déclenche la cellule de crise, 6 h, messagerie de secours |\n| 04:52 | Julien | Coupe le VPN des prestataires |\n| ? | **Inconnu** | Antivirus lancé sur un poste de quai : **à identifier et arrêter** |\n| 05:05 | Julien | Copie hors ligne du mardi dans le coffre, débranchée depuis mardi 18 h |\n\n**Qualification** :\n\n- *Quoi* : rançongiciel, avec probable vol de données (la note l'affirme ; la balise ouverte depuis neuf jours le rend plausible).\n- *Où* : srv-fichiers, srv-wms01, trois postes de quai chiffrés ; srv-admin02 est la machine de pilotage ; srv-sauvegarde touché ; srv-paie visé, protégé par l'EDR ; le compte `svc-sauvegarde`, administrateur du domaine, est compromis, donc **tout le domaine** doit être considéré comme compromis, y compris les contrôleurs de domaine.\n- *Depuis quand* : au moins neuf jours (balise) ; chiffrement lancé à 3 h 47.\n- *Impact* : entrepôt de Mâcon arrêté ; tournées (TMS) à vérifier ; données Compta et RH probablement exfiltrées, donc données personnelles : CNIL à évaluer dans les 72 heures ; Logivia est entité importante au titre de NIS 2 : alerte précoce à l'ANSSI dans les 24 heures.\n- *Confiance* : chiffrement et compte utilisé établis ; vol de données probable, non prouvé ; accès initial inconnu.\n- *Niveau* : **4, critique**.\n\n**Plan de confinement avant 6 h** :\n\n1. Isoler par l'EDR PC-QUAI-02, 03, 04 et srv-fichiers, où le chiffrement est encore en cours (Julien, tout de suite).\n2. Isoler srv-admin02 par l'EDR, sans l'éteindre : il porte la balise et les outils de l'attaquant (Julien).\n3. Bloquer 198.51.100.77 sur fw01 (Julien).\n4. Désactiver `svc-sauvegarde` et changer son mot de passe ; les sauvegardes planifiées s'arrêtent, c'est voulu (Julien).\n5. Isoler srv-sauvegarde ; **ne pas brancher** la copie hors ligne, ni au serveur de sauvegarde, ni à aucune machine du domaine (Julien, Nadia).\n6. Couper le VPN entre Lyon et Mâcon (Julien) : l'entrepôt fonctionne déjà en mode dégradé.\n7. **Décision de la direction** : couper Internet au pare-feu, sauf le portail dans le cloud, séparé de l'annuaire, et la messagerie de secours. Coût : messagerie en ligne et logiciels en ligne de l'annuaire inaccessibles.\n8. **Décision de la direction** : appeler le prestataire qualifié sous contrat et déclarer le sinistre à l'assureur, selon le contrat.\n9. Exporter les journaux de fw01, du VPN, de l'EDR et des contrôleurs de domaine avant qu'ils ne s'écrasent (prestataire ou Julien, dès que possible).\n10. Mode dégradé à Mâcon : bons papier à partir de la dernière exportation des commandes (Karim).\n\nOn ne réinitialise pas encore les mots de passe de tous les administrateurs, ni le compte `krbtgt` : tant que l'attaquant a un accès au domaine, ce serait vain ; cela se prépare pour l'éradication (module 3).\n\n**À ne pas faire** :\n\n- redémarrer srv-wms01 « pour voir si ça repart » : on perdrait la mémoire, et un rançongiciel peut reprendre au démarrage ;\n- lancer un antivirus sur un poste de quai : il peut supprimer des traces utiles et ne réparera rien ; retrouver qui l'a lancé et l'arrêter ;\n- brancher la copie hors ligne pour vérifier qu'elle est intacte : ce serait l'offrir à l'attaquant, qui a déjà effacé les points de restauration."
+          },
+          "nettoyage": "Rien à remettre en état : l'incident et les journaux sont fictifs.",
+          "references": [
+            "anssi-rancongiciel",
+            "nis2",
+            "cnil-violations"
+          ]
+        },
+        {
+          "id": "fiches-i2",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Premiers gestes",
+              "verso": "Isoler sans éteindre, prévenir par téléphone, tout noter, ne rien nettoyer."
+            },
+            {
+              "recto": "Qualifier",
+              "verso": "Quoi, où, depuis quand, quel impact, quelle confiance."
+            },
+            {
+              "recto": "Gravité",
+              "verso": "Échelle fixée à l'avance ; dans le doute, qualifier haut."
+            },
+            {
+              "recto": "Chiffrement",
+              "verso": "La fin d'une intrusion commencée bien plus tôt."
+            },
+            {
+              "recto": "Confinement",
+              "verso": "Isoler, désactiver les comptes, bloquer, couper les liaisons, protéger les sauvegardes."
+            },
+            {
+              "recto": "Copie hors ligne",
+              "verso": "Ne jamais la brancher au réseau infecté."
+            },
+            {
+              "recto": "Preuves",
+              "verso": "Garder la mémoire, ne pas réinstaller avant copie, exporter les journaux."
+            },
+            {
+              "recto": "Mode dégradé",
+              "verso": "Le plan de continuité fait tourner l'activité pendant le confinement."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i2",
+          "type": "quiz",
+          "titre": "Quiz du module 2",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Un serveur affiche une note de rançon. Quel est le bon premier geste ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le débrancher du réseau sans l'éteindre"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'éteindre tout de suite"
+                },
+                {
+                  "id": "c",
+                  "texte": "Lancer un antivirus"
+                },
+                {
+                  "id": "d",
+                  "texte": "Écrire à l'adresse de la note"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La mémoire contient des traces précieuses ; l'isolement stoppe la propagation.",
+              "references": [
+                "anssi-rancongiciel"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Le chiffrement a commencé cette nuit. Depuis quand l'attaquant est-il probablement là ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Depuis bien plus longtemps : des jours ou des semaines"
+                },
+                {
+                  "id": "b",
+                  "texte": "Depuis cette nuit seulement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Depuis quelques minutes"
+                },
+                {
+                  "id": "d",
+                  "texte": "On ne peut rien en dire"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le chiffrement est la fin de l'intrusion."
+            },
+            {
+              "id": "q3",
+              "type": "choix_multiple",
+              "enonce": "Quelles questions servent à qualifier un incident ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Quoi et où"
+                },
+                {
+                  "id": "b",
+                  "texte": "Depuis quand"
+                },
+                {
+                  "id": "c",
+                  "texte": "Quel impact et quelle confiance"
+                },
+                {
+                  "id": "d",
+                  "texte": "Qui sera licencié"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "On répond vite, même partiellement, et on met à jour."
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "Dans le doute sur la gravité, il vaut mieux qualifier bas pour ne pas déranger la direction.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il est plus facile de démobiliser une cellule de crise que de rattraper des heures perdues."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Un compte de service administrateur du domaine a servi à l'attaque. Que faut-il en conclure ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Tout le domaine, contrôleurs compris, doit être considéré comme compromis"
+                },
+                {
+                  "id": "b",
+                  "texte": "Seules les machines chiffrées sont touchées"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il suffit de changer son mot de passe"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien de particulier"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un administrateur du domaine peut tout faire, y compris créer d'autres accès."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Faut-il brancher la copie de sauvegarde hors ligne pour vérifier qu'elle est intacte ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Non, pas sur le réseau infecté : ce serait l'offrir à l'attaquant"
+                },
+                {
+                  "id": "b",
+                  "texte": "Oui, tout de suite"
+                },
+                {
+                  "id": "c",
+                  "texte": "Oui, sur le serveur de sauvegarde"
+                },
+                {
+                  "id": "d",
+                  "texte": "Oui, si l'antivirus est à jour"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "L'attaquant a souvent déjà ciblé les sauvegardes."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Quelle mesure de confinement demande en général une décision de la direction ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Couper l'accès de toute l'entreprise à Internet"
+                },
+                {
+                  "id": "b",
+                  "texte": "Isoler un poste chiffré"
+                },
+                {
+                  "id": "c",
+                  "texte": "Noter un fait dans la main courante"
+                },
+                {
+                  "id": "d",
+                  "texte": "Exporter les journaux du pare-feu"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle arrête aussi une grande partie de l'activité."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Pourquoi agir parfois discrètement face à une intrusion sans chiffrement ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour comprendre l'étendue avant de retirer l'attaquant d'un seul coup"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour laisser l'attaquant finir"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour éviter de prévenir la direction"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est jamais justifié"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un attaquant qui se sait découvert peut accélérer ou se cacher ailleurs."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Chaque mesure de confinement doit être notée dans la main courante.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Un serveur débranché explique un trou dans les journaux, et l'assureur demandera la chronologie."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Que permet le plan de continuité d'activité pendant le confinement ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Faire tourner l'activité autrement, en mode dégradé"
+                },
+                {
+                  "id": "b",
+                  "texte": "Restaurer les serveurs en une heure"
+                },
+                {
+                  "id": "c",
+                  "texte": "Éviter de notifier la CNIL"
+                },
+                {
+                  "id": "d",
+                  "texte": "Retrouver l'attaquant"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Bons papier, tournées imprimées, ligne téléphonique pour les clients."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i3-investiguer-et-eradiquer",
+      "titre": "Enquêter et éradiquer",
+      "resume": "Collecter les preuves dans l'ordre de volatilité, copier et calculer les empreintes, tenir la chaîne de conservation. Comprendre l'attaque : accès initial, patient zéro, comptes, persistance, données volées. Éradiquer d'un seul coup : reconstruire, fermer la porte d'entrée, réinitialiser l'annuaire (krbtgt deux fois), restaurer sans réinfecter. TP : préparer le jour de l'éradication.",
+      "objectifs": [
+        "Préserver et collecter les preuves sans les altérer",
+        "Reconstituer l'attaque et repérer toutes les persistances",
+        "Planifier une éradication complète, en une seule fenêtre",
+        "Restaurer sans réinfecter"
+      ],
+      "dureeEstimeeMinutes": 69,
+      "activites": [
+        {
+          "id": "collecter-les-preuves",
+          "type": "lecon",
+          "titre": "Collecter et conserver les preuves",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vendredi, 9 heures. Les deux analystes du prestataire qualifié arrivent à Lyon. Leur première question : « Qu'avez-vous touché ? » Grâce à la main courante, Julien peut répondre précisément.\n\n### Pourquoi des preuves\n\nLes traces laissées par l'attaquant servent à trois choses :\n\n- **comprendre** l'attaque, pour l'éradiquer complètement (module suivant) ;\n- **justifier** auprès de l'assureur, de la CNIL, de l'ANSSI, des clients ;\n- **poursuivre** : la plainte et l'enquête judiciaire s'appuient sur elles.\n\n### L'ordre de volatilité\n\nCertaines traces disparaissent en quelques secondes, d'autres restent des années. On les collecte de la plus fragile à la plus durable : c'est l'**[[ordre de volatilité]]**, décrit dans la RFC 3227.\n\n1. **La mémoire vive** : processus, connexions réseau, commandes, parfois des clés de chiffrement ou des mots de passe. Perdue à l'extinction.\n2. **L'état du système** : processus en cours, connexions ouvertes, sessions, tâches.\n3. **Les fichiers temporaires**, qui s'effacent vite.\n4. **Le disque** : fichiers, journaux locaux, registre, traces d'exécution.\n5. **Les journaux distants** : SIEM, pare-feu, VPN, EDR, cloud, qui s'écrasent selon leur durée de rétention.\n6. **Les sauvegardes et archives.**\n\n### Copier, ne pas analyser l'original\n\n- On fait une **copie de la mémoire** avec un outil dédié, puis une **image** du disque, bit à bit.\n- On calcule l'**empreinte** (SHA-256) de chaque copie au moment de la collecte : elle prouve plus tard que la copie n'a pas changé.\n- On analyse **les copies**, jamais l'original.\n- Pour une machine virtuelle, l'instantané de l'hyperviseur, mémoire comprise, est souvent le plus simple.\n\n### La chaîne de conservation\n\nPour qu'une preuve garde sa valeur, il faut pouvoir dire à tout moment qui l'a eue entre les mains : c'est la **[[chaîne de conservation des preuves]]**. Pour chaque élément : ce que c'est, son empreinte, qui l'a collecté, quand, comment, où il est rangé, et chaque passage de main en main. Un disque laissé sur un bureau pendant deux jours sans registre sera contesté.\n\n### Qui fait quoi\n\nLa collecte d'une mémoire ou d'une image disque demande des outils et un savoir-faire : c'est le travail du prestataire, ou d'un analyste formé. L'équipe interne, elle, **préserve** : ne pas éteindre, ne pas réinstaller, exporter les journaux distants, tenir la main courante."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Les preuves servent à comprendre, justifier et poursuivre.\n- Ordre de volatilité : mémoire, état du système, fichiers temporaires, disque, journaux distants, sauvegardes.\n- Copier, calculer l'empreinte, analyser la copie.\n- Une chaîne de conservation pour chaque élément : quoi, empreinte, qui, quand, où."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "rfc3227",
+                "nist-800-61"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "comprendre-l-attaque",
+          "type": "lecon",
+          "titre": "Comprendre l'attaque",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Avant d'éradiquer, il faut savoir **tout** ce que l'attaquant a fait. Une éradication partielle est presque pire que pas d'éradication : l'attaquant revient par la porte oubliée, souvent plus discrètement, et sait désormais qu'il est surveillé.\n\n### Les questions de l'enquête\n\n| Question | Pourquoi elle compte |\n|---|---|\n| **Par où est-il entré ?** (l'accès initial) | Si la porte reste ouverte, il revient |\n| **Quand ?** | Délimite la période à examiner, et les sauvegardes qui sont saines |\n| **Quelle a été la première machine touchée ?** (le **[[patient zéro]]**) | Point de départ de la chronologie |\n| **Quels comptes a-t-il obtenus ?** | Ce qu'il faudra réinitialiser |\n| **Comment revient-il ?** (la persistance) | Ce qu'il faudra retirer |\n| **Où est-il allé ?** | Les machines à reconstruire ou vérifier |\n| **Qu'a-t-il pris ?** | Les obligations de notification et le risque pour les personnes |\n\n### Où se cache la persistance\n\nUn attaquant installé prévoit toujours plusieurs façons de revenir :\n\n- des **comptes** créés ou détournés, souvent avec des noms anodins (« svc-backup2 », « adm-support ») ;\n- des **tâches planifiées** et des **services** qui relancent ses outils ;\n- des **stratégies de groupe** (GPO) qui déploient un script sur tout le parc ;\n- des **outils d'accès à distance** commerciaux, légitimes en apparence ;\n- des **clés d'accès** dans le cloud, des applications autorisées dans la messagerie en ligne ;\n- des **portes dérobées** sur un équipement exposé (VPN, pare-feu).\n\n### Chercher partout\n\nChaque trace trouvée (une empreinte de fichier, un nom de service, une adresse) devient un **indicateur** qu'on cherche sur **tout** le parc, avec l'EDR et le SIEM. On découvre souvent ainsi des machines touchées que personne n'avait vues.\n\n### Le vol de données\n\nLes rançongiciels actuels pratiquent la **double extorsion** : ils volent les données avant de les chiffrer, et menacent de les publier. L'enquête cherche ce qui est sorti : les journaux du pare-feu (volumes, destinations), les outils de transfert retrouvés sur les serveurs, les archives créées juste avant. Savoir **quelles** données sont parties décide des notifications (module 4)."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Logivia, samedi",
+              "markdown": "L'analyse de srv-admin02 montre que l'attaquant est entré le 6 janvier par le boîtier VPN, dont une faille avait été publiée le 21 décembre sans que le correctif soit appliqué. Il a récupéré les empreintes des mots de passe de tout l'annuaire le 8 janvier, créé un compte « adm-support », et sorti 38 Go des partages Compta et RH le 12. Le compte du prestataire de décembre n'y est pour rien : c'est une autre attaque."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Une éradication partielle est presque pire que rien.\n- Accès initial, date, patient zéro, comptes, persistance, machines, données prises.\n- La persistance est multiple : comptes, tâches, services, GPO, outils d'accès, clés cloud, équipements.\n- Chaque trace devient un indicateur cherché sur tout le parc."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "mitre-attack",
+                "anssi-crise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ordre-de-collecte",
+          "type": "ordre",
+          "titre": "L'ordre de collecte",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Sur srv-admin02, encore allumé et isolé par l'EDR, remettez dans l'ordre les gestes de l'analyste.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Noter dans la main courante l'heure, la machine et l'état observé"
+            },
+            {
+              "id": "e2",
+              "texte": "Copier la mémoire vive avec un outil dédié et en calculer l'empreinte"
+            },
+            {
+              "id": "e3",
+              "texte": "Relever les processus, les connexions et les sessions en cours"
+            },
+            {
+              "id": "e4",
+              "texte": "Éteindre la machine et faire une image bit à bit de son disque, avec son empreinte"
+            },
+            {
+              "id": "e5",
+              "texte": "Enregistrer la copie dans le registre de la chaîne de conservation et la ranger"
+            },
+            {
+              "id": "e6",
+              "texte": "Analyser une copie de l'image, jamais l'original"
+            }
+          ],
+          "explication": "On suit l'ordre de volatilité : la mémoire d'abord, le disque ensuite, et chaque copie entre dans la chaîne de conservation."
+        },
+        {
+          "id": "eradiquer",
+          "type": "lecon",
+          "titre": "Éradiquer : retirer l'attaquant d'un seul coup",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Les principes\n\n1. **Tout en même temps.** Retirer un accès, puis un autre le lendemain, prévient l'attaquant, qui en crée d'autres. On prépare toutes les actions, puis on les exécute dans une fenêtre courte, souvent Internet coupé : c'est le **jour de l'éradication**.\n2. **Reconstruire plutôt que nettoyer.** Une machine compromise par un administrateur du domaine ne se « nettoie » pas de façon sûre : on la réinstalle à partir d'une image saine, puis on restaure les **données**, pas le système.\n3. **Fermer la porte d'entrée.** Corriger la faille, remplacer l'équipement, imposer le second facteur : sinon l'attaquant revient en une heure.\n4. **Réinitialiser les identités.** Si l'annuaire a été compromis, tous les secrets qu'il contient sont à changer.\n5. **Vérifier** : surveillance renforcée et chasse aux indicateurs pendant des semaines.\n\n### Réinitialiser l'annuaire\n\nQuand l'attaquant a obtenu les empreintes de tout l'annuaire, il peut se faire passer pour n'importe qui, et même fabriquer des tickets d'authentification Kerberos valides (« golden ticket ») grâce au compte spécial **krbtgt**. Il faut alors :\n\n- supprimer les comptes créés par l'attaquant et retirer les droits ajoutés ;\n- changer les mots de passe de **tous** les comptes d'administration et de service, puis de tous les utilisateurs ;\n- changer **deux fois** le mot de passe du compte **krbtgt**, en laissant entre les deux au moins la durée de vie maximale d'un ticket (10 heures par défaut) et le temps de la réplication entre contrôleurs : l'annuaire garde l'ancien mot de passe en mémoire, une seule réinitialisation ne suffit pas ;\n- vérifier les stratégies de groupe, les délégations, les relations d'approbation.\n\nSi les contrôleurs de domaine eux-mêmes portent une persistance profonde, ou si l'enquête ne peut pas établir tout ce qui a été fait, la solution la plus sûre est de **reconstruire l'annuaire** : c'est lourd, et cela se décide avec la direction et le prestataire.\n\n### Restaurer sans réinfecter\n\nUne sauvegarde faite **après** l'intrusion contient peut-être la persistance de l'attaquant. On restaure de préférence les données (fichiers, bases), qu'on analyse, sur des systèmes reconstruits ; si l'on restaure un système, on choisit une sauvegarde antérieure à l'accès initial, et on la vérifie avec les indicateurs de l'enquête.\n\n### Les autres secrets\n\nL'attaquant a pu lire bien plus que l'annuaire : mots de passe dans des scripts, clés du cloud sur un partage, comptes des applications métiers, accès des prestataires. Tous ceux qu'il a pu voir se changent."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Payer la rançon ?",
+              "markdown": "L'ANSSI et les autorités recommandent de **ne pas payer** : rien ne garantit la remise d'une clé qui fonctionne, ni la suppression des données volées ; le paiement finance d'autres attaques et désigne la victime comme solvable. Payer ne dispense d'aucune des étapes : l'attaquant est toujours dans le réseau, et il faut toujours éradiquer et reconstruire. La décision, si elle se pose, appartient à la direction, avec l'avocat, l'assureur et les autorités ; certains attaquants sont sous sanctions internationales, ce qui rend le paiement illégal.",
+              "references": [
+                "anssi-rancongiciel"
+              ]
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Tout en même temps, le jour de l'éradication, souvent Internet coupé.\n- Reconstruire plutôt que nettoyer ; restaurer les données, pas les systèmes infectés.\n- Fermer la porte d'entrée ; réinitialiser tous les secrets, dont krbtgt deux fois.\n- Reconstruire l'annuaire si l'on ne peut pas établir tout ce que l'attaquant a fait.\n- Ne pas payer : cela ne retire pas l'attaquant."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "ms-krbtgt",
+                "anssi-rancongiciel"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-preparer-l-eradication",
+          "type": "pratique",
+          "titre": "TP : préparer le jour de l'éradication",
+          "dureeEstimeeMinutes": 22,
+          "objectif": "À la fin de ce TP, vous saurez transformer les constats d'une enquête en **plan d'éradication** : ce qu'on prépare avant, ce qu'on fait le jour même et dans quel ordre, ce qu'on reconstruit, ce qu'on restaure et à partir de quoi.",
+          "environnement": "- Un éditeur de texte.\n- `constats-enquete.txt` : la synthèse de l'enquête du prestataire, dimanche soir.\n- Logivia a coupé Internet (sauf le portail dans le cloud et la messagerie de secours) depuis vendredi. La direction veut rouvrir l'entrepôt mercredi. Les données sont fictives.",
+          "fichiers": [
+            {
+              "nom": "constats-enquete.txt",
+              "langage": "texte",
+              "description": "Les constats de l'enquête.",
+              "contenu": "CONSTATS DE L'ENQUETE - prestataire, dimanche 17 janvier, 18h (donnees fictives)\n\nAcces initial\n  - 6 janvier, 23h14 : exploitation d'une faille du boitier VPN (vpn01), publiee le 21 decembre.\n    Correctif non applique. Le boitier garde une porte derobee (fichier ajoute dans son systeme).\nComptes\n  - 8 janvier : extraction des empreintes de tous les comptes de l'annuaire (replication depuis srv-admin02,\n    technique dite DCSync). Tous les mots de passe de l'annuaire sont a considerer comme connus, krbtgt compris.\n  - Compte cree : adm-support (membre du groupe Admins du domaine).\n  - Compte detourne : svc-sauvegarde (deja administrateur du domaine).\nPersistance\n  - srv-admin02 : tache planifiee \"\\Microsoft\\Windows\\Maintenance\" qui relance la balise.\n  - srv-dc01 et srv-dc02 : service \"WinUpdateHelper\" (meme balise).\n  - GPO \"Maintenance postes\" creee le 9 janvier, liee a l'OU Serveurs, qui copie la balise.\n  - Outil d'acces a distance commercial installe le 10 janvier sur srv-tms01, srv-fichiers, srv-paie.\nExfiltration\n  - 12 janvier : 38 Go des partages Compta et RH envoyes vers un stockage en ligne, avec un outil de\n    synchronisation depose sur srv-fichiers.\nAutres secrets vus par l'attaquant\n  - \\\\srv-fichiers\\Exploitation\\scripts\\deploiement.ps1 : cle d'acces du compte cloud du portail.\n  - Mot de passe du compte d'administration de la console de sauvegarde dans le meme dossier.\nMachines\n  - Chiffrees : srv-wms01, srv-fichiers, PC-QUAI-02, 03, 04.\n  - Compromises sans chiffrement : srv-admin02, srv-dc01, srv-dc02, srv-sauvegarde, srv-tms01, srv-paie.\n  - Rien trouve : portail-cloud (hors annuaire), autres postes (recherche des indicateurs par l'EDR).\nSauvegardes\n  - Copie hors ligne du mardi 12 janvier, 18h : intacte (verifiee sur une machine isolee) ; posterieure a\n    l'acces initial du 6 janvier. Copie hors ligne du mardi 5 janvier : intacte, anterieure a l'intrusion.\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Lister tout ce qu'il faut retirer ou changer",
+              "markdown": "À partir des constats, dressez la liste : porte d'entrée, comptes, persistances, secrets, machines.",
+              "resultat": "Une liste d'une vingtaine d'éléments, classés en cinq familles."
+            },
+            {
+              "titre": "Décider : reconstruire, nettoyer, restaurer",
+              "markdown": "Pour chaque machine touchée, décidez : reconstruire ou nettoyer ? Si l'on restaure des données, à partir de quelle copie, et avec quelles précautions ?",
+              "resultat": "Un tableau machine par machine, et un choix motivé pour l'annuaire."
+            },
+            {
+              "titre": "Ordonner",
+              "markdown": "Répartissez les actions en trois temps : **préparation** (avant le jour J, sans alerter l'attaquant), **jour de l'éradication** (dans l'ordre), **après** (vérification).",
+              "resultat": "Un plan en trois parties, avec l'ordre des actions du jour J."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai fermé la porte d'entrée : le boîtier VPN est remplacé ou réinstallé et corrigé, pas seulement mis à jour"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai prévu la double réinitialisation de krbtgt, avec un délai, et celle de tous les comptes"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai retiré toutes les persistances (tâche, services, GPO, outil d'accès à distance) en une seule fenêtre"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai changé les secrets lus par l'attaquant, dont la clé cloud du portail"
+            },
+            {
+              "id": "v5",
+              "texte": "Je restaure les données sur des machines reconstruites, en vérifiant la copie du 12 janvier avec les indicateurs"
+            }
+          ],
+          "solution": {
+            "titre": "Un plan proposé",
+            "markdown": "**Machines** :\n\n| Machine | Décision |\n|---|---|\n| srv-wms01, srv-fichiers, PC-QUAI-02 à 04 | **Reconstruire** ; restaurer les données |\n| srv-admin02 | **Reconstruire**, et revoir l'administration : postes d'administration dédiés, plus de serveur de rebond partagé |\n| srv-sauvegarde | **Reconstruire**, hors de l'annuaire de production, avec ses propres comptes |\n| srv-tms01, srv-paie | Reconstruire (outil d'accès à distance installé par un administrateur du domaine : on ne sait pas ce qu'il a fait d'autre) |\n| srv-dc01, srv-dc02 | Persistance sur les deux contrôleurs : **décision de la direction** entre assainissement encadré par le prestataire (nouveaux contrôleurs installés à neuf, anciens retirés, krbtgt deux fois, revue complète des comptes, GPO et délégations) et reconstruction d'un annuaire neuf. Le prestataire juge l'assainissement possible parce que l'enquête a établi la chronologie complète et que l'annuaire est petit |\n| vpn01 | **Remplacer ou réinstaller** à partir de l'image du constructeur, corriger, second facteur obligatoire ; une porte dérobée a été déposée dans son système |\n| portail-cloud | Pas touché, mais sa clé d'accès a été lue : la **révoquer** et passer à une identité temporaire (formation « Sécurité du cloud et des conteneurs ») ; vérifier les journaux d'audit du compte cloud depuis le 6 janvier |\n\n**Restauration** : les données (fichiers, base du WMS et du TMS) depuis la copie du **12 janvier**, la plus récente, analysée sur une machine isolée avec les indicateurs de l'enquête (balise, outil de synchronisation, scripts) ; si un doute subsiste sur un serveur, repartir de la copie du 5 janvier, antérieure à l'intrusion, et ressaisir l'écart. Aucun **système** n'est restauré depuis une copie postérieure au 6 janvier.\n\n**Préparation (lundi, sans alerter l'attaquant, Internet toujours coupé)** :\n\n1. Installer à neuf les nouveaux serveurs et postes d'administration sur un réseau isolé.\n2. Préparer le nouveau boîtier VPN, avec second facteur.\n3. Écrire les scripts de réinitialisation des mots de passe et la liste des comptes de service à mettre à jour dans les applications.\n4. Prévenir les salariés : changement de mot de passe obligatoire à la réouverture, avec la procédure.\n\n**Jour de l'éradication (mardi)** :\n\n1. Vérifier que Internet et les VPN sont coupés ; débrancher vpn01.\n2. Supprimer `adm-support` ; désactiver `svc-sauvegarde` et le remplacer par un compte dédié, non administrateur du domaine.\n3. Supprimer la GPO « Maintenance postes », les services `WinUpdateHelper`, la tâche planifiée, et désinstaller l'outil d'accès à distance ; bloquer son domaine et la balise au pare-feu.\n4. Réinitialiser **krbtgt** une première fois.\n5. Réinitialiser tous les comptes d'administration et de service, puis tous les utilisateurs (changement imposé à la prochaine connexion).\n6. Changer les secrets lus : clé cloud du portail (révoquée), compte de la console de sauvegarde, comptes des applications.\n7. Au moins dix heures plus tard, une fois la réplication vérifiée : réinitialiser **krbtgt** une seconde fois.\n8. Remettre en service les machines reconstruites et restaurer les données.\n\n**Après** :\n\n- surveillance renforcée pendant au moins un mois : EDR sur tout, alertes sur les indicateurs de l'enquête, sur toute création de compte à privilèges et sur toute nouvelle GPO ;\n- chasse aux menaces une semaine après la réouverture ;\n- rouvrir Internet progressivement, en commençant par les flux indispensables."
+          },
+          "nettoyage": "Rien à remettre en état : l'incident est fictif. Ne réinitialisez jamais le compte krbtgt d'un annuaire réel sans procédure et sans l'accord de son responsable.",
+          "references": [
+            "ms-krbtgt",
+            "anssi-rancongiciel"
+          ]
+        },
+        {
+          "id": "fiches-i3",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Ordre de volatilité",
+              "verso": "Mémoire, état du système, temporaires, disque, journaux distants, sauvegardes."
+            },
+            {
+              "recto": "Empreinte",
+              "verso": "SHA-256 calculée à la collecte : prouve que la copie n'a pas changé."
+            },
+            {
+              "recto": "Chaîne de conservation",
+              "verso": "Quoi, empreinte, qui, quand, comment, où, chaque passage de main."
+            },
+            {
+              "recto": "Patient zéro",
+              "verso": "La première machine touchée."
+            },
+            {
+              "recto": "Persistance",
+              "verso": "Comptes, tâches, services, GPO, outils d'accès, clés cloud, équipements."
+            },
+            {
+              "recto": "Jour de l'éradication",
+              "verso": "Toutes les actions dans une fenêtre courte, Internet coupé."
+            },
+            {
+              "recto": "krbtgt",
+              "verso": "Réinitialisé deux fois, avec au moins dix heures et la réplication entre les deux."
+            },
+            {
+              "recto": "Restaurer",
+              "verso": "Les données sur des systèmes reconstruits ; jamais un système postérieur à l'intrusion."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i3",
+          "type": "quiz",
+          "titre": "Quiz du module 3",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quelle trace collecter en premier sur une machine allumée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La mémoire vive"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le disque"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les sauvegardes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les journaux du SIEM"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est la plus volatile : elle disparaît à l'extinction.",
+              "references": [
+                "rfc3227"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "À quoi sert l'empreinte calculée au moment de la collecte ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À prouver plus tard que la copie n'a pas été modifiée"
+                },
+                {
+                  "id": "b",
+                  "texte": "À chiffrer la copie"
+                },
+                {
+                  "id": "c",
+                  "texte": "À compresser l'image"
+                },
+                {
+                  "id": "d",
+                  "texte": "À identifier l'attaquant"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle fonde la chaîne de conservation."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "On peut retirer les accès de l'attaquant un par un, au fil de leur découverte.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il serait prévenu et en créerait d'autres : on prépare tout, puis on agit en une seule fenêtre."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Pourquoi réinitialiser deux fois le mot de passe du compte krbtgt ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Parce que l'annuaire garde l'ancien mot de passe ; une seule réinitialisation laisse valides les tickets forgés"
+                },
+                {
+                  "id": "b",
+                  "texte": "Par superstition"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour que les utilisateurs le retiennent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une seule fois suffit toujours"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Avec au moins la durée de vie d'un ticket et la réplication entre les deux.",
+              "references": [
+                "ms-krbtgt"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Un serveur a été compromis par un administrateur du domaine. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le reconstruire et restaurer ses données"
+                },
+                {
+                  "id": "b",
+                  "texte": "Lancer un antivirus et le remettre en service"
+                },
+                {
+                  "id": "c",
+                  "texte": "Restaurer le système depuis la sauvegarde d'hier"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le laisser tel quel"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On ne peut pas savoir avec certitude ce qui y a été modifié."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "L'attaquant est entré par une faille du boîtier VPN. Que faut-il faire avant de rouvrir ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Remplacer ou réinstaller le boîtier, le corriger et imposer le second facteur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Changer seulement le mot de passe administrateur du boîtier"
+                },
+                {
+                  "id": "c",
+                  "texte": "Rien, l'attaquant est parti"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le laisser éteint pour toujours"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sinon il revient par la même porte ; une porte dérobée a pu être déposée."
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "Où un attaquant installe-t-il sa persistance ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Des comptes créés aux noms anodins"
+                },
+                {
+                  "id": "b",
+                  "texte": "Des tâches planifiées et des services"
+                },
+                {
+                  "id": "c",
+                  "texte": "Des stratégies de groupe"
+                },
+                {
+                  "id": "d",
+                  "texte": "Dans la main courante"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Il en prévoit toujours plusieurs."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Quelle sauvegarde utiliser pour restaurer un système ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une sauvegarde antérieure à l'accès initial, vérifiée avec les indicateurs"
+                },
+                {
+                  "id": "b",
+                  "texte": "La plus récente, quelle qu'elle soit"
+                },
+                {
+                  "id": "c",
+                  "texte": "Celle du serveur de sauvegarde compromis"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucune, on paie la rançon"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une sauvegarde postérieure peut contenir la persistance."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Payer la rançon dispense d'éradiquer l'attaquant.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "L'attaquant reste dans le réseau ; il faut toujours éradiquer et reconstruire.",
+              "references": [
+                "anssi-rancongiciel"
+              ]
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi chercher chaque indicateur trouvé sur tout le parc ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour découvrir les machines touchées que personne n'avait vues"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour remplir le SIEM"
+                },
+                {
+                  "id": "c",
+                  "texte": "Par obligation légale"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une machine oubliée suffit à l'attaquant pour revenir."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i4-gerer-la-crise-et-communiquer",
+      "titre": "Gérer la crise et communiquer",
+      "resume": "Piloter la crise : rythme, tableau de situation, priorités métiers, décisions consignées, durée et sortie. Les obligations qui courent en même temps : CNIL, information des personnes, NIS 2, plainte, assureur, clients. Communiquer : salariés d'abord, vrai, factuel, une seule voix. TP : tenir les délais et informer ; cas pratique : trois décisions pour la cellule de crise.",
+      "objectifs": [
+        "Organiser le travail d'une cellule de crise décisionnelle",
+        "Établir le calendrier des obligations de notification et de plainte",
+        "Communiquer vers les salariés, les clients, les personnes concernées et la presse",
+        "Prendre les décisions difficiles d'une crise : rançon, réouverture, presse"
+      ],
+      "dureeEstimeeMinutes": 68,
+      "activites": [
+        {
+          "id": "piloter-la-crise",
+          "type": "lecon",
+          "titre": "Piloter la crise",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vendredi, 6 heures. La cellule de crise décisionnelle se réunit pour la première fois, en visioconférence sur la messagerie de secours : Bertrand Muller (directeur de crise), Sophie Lambert (finances), Karim Haddad (exploitation des entrepôts), Élodie Marchand (juriste et DPO), Claire Dubois (ressources humaines), Paul Mercier (relations clients) et Nadia Benali (RSSI). Hugo tient la main courante.\n\n### Le rythme\n\nUne crise désorganise tout ; la cellule remet de l'ordre par un **rythme fixe** :\n\n- des **points de situation** à heures fixes (par exemple 8 h, 13 h, 18 h), courts, toujours dans le même ordre : situation technique, impact sur l'activité, obligations et communication, décisions à prendre ;\n- entre deux points, chacun travaille ; on ne réunit pas tout le monde à chaque nouvelle.\n\n### Le tableau de situation\n\nUn document unique, tenu à jour par la RSSI ou le responsable de l'incident, dit à chaque point :\n\n- ce qui est **établi** et ce qui est **supposé** ;\n- ce qui fonctionne, ce qui est arrêté, ce qui tourne en mode dégradé ;\n- les actions en cours, leur responsable, leur échéance ;\n- les obligations et leurs **délais** (module suivant) ;\n- les décisions attendues de la direction.\n\n### Décider\n\nLes décisions d'une crise cyber se prennent avec des informations incomplètes. La cellule :\n\n- **fixe les priorités métiers** : qu'est-ce qui doit repartir d'abord ? (À Logivia : les tournées et l'entrepôt de Mâcon, avant la comptabilité.)\n- **arbitre** les mesures lourdes : couper Internet, arrêter une application, reconstruire l'annuaire ;\n- **décide** de la communication, de la plainte, des notifications ;\n- **consigne** chaque décision dans la main courante, avec sa raison : on la relira, peut-être devant un juge ou un assureur.\n\n### Durer\n\nUne crise de rançongiciel dure en général plusieurs semaines avant le retour à la normale. Il faut prévoir :\n\n- des **relèves** dans les deux cellules ;\n- un fonctionnement en **mode dégradé** tenable plusieurs jours (bons papier, tournées imprimées, paie de secours) ;\n- des **moyens** : achats en urgence de postes, renforts temporaires, hébergement des prestataires.\n\n### Sortir de la crise\n\nLa crise se clôt par une décision explicite de la direction, quand l'activité a repris et que la menace est maîtrisée. On repasse alors en gestion d'incident, avec la surveillance renforcée et le retour d'expérience (module 5)."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un rythme fixe de points de situation, toujours dans le même ordre.\n- Un tableau de situation unique : établi, supposé, activité, actions, délais, décisions attendues.\n- La direction fixe les priorités métiers, arbitre, décide, et chaque décision est consignée avec sa raison.\n- Prévoir la durée : relèves, mode dégradé tenable, moyens ; sortie de crise décidée explicitement."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-crise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "obligations-et-delais",
+          "type": "lecon",
+          "titre": "Obligations et délais",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Plusieurs obligations courent **en même temps**, chacune avec son destinataire et son délai. Les manquer expose à des sanctions, ou à la perte de l'indemnisation par l'assurance. Le juridique les suit dès la première heure.\n\n| Obligation | Destinataire | Délai | Texte |\n|---|---|---|---|\n| **Violation de données personnelles** | CNIL | **72 heures** après en avoir pris connaissance, quitte à compléter ensuite | RGPD, article 33 |\n| **Information des personnes** | Personnes concernées | Dans les meilleurs délais, si le risque pour elles est **élevé** | RGPD, article 34 |\n| **Incident important** (entités essentielles et importantes) | ANSSI | **Alerte précoce sous 24 heures**, notification sous **72 heures**, rapport final **un mois** après la notification | Directive NIS 2, article 23, et sa transposition |\n| **Plainte** | Police ou gendarmerie | **72 heures** après la connaissance de l'attaque, pour être indemnisé par l'assurance | Code des assurances, article L12-10-1 |\n| **Déclaration de sinistre** | Assureur | Selon le contrat, souvent quelques jours | Contrat d'assurance |\n| **Clients et partenaires** | Selon les contrats | Selon les clauses (souvent 24 à 72 heures) | Contrats |\n\n### Les pièges\n\n- **Le point de départ** : les délais courent à partir du moment où l'on **prend connaissance** de l'incident, pas de la fin de l'enquête. Un chiffrement des données des salariés est déjà une violation de données personnelles (de **disponibilité**), même avant de savoir si elles ont été volées.\n- **Attendre d'avoir tout compris** : on notifie ce qu'on sait dans le délai, et on complète ensuite. La CNIL et l'ANSSI acceptent des notifications en plusieurs temps.\n- **Oublier une obligation** parce qu'une autre est faite : notifier l'ANSSI ne dispense pas de notifier la CNIL, ni de porter plainte.\n- **L'information des personnes** : si des RIB, des données de santé ou des pièces d'identité ont été volés, le risque est élevé ; on informe les personnes, avec des conseils concrets (vigilance face aux faux appels de la banque, faux courriels).\n\n### Porter plainte\n\nLa plainte se dépose auprès de la police, de la gendarmerie ou du parquet ; pour les attaques importantes, les services spécialisés (section cyber du parquet de Paris, offices spécialisés) peuvent être saisis. On apporte la main courante, la note de rançon, les indicateurs, et l'on garde les preuves à disposition des enquêteurs. Cybermalveillance.gouv.fr aide les victimes à préparer leur démarche."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Quand les données sont publiées",
+              "markdown": "Si l'attaquant publie un échantillon puis l'ensemble des données sur son site, la situation change peu sur le plan juridique : la violation était déjà notifiée. Il faut en revanche compléter la notification à la CNIL, réévaluer le risque pour les personnes et, souvent, les informer à nouveau. On ne télécharge pas les données publiées depuis un poste de l'entreprise ; on laisse le prestataire ou les autorités les analyser.",
+              "references": [
+                "cnil-violations"
+              ]
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- CNIL sous 72 heures ; personnes informées si le risque est élevé.\n- NIS 2 : alerte précoce sous 24 heures, notification sous 72 heures, rapport final sous un mois.\n- Plainte sous 72 heures pour être indemnisé par l'assurance ; déclaration à l'assureur selon le contrat.\n- Les délais courent dès la prise de connaissance ; notifier ce qu'on sait, puis compléter."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "cnil-violations",
+                "nis2",
+                "code-assurances",
+                "cybermalveillance"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "communiquer-en-crise",
+          "type": "lecon",
+          "titre": "Communiquer en crise",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Une crise cyber se voit : les camions ne partent pas, les clients appellent, les salariés parlent, parfois l'attaquant prévient lui-même la presse. Ne rien dire, c'est laisser d'autres raconter l'histoire.\n\n### Les publics, dans l'ordre\n\n1. **Les salariés**, d'abord : ils sont les premiers touchés, les premiers interrogés, et ont besoin de consignes (ne pas allumer les postes, ne pas utiliser la messagerie, ne pas parler aux journalistes, qui contacter).\n2. **Les clients et partenaires** : ce qui est touché, ce qui ne l'est pas, ce qu'on fait pour eux, quand on leur redonnera des nouvelles.\n3. **Les personnes dont les données sont en cause** : ce qui s'est passé, ce qu'on fait, ce qu'elles doivent faire.\n4. **La presse**, si elle s'intéresse : un communiqué et un porte-parole unique.\n\n### Les principes\n\n- **Vrai** : ne jamais nier ni minimiser ce qu'on sait ; la vérité finit par sortir, et la confiance avec elle.\n- **Factuel et prudent** : dire ce qui est établi, sans spéculer sur l'attaquant, l'étendue ou la date de retour.\n- **Une seule voix** : un porte-parole, des messages validés par la cellule, cohérents entre publics.\n- **Régulier** : annoncer quand viendra la prochaine information, et tenir ce rendez-vous.\n- **Sans aider l'attaquant** : pas de détails techniques sur les défenses ni sur l'avancement de l'enquête.\n- **Par des canaux sûrs** : l'attaquant lit peut-être la messagerie ; on passe par les moyens hors bande, et l'on prévient que Logivia ne demandera jamais un changement de RIB par courriel.\n\n### Ce qu'on ne dit pas\n\n- « Aucune donnée n'a été volée » avant d'en être sûr.\n- « Tout sera rétabli lundi » sans l'avoir vérifié.\n- Le montant de la rançon, l'intention de payer ou non, le nom supposé du groupe d'attaquants."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Le message de Logivia aux salariés, vendredi 7 h 30",
+              "markdown": "« Logivia subit depuis cette nuit une cyberattaque qui touche une partie de nos systèmes informatiques. Les équipes et des spécialistes travaillent à la contenir. Par précaution : n'allumez pas votre ordinateur professionnel, n'utilisez pas la messagerie de l'entreprise, ne répondez à aucune sollicitation extérieure à ce sujet et orientez les questions vers Paul Mercier. Vos responsables vous donneront les consignes pour travailler aujourd'hui. Prochaine information à 13 heures, par SMS. »"
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Salariés d'abord, puis clients et partenaires, personnes concernées, presse.\n- Vrai, factuel, une seule voix, régulier, sans aider l'attaquant, par des canaux sûrs.\n- Ne pas affirmer ce qu'on ne sait pas ; ne pas parler de la rançon."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-crise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-tenir-les-delais",
+          "type": "pratique",
+          "titre": "TP : tenir les délais et informer",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez établir le **calendrier des obligations** d'une crise (destinataire, point de départ, échéance), distinguer ce qu'on notifie d'emblée de ce qu'on complète, et rédiger l'**information des personnes** concernées.",
+          "environnement": "- Un éditeur de texte.\n- `chronologie.txt` : les faits établis, tels que les a notés Élodie Marchand, et les clauses utiles.\n- Les données sont fictives. Les délais retenus sont ceux du RGPD, de la directive NIS 2 et du Code des assurances ; la transposition française de NIS 2 et la pratique de l'ANSSI peuvent en préciser les modalités.",
+          "fichiers": [
+            {
+              "nom": "chronologie.txt",
+              "langage": "texte",
+              "description": "La chronologie et les clauses utiles.",
+              "contenu": "CHRONOLOGIE POUR LE JURIDIQUE - Elodie Marchand (heures de Paris, donnees fictives)\n\nVendredi 15 janvier\n  04:12  Karim decouvre la note de rancon sur srv-wms01.\n  04:40  Nadia qualifie l'incident au niveau 4 : chiffrement de srv-fichiers (partages Compta, RH,\n         Exploitation), du logiciel d'entrepot et de postes ; la note affirme que des donnees ont ete volees.\n  06:00  Premiere reunion de la cellule de crise.\n  10:30  Le prestataire confirme : les partages RH sont chiffres et inaccessibles.\n\nSamedi 16 janvier\n  15:00  Le prestataire etablit que 38 Go des partages Compta et RH sont sortis le 12 janvier.\n         Contenu du dossier RH : bulletins de paie (avec RIB) des 410 salaries, arrets de travail,\n         copies de pieces d'identite.\n\nMardi 19 janvier\n  11:00  Le site de l'attaquant publie un echantillon : 200 bulletins de paie.\n\nElements utiles\n  - Logivia est une entite importante au sens de NIS 2 (formation \"Gouvernance, risques et conformite\").\n    L'arret de l'entrepot et des tournees pendant plusieurs jours est un incident important.\n  - Contrat d'assurance cyber : declaration \"des que possible et au plus tard 5 jours ouvres apres la\n    connaissance du sinistre\" ; appel prealable obligatoire a la cellule d'assistance de l'assureur.\n  - Contrat avec le client Vins des Coteaux (30 % du chiffre d'affaires) : \"tout incident affectant les\n    livraisons est signale au client sous 24 heures\".\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Dresser le calendrier des obligations",
+              "markdown": "Pour chaque obligation, donnez le destinataire, le point de départ du délai et l'échéance, en date et heure.",
+              "resultat": "Un tableau de six à sept lignes, dont les quatre premières échéances tombent avant lundi 18 janvier à 5 heures."
+            },
+            {
+              "titre": "Dire ce que contient la première notification à la CNIL",
+              "markdown": "Vendredi, on ne sait pas encore si des données ont été volées. Que notifiez-vous, et que complétez-vous samedi, puis mardi ?",
+              "resultat": "Une notification initiale, puis deux compléments."
+            },
+            {
+              "titre": "Informer les salariés concernés",
+              "markdown": "Faut-il informer les 410 salariés ? Si oui, rédigez le message, en dix lignes au plus.",
+              "resultat": "Un message clair, sans jargon, avec des conseils concrets."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai fait courir les délais de la CNIL, de NIS 2 et de la plainte depuis vendredi 4 h 40, pas depuis la fin de l'enquête"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai traité le chiffrement des données RH comme une violation de données personnelles dès vendredi"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai prévu des compléments à la CNIL après la confirmation du vol, puis après la publication"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai décidé d'informer les salariés, avec des conseils sur les RIB et les pièces d'identité"
+            },
+            {
+              "id": "v5",
+              "texte": "Je n'ai oublié ni le client Vins des Coteaux, ni l'assureur, ni la plainte"
+            }
+          ],
+          "solution": {
+            "titre": "Le calendrier et le message proposés",
+            "markdown": "**Calendrier** (prise de connaissance : vendredi 15 janvier, 4 h 40, à la qualification) :\n\n| Obligation | Destinataire | Échéance |\n|---|---|---|\n| Signalement de l'incident affectant les livraisons | Vins des Coteaux | **Samedi 16, 4 h 40** (24 heures) ; dans les faits, appel de Paul Mercier vendredi matin |\n| Alerte précoce NIS 2 | ANSSI | **Samedi 16, 4 h 40** (24 heures) |\n| Appel à la cellule d'assistance de l'assureur | Assureur | Dès vendredi matin (préalable obligatoire) |\n| Violation de données personnelles | CNIL | **Lundi 18, 4 h 40** (72 heures) |\n| Notification d'incident NIS 2 | ANSSI | **Lundi 18, 4 h 40** (72 heures) |\n| Plainte | Police, gendarmerie ou parquet | **Lundi 18, 4 h 40** (72 heures), condition de l'indemnisation |\n| Déclaration de sinistre | Assureur | **Vendredi 22 janvier** au plus tard (5 jours ouvrés) |\n| Information des salariés | 410 salariés | Dans les meilleurs délais, dès samedi après la confirmation du vol |\n| Rapport final NIS 2 | ANSSI | Un mois après la notification : **vers le 18 février** |\n\nEn pratique, tout ce qui peut l'être part **vendredi** : la cellule n'aura pas plus de temps samedi ou dimanche.\n\n**CNIL** :\n\n- *vendredi* : notification initiale. Violation de **disponibilité** des données RH et comptables (chiffrement), violation de **confidentialité** possible (la note l'affirme), nombre de personnes estimé (410 salariés, plus les contacts des fournisseurs), mesures prises (confinement, prestataire, plainte en cours) ;\n- *samedi* : complément. Vol confirmé de 38 Go, nature des données (RIB, arrêts de travail donc données de santé, pièces d'identité), risque **élevé**, décision d'informer les salariés ;\n- *mardi* : complément. Publication d'un échantillon de 200 bulletins, mesures supplémentaires.\n\n**Information des salariés** : oui, le risque est élevé (RIB, santé, identité). Proposition, envoyée par SMS et courrier, et relayée par les responsables :\n\n> « Le 15 janvier, Logivia a subi une cyberattaque. Nous avons établi que des fichiers du service des ressources humaines ont été copiés par les attaquants : bulletins de paie (avec vos coordonnées bancaires), arrêts de travail et copies de pièces d'identité. Nous avons porté plainte et informé la CNIL. Soyez vigilants : votre banque, Logivia ou un organisme public ne vous demanderont jamais vos codes ni un virement par téléphone ou courriel. Signalez à votre banque tout prélèvement inconnu. En cas d'usurpation de votre identité, une plainte est possible. Claire Dubois répond à vos questions au 04 00 00 00 00, de 9 h à 17 h. »\n\nLe numéro est fictif. On n'y met ni le montant de la rançon, ni des détails techniques, ni de promesse sur la date de retour à la normale."
+          },
+          "nettoyage": "Rien à remettre en état : l'incident est fictif.",
+          "references": [
+            "cnil-violations",
+            "nis2",
+            "code-assurances"
+          ]
+        },
+        {
+          "id": "logivia-la-cellule-de-crise",
+          "type": "scenario",
+          "titre": "Logivia : trois décisions pour la cellule de crise",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Lundi 18 janvier. L'entrepôt tourne au papier, l'éradication est prévue pour mardi. Trois sujets arrivent en même temps sur la table de Bertrand Muller.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Une journaliste de la presse régionale appelle le standard : « On me dit que Logivia est victime d'un rançongiciel et que les données des salariés sont en ligne. Vous confirmez ? »",
+              "choix": [
+                {
+                  "texte": "Le standard la renvoie vers Paul Mercier, qui lit le communiqué validé : l'attaque, ce qui est fait, l'information des salariés, la plainte, et la prochaine communication",
+                  "points": 2,
+                  "retour": "Une seule voix, des faits établis, pas de spéculation : l'histoire racontée est la vôtre.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "« Aucun commentaire »",
+                  "points": 0,
+                  "retour": "L'article paraîtra quand même, avec la seule version de l'attaquant ou de salariés inquiets.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "« C'est un petit incident, aucune donnée n'a été volée »",
+                  "points": 0,
+                  "retour": "C'est faux : la confiance perdue ne se rattrape pas, et la CNIL lira l'article.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "L'attaquant écrit : il baisse sa demande de moitié si Logivia paie avant mercredi. Sophie Lambert note que ce serait moins cher que deux semaines d'arrêt. Que recommande la cellule ?",
+              "choix": [
+                {
+                  "texte": "Ne pas payer : les sauvegardes du 12 janvier sont intactes, payer ne retirerait pas l'attaquant ni ne garantirait la suppression des données ; informer l'assureur et les enquêteurs de ce contact",
+                  "points": 2,
+                  "retour": "C'est la recommandation des autorités, et Logivia a de quoi repartir sans l'attaquant.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Payer vite pour gagner du temps",
+                  "points": 0,
+                  "retour": "Il faudrait toujours éradiquer et reconstruire ; rien ne garantit la clé, ni la suppression des données ; et Logivia deviendrait une cible connue pour payer.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Négocier soi-même par courriel pour gagner du temps",
+                  "points": 0,
+                  "retour": "Une négociation improvisée, depuis une messagerie peut-être surveillée, sans l'avis de l'assureur, des enquêteurs ni d'un avocat, est risquée.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Karim demande de remettre en service le logiciel d'entrepôt dès ce soir, restauré sur l'ancien serveur, « juste pour la semaine », avant l'éradication de mardi.",
+              "choix": [
+                {
+                  "texte": "Refuser : attendre l'éradication et la reconstruction du serveur, et renforcer le mode dégradé une journée de plus (renforts, horaires élargis)",
+                  "points": 2,
+                  "retour": "Rallumer un serveur compromis avant l'éradication, c'est rouvrir une porte à l'attaquant, et risquer un second chiffrement.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Accepter, en surveillant de près",
+                  "points": 0,
+                  "retour": "Le serveur a été compromis par un administrateur du domaine, et l'annuaire n'est pas encore assaini : l'attaquant peut s'y reconnecter.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Accepter, en le laissant hors du domaine",
+                  "points": 1,
+                  "retour": "Mieux, mais l'ancien système n'est pas sûr. Un serveur reconstruit, avec les données restaurées et vérifiées, est la seule base saine.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : une communication maîtrisée, pas de rançon, pas de raccourci dangereux."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez les leçons sur la communication et l'éradication."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "fiches-i4",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Points de situation",
+              "verso": "À heures fixes, toujours dans le même ordre."
+            },
+            {
+              "recto": "Tableau de situation",
+              "verso": "Établi, supposé, activité, actions, délais, décisions attendues."
+            },
+            {
+              "recto": "CNIL",
+              "verso": "72 heures après la prise de connaissance ; compléter ensuite."
+            },
+            {
+              "recto": "NIS 2",
+              "verso": "Alerte précoce 24 h, notification 72 h, rapport final un mois."
+            },
+            {
+              "recto": "Plainte",
+              "verso": "Sous 72 heures pour être indemnisé par l'assurance (Code des assurances)."
+            },
+            {
+              "recto": "Personnes concernées",
+              "verso": "Informées si le risque est élevé : RIB, santé, identité."
+            },
+            {
+              "recto": "Communication",
+              "verso": "Salariés d'abord ; vrai, factuel, une seule voix, régulier."
+            },
+            {
+              "recto": "Rançon",
+              "verso": "Ne pas payer : cela ne retire pas l'attaquant et ne garantit rien."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i4",
+          "type": "quiz",
+          "titre": "Quiz du module 4",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quel délai pour notifier une violation de données personnelles à la CNIL ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "72 heures après en avoir pris connaissance"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un mois"
+                },
+                {
+                  "id": "c",
+                  "texte": "Après la fin de l'enquête"
+                },
+                {
+                  "id": "d",
+                  "texte": "24 heures"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On notifie ce qu'on sait, puis on complète.",
+              "references": [
+                "cnil-violations"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Selon NIS 2, quand une entité importante adresse-t-elle une alerte précoce pour un incident important ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Sous 24 heures"
+                },
+                {
+                  "id": "b",
+                  "texte": "Sous 72 heures"
+                },
+                {
+                  "id": "c",
+                  "texte": "Sous un mois"
+                },
+                {
+                  "id": "d",
+                  "texte": "Seulement si les données sont volées"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Puis notification sous 72 heures et rapport final sous un mois.",
+              "references": [
+                "nis2"
+              ]
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Le délai de 72 heures de la CNIL court à partir de la fin de l'enquête.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il court dès la prise de connaissance de la violation."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Des données sont chiffrées mais rien ne prouve encore leur vol. Est-ce une violation de données personnelles ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Oui, une violation de disponibilité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Non, tant que le vol n'est pas prouvé"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seulement si l'attaquant publie les données"
+                },
+                {
+                  "id": "d",
+                  "texte": "Seulement pour les données de santé"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La perte de disponibilité est une violation au sens du RGPD."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Pourquoi porter plainte dans les 72 heures ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Parce que c'est la condition de l'indemnisation par l'assurance des pertes liées à une cyberattaque"
+                },
+                {
+                  "id": "b",
+                  "texte": "Parce que la police ferme après"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour éviter de notifier la CNIL"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Article L12-10-1 du Code des assurances.",
+              "references": [
+                "code-assurances"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Quel public informer en premier ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les salariés"
+                },
+                {
+                  "id": "b",
+                  "texte": "La presse"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les concurrents"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'attaquant"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Premiers touchés, premiers interrogés : ils ont besoin de consignes."
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "Que faut-il éviter de dire en crise ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "« Aucune donnée n'a été volée » avant d'en être sûr"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une date de retour à la normale non vérifiée"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le montant de la rançon"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce qui est établi et la prochaine information"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "On dit ce qui est établi, et quand viendra la suite."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Des RIB et des pièces d'identité de salariés ont été volés. Faut-il les informer ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Oui : le risque est élevé, avec des conseils concrets"
+                },
+                {
+                  "id": "b",
+                  "texte": "Non, la CNIL s'en charge"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seulement s'ils le demandent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Non, cela créerait la panique"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "RGPD, article 34.",
+              "references": [
+                "cnil-violations"
+              ]
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Notifier l'ANSSI au titre de NIS 2 dispense de notifier la CNIL.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Les obligations se cumulent : chacune a son destinataire."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "À quoi sert un rythme fixe de points de situation ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À remettre de l'ordre et laisser travailler chacun entre deux points"
+                },
+                {
+                  "id": "b",
+                  "texte": "À occuper la direction"
+                },
+                {
+                  "id": "c",
+                  "texte": "À remplacer la main courante"
+                },
+                {
+                  "id": "d",
+                  "texte": "À informer la presse"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On ne réunit pas tout le monde à chaque nouvelle.",
+              "references": [
+                "anssi-crise"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i5-retablir-et-apprendre",
+      "titre": "Rétablir et apprendre",
+      "resume": "Redémarrer par priorités et de façon contrôlée, surveiller, ressaisir, prendre soin des équipes. Le retour d'expérience sans coupable et son plan d'actions. S'exercer : exercice sur table, simulation, exercice technique. Cas pratique : la réunion de retour d'expérience.",
+      "objectifs": [
+        "Organiser le rétablissement de l'activité par priorités",
+        "Mener un retour d'expérience sans chercher de coupable",
+        "Construire et suivre un plan d'actions",
+        "Organiser des exercices de crise"
+      ],
+      "dureeEstimeeMinutes": 53,
+      "activites": [
+        {
+          "id": "retablir-l-activite",
+          "type": "lecon",
+          "titre": "Rétablir l'activité",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Mardi 19 janvier au soir, l'éradication est faite. Il reste à tout remettre en marche, sans rouvrir la porte à l'attaquant ni s'épuiser.\n\n### Redémarrer par priorités\n\nOn ne rallume pas tout en même temps. L'ordre suit les **priorités métiers**, établies dans le plan de continuité par une analyse d'impact : pour chaque activité, la **[[DMIA]]** (durée maximale d'interruption admissible) et la perte de données maximale admissible.\n\n1. **Le socle** : réseau, annuaire assaini, sauvegardes reconstruites hors de l'annuaire, postes d'administration, EDR partout. Sans socle sain, tout le reste est fragile.\n2. **Les applications vitales** : à Logivia, la planification des tournées et le logiciel d'entrepôt, dont la DMIA est de deux jours.\n3. **Les fonctions importantes** : paie (l'échéance du mois approche), comptabilité, messagerie.\n4. **Le reste**, au fil des jours.\n\n### Redémarrer de façon contrôlée\n\nPour chaque application :\n\n- serveurs **reconstruits**, données **restaurées et vérifiées** (module 3) ;\n- un **test** par les métiers avant la mise en service : les données sont-elles complètes ? jusqu'à quelle date ? que faut-il ressaisir ?\n- les postes des utilisateurs reconstruits ou vérifiés, et le **mot de passe changé** à la première connexion ;\n- les accès des prestataires rouverts un par un, avec second facteur ;\n- Internet rouvert **progressivement**, flux par flux.\n\n### Surveiller\n\nL'attaquant connaît désormais Logivia et peut revenir : la surveillance est **renforcée** pendant plusieurs semaines, avec des alertes sur les indicateurs de l'enquête, sur toute création de compte à privilèges et sur toute connexion inhabituelle. Une chasse aux menaces une à deux semaines après la réouverture vérifie qu'aucune porte n'a été oubliée.\n\n### Ressaisir et rattraper\n\nEntre la dernière sauvegarde saine et l'incident, des données manquent ; pendant le mode dégradé, d'autres ont été notées sur papier. Les métiers organisent la ressaisie, et la comptabilité vérifie les écarts (factures, paiements). Cela prend souvent plus de temps que la reconstruction technique.\n\n### Prendre soin des équipes\n\nAprès deux semaines de crise, les équipes sont épuisées. Les récupérer, les remercier, et reconnaître le travail fait fait partie du rétablissement : l'épuisement fait partir des personnes clés dans les mois qui suivent."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Redémarrer par priorités : socle, applications vitales, fonctions importantes, le reste.\n- Reconstruire, restaurer, faire tester par les métiers, changer les mots de passe, rouvrir progressivement.\n- Surveillance renforcée et chasse aux menaces après la réouverture.\n- Ressaisie et rattrapage ; prendre soin des équipes."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-crise",
+                "anssi-rancongiciel"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "retour-d-experience",
+          "type": "lecon",
+          "titre": "Le retour d'expérience",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Pourquoi et quand\n\nLe **[[retour d'expérience]]** transforme une crise subie en progrès. On le mène **quelques semaines** après la crise : assez tard pour que les équipes aient récupéré, assez tôt pour que les souvenirs soient frais. La main courante en est la matière première.\n\n### Sans chercher de coupable\n\nUn retour d'expérience qui cherche un coupable n'apprend rien : chacun se protège, les erreurs se cachent, et la prochaine crise trouvera les mêmes failles. On cherche à comprendre **comment** l'organisation a permis l'incident et a réagi, pas **qui** a fauté. « Le correctif du VPN n'a pas été appliqué » appelle la question : pourquoi ? (pas d'inventaire des équipements exposés, pas de veille assignée, pas de fenêtre de maintenance pour le boîtier).\n\n### Les questions\n\n1. **Que s'est-il passé ?** La chronologie, côté attaquant et côté défense.\n2. **Qu'est-ce qui a bien marché ?** À garder et à généraliser.\n3. **Qu'est-ce qui a mal marché, ou manqué ?** Technique, organisation, décisions, communication.\n4. **Pourquoi ?** Les causes profondes, souvent organisationnelles.\n5. **Que change-t-on ?** Un plan d'actions.\n\n### Le plan d'actions\n\nChaque action a un **responsable**, une **échéance** et un **critère** de fin. Le comité de sécurité suit le plan jusqu'à son terme ; un retour d'expérience dont les actions restent dans un tiroir ne sert qu'à se rassurer.\n\nOn partage aussi ce qui peut l'être : indicateurs avec le CERT-FR ou le CSIRT régional, enseignements avec les pairs du secteur. D'autres éviteront la même attaque.\n\n### Mettre à jour la préparation\n\nLe cycle se referme : le retour d'expérience alimente la **préparation** (module 1). Fiches réflexes, annuaire de crise, cartographie, contrats, sauvegardes, règles de détection : tout ce qui a manqué est corrigé avant le prochain incident."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Ce que Logivia a appris",
+              "markdown": "**Bien** : l'annuaire de crise imprimé et la messagerie de secours ; la copie hors ligne du mardi ; le contrat signé avec le prestataire ; l'EDR qui a protégé le serveur de paie.\n\n**Mal** : le correctif du VPN, publié trois semaines avant, jamais appliqué ; le compte de service des sauvegardes administrateur du domaine, écart connu depuis un an ; aucune alerte sur la balise active pendant neuf jours ; la ressaisie des commandes, non prévue, qui a pris deux semaines."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Quelques semaines après la crise, à partir de la main courante.\n- Sans chercher de coupable : comprendre comment l'organisation a permis l'incident.\n- Bien, mal, pourquoi, que change-t-on : un plan d'actions avec responsable, échéance et critère, suivi jusqu'au bout.\n- Partager ce qui peut l'être, et mettre à jour la préparation."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "nist-800-61",
+                "anssi-crise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "s-exercer",
+          "type": "lecon",
+          "titre": "S'exercer avant la prochaine fois",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Une organisation qui ne s'est jamais exercée découvre ses failles pendant la crise. Un exercice les révèle à moindre coût.\n\n### Les formats\n\n| Format | Principe | Pour qui |\n|---|---|---|\n| **[[Exercice sur table]]** | On déroule un scénario autour d'une table ; un animateur apporte les événements, les participants disent ce qu'ils feraient | Direction, cellule de crise ; deux à trois heures |\n| **Exercice de simulation** | La cellule de crise travaille comme pour de vrai, dans ses locaux, avec ses outils ; les événements arrivent par téléphone et courriel, joués par une équipe d'animation | Cellules décisionnelle et opérationnelle ; une demi-journée à une journée |\n| **Exercice technique** | On restaure réellement une application depuis la copie hors ligne, on bascule sur le site de secours, on reconstruit un contrôleur de domaine | Équipes techniques |\n\n### Bien préparer un exercice\n\n- **Des objectifs** précis : vérifier que l'annuaire de crise fonctionne, que la cellule tient ses délais de notification, que la restauration du WMS tient en deux jours.\n- **Un scénario réaliste**, tiré des menaces du secteur et de l'analyse des risques, avec des événements (les « stimuli ») qui obligent à décider : une journaliste appelle, l'attaquant publie un échantillon, l'assureur demande la chronologie.\n- **Des observateurs** qui notent ce qui se passe, sans intervenir.\n- **Un retour à chaud**, puis un **retour d'expérience** et un plan d'actions, comme pour une vraie crise.\n\n### Le rythme\n\nUn exercice sur table par an au moins avec la direction, un exercice technique de restauration par an pour chaque application vitale, et un exercice de simulation tous les deux à trois ans. L'ANSSI publie un guide complet pour organiser un exercice de gestion de crise cyber."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Exercice sur table, simulation, exercice technique : trois formats complémentaires.\n- Des objectifs précis, un scénario réaliste avec des stimuli, des observateurs, un retour d'expérience.\n- Au moins un exercice sur table par an avec la direction, et une restauration réelle par an."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-exercice"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "remettre-en-route",
+          "type": "ordre",
+          "titre": "Remettre Logivia en route",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Remettez dans l'ordre la remise en route du système d'information de Logivia après l'éradication.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Vérifier que les contrôleurs de domaine assainis répliquent et que krbtgt a été réinitialisé deux fois"
+            },
+            {
+              "id": "e2",
+              "texte": "Remettre en service les sauvegardes, reconstruites hors de l'annuaire de production"
+            },
+            {
+              "id": "e3",
+              "texte": "Reconstruire le logiciel d'entrepôt et la planification des tournées, et restaurer leurs données"
+            },
+            {
+              "id": "e4",
+              "texte": "Faire tester les deux applications par Karim et son équipe avant la mise en service"
+            },
+            {
+              "id": "e5",
+              "texte": "Rouvrir les postes des quais, avec changement de mot de passe à la première connexion"
+            },
+            {
+              "id": "e6",
+              "texte": "Rouvrir Internet flux par flux et lancer la chasse aux menaces une semaine plus tard"
+            }
+          ],
+          "explication": "Le socle d'abord, puis les applications vitales testées par les métiers, puis les utilisateurs, et enfin l'ouverture vers l'extérieur sous surveillance."
+        },
+        {
+          "id": "logivia-le-retour-d-experience",
+          "type": "scenario",
+          "titre": "Logivia : la réunion de retour d'expérience",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Mi-février. Nadia anime le retour d'expérience avec les deux cellules de crise et le prestataire. La réunion peut tourner court ; vous l'aidez à la mener.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Dès le début, un membre du comité lance : « Le vrai problème, c'est Julien : c'était à lui d'appliquer le correctif du VPN. » Julien se tait. Que fait Nadia ?",
+              "choix": [
+                {
+                  "texte": "Elle recadre : on cherche à comprendre pourquoi le correctif n'a pas été appliqué (pas d'inventaire des équipements exposés, pas de veille assignée, pas de fenêtre de maintenance), pas un coupable",
+                  "points": 2,
+                  "retour": "Le correctif manqué est le symptôme d'une organisation ; désigner un coupable aurait fait taire tout le monde et laissé la cause en place.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Elle note « Julien : faute » dans le compte rendu",
+                  "points": 0,
+                  "retour": "Plus personne ne dira rien de ses erreurs, et la prochaine faille restera cachée.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Elle passe au point suivant sans rien dire",
+                  "points": 0,
+                  "retour": "Le silence vaut approbation : la réunion devient un tribunal.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "La liste des améliorations atteint 34 points. Comment la transformer en plan d'actions ?",
+              "choix": [
+                {
+                  "texte": "Retenir une dizaine d'actions prioritaires, chacune avec un responsable, une échéance et un critère de fin, suivies par le comité de sécurité ; les autres vont au plan de l'année suivante",
+                  "points": 2,
+                  "retour": "Un plan tenable, suivi, qui traite d'abord les causes de l'incident.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Tout lancer en même temps, avec Nadia comme responsable de tout",
+                  "points": 0,
+                  "retour": "Rien n'aboutira, et Nadia s'épuisera.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Envoyer la liste par courriel à tous et laisser chacun s'organiser",
+                  "points": 0,
+                  "retour": "Sans responsable ni échéance, une liste reste une liste.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Bertrand demande : « Comment saurons-nous, l'an prochain, que nous sommes vraiment mieux préparés ? »",
+              "choix": [
+                {
+                  "texte": "Par un exercice : une simulation de crise à l'automne avec la direction, et une restauration réelle du logiciel d'entrepôt depuis la copie hors ligne, chronométrée",
+                  "points": 2,
+                  "retour": "Un exercice vérifie ce que les plans promettent, avant la prochaine attaque.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Par le nombre d'actions terminées du plan",
+                  "points": 1,
+                  "retour": "Utile, mais une action terminée ne prouve pas que l'organisation réagira mieux. Un exercice le montre.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Par une attestation du prestataire",
+                  "points": 0,
+                  "retour": "Une attestation ne remplace pas l'épreuve des faits.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : un retour d'expérience sans coupable, un plan tenable, et des exercices pour le vérifier."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez les leçons sur le retour d'expérience et les exercices."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "et-maintenant",
+          "type": "lecon",
+          "titre": "Et maintenant : la fin du cursus",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vous terminez la dernière formation du cursus Cybersécurité. Vous savez maintenant préparer la réponse aux incidents, qualifier et confiner, préserver les preuves, enquêter et éradiquer, piloter une crise, tenir les délais de notification, communiquer, rétablir l'activité, apprendre et vous exercer.\n\nLe cursus a suivi Logivia du socle à la crise : les principes, les réseaux, les systèmes, les identités, la gouvernance, la cryptographie, les applications, le cloud, la détection, et enfin la réponse. Chaque formation reste disponible pour y revenir quand votre travail le demande.\n\nLogivia continue : le VPN a un second facteur et des correctifs suivis, le compte des sauvegardes n'est plus administrateur du domaine, les sauvegardes vivent hors de l'annuaire, et un exercice de crise est prévu à l'automne."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Trois vérifications à faire cette semaine",
+              "markdown": "1. Retrouver l'annuaire de crise de votre organisation, et vérifier qu'il existe sur papier, avec des numéros joignables hors de l'entreprise.\n2. Demander quand la dernière restauration réelle de votre application la plus importante a été exercée, et combien de temps elle a pris.\n3. Vérifier que vous savez qui, dans votre organisation, notifie la CNIL et, le cas échéant, l'ANSSI."
+            }
+          ]
+        },
+        {
+          "id": "fiches-i5",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Ordre de redémarrage",
+              "verso": "Socle, applications vitales, fonctions importantes, le reste."
+            },
+            {
+              "recto": "DMIA",
+              "verso": "Durée maximale d'interruption admissible d'une activité."
+            },
+            {
+              "recto": "Redémarrage contrôlé",
+              "verso": "Reconstruire, restaurer, tester par les métiers, changer les mots de passe."
+            },
+            {
+              "recto": "Après la réouverture",
+              "verso": "Surveillance renforcée et chasse aux menaces."
+            },
+            {
+              "recto": "Retour d'expérience",
+              "verso": "Quelques semaines après, sans coupable, à partir de la main courante."
+            },
+            {
+              "recto": "Plan d'actions",
+              "verso": "Responsable, échéance, critère de fin, suivi par le comité."
+            },
+            {
+              "recto": "Exercice sur table",
+              "verso": "Scénario déroulé autour d'une table avec la direction."
+            },
+            {
+              "recto": "Rythme des exercices",
+              "verso": "Sur table chaque année, restauration réelle chaque année, simulation tous les deux à trois ans."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i5",
+          "type": "quiz",
+          "titre": "Quiz du module 5",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Que remet-on en service en premier après l'éradication ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le socle : réseau, annuaire assaini, sauvegardes, postes d'administration"
+                },
+                {
+                  "id": "b",
+                  "texte": "La messagerie"
+                },
+                {
+                  "id": "c",
+                  "texte": "Tous les postes en même temps"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le site internet vitrine"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans socle sain, tout le reste est fragile."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Que désigne la DMIA ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La durée maximale d'interruption admissible d'une activité"
+                },
+                {
+                  "id": "b",
+                  "texte": "La durée de conservation des journaux"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le délai de notification à la CNIL"
+                },
+                {
+                  "id": "d",
+                  "texte": "La durée de vie d'un ticket Kerberos"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle fixe les priorités de redémarrage."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Une application restaurée peut être mise en service sans test par les métiers.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Les métiers vérifient que les données sont complètes et ce qu'il faut ressaisir."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Pourquoi renforcer la surveillance après la réouverture ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Parce que l'attaquant connaît l'organisation et peut revenir par une porte oubliée"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour justifier le budget"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que la loi l'impose"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une chasse aux menaces une à deux semaines après vérifie aussi l'éradication."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Quand mener le retour d'expérience ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Quelques semaines après la crise, quand les équipes ont récupéré"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pendant la crise"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un an après"
+                },
+                {
+                  "id": "d",
+                  "texte": "Jamais, pour ne pas raviver de mauvais souvenirs"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les souvenirs sont encore frais, la main courante est la matière première.",
+              "references": [
+                "nist-800-61"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Un retour d'expérience désigne un coupable. Quel est le risque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Chacun se protège, les erreurs se cachent et les causes restent en place"
+                },
+                {
+                  "id": "b",
+                  "texte": "Aucun"
+                },
+                {
+                  "id": "c",
+                  "texte": "La réunion dure moins longtemps"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'assureur refuse de payer"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On cherche comment l'organisation a permis l'incident."
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "Que doit avoir chaque action du plan issu du retour d'expérience ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un responsable"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une échéance"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un critère de fin"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le nom de la personne qui a commis l'erreur"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Et un suivi par le comité de sécurité jusqu'au terme."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'un exercice sur table ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un scénario déroulé autour d'une table, où les participants disent ce qu'ils feraient"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une restauration réelle de serveur"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un test d'intrusion"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une formation en ligne"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Idéal pour entraîner la direction en deux à trois heures.",
+              "references": [
+                "anssi-exercice"
+              ]
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Le retour d'expérience doit alimenter la préparation du prochain incident.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Le cycle se referme : fiches réflexes, annuaire, contrats, sauvegardes, détection."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Comment vérifier qu'une organisation est mieux préparée qu'avant la crise ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Par un exercice qui met les plans à l'épreuve"
+                },
+                {
+                  "id": "b",
+                  "texte": "Par le nombre de pages des procédures"
+                },
+                {
+                  "id": "c",
+                  "texte": "Par l'achat de nouveaux outils"
+                },
+                {
+                  "id": "d",
+                  "texte": "Par une attestation du prestataire"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un exercice vérifie ce que les plans promettent.",
+              "references": [
+                "anssi-exercice"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

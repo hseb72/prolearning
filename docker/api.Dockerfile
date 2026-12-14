@@ -41,6 +41,7 @@ COPY --chown=node:node docs/format/formation.schema.json /app/docs/format/format
 # démarrage si la base démo est vide et à chaque réinitialisation.
 COPY --chown=node:node fixtures/demo /app/fixtures/demo
 COPY --chown=node:node fixtures/formations /app/fixtures/formations
+COPY --chown=node:node fixtures/cursus /app/fixtures/cursus
 
 # Compte non privilégié de l'image de base (uid 1000), déclaré en NUMÉRIQUE.
 # Le securityContext `restricted` du chart platform-patterns rend `runAsNonRoot:

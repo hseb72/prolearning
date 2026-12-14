@@ -289,5 +289,5 @@ export async function formationOptions(db: pg.Pool): Promise<FormationOption[]> 
      JOIN pl_formation_versions v ON v.formation_id = f.id AND v.version = f.current_version
      ORDER BY v.titre`,
   );
-  return res.rows;
+  return res.rows.sort((a, b) => a.titre.localeCompare(b.titre, 'fr'));
 }

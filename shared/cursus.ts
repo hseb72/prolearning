@@ -87,6 +87,62 @@ export interface CursusCard {
   disponibles: number;
 }
 
+/**
+ * Fichier d'échange d'un cursus (`.cursus.json`, voir docs/format/format-cursus.md) : la
+ * définition sans l'état de publication, propre à chaque espace.
+ */
+export const CURSUS_FILE_FORMAT = '3s-cursus';
+export const CURSUS_FILE_VERSION = '1.0';
+/** Taille maximale d'un fichier de cursus. */
+export const MAX_CURSUS_FILE_BYTES = 1_000_000;
+
+export interface CursusFile {
+  format: typeof CURSUS_FILE_FORMAT;
+  formatVersion: typeof CURSUS_FILE_VERSION;
+  id: string;
+  titre: string;
+  resume: string;
+  public: string;
+  etapes: CursusStepInput[];
+}
+
+export function toCursusFile(def: CursusDefinition): CursusFile {
+  return {
+    format: CURSUS_FILE_FORMAT,
+    formatVersion: CURSUS_FILE_VERSION,
+    id: def.id,
+    titre: def.titre,
+    resume: def.resume,
+    public: def.public,
+    etapes: def.etapes.map((s) => ({
+      formation: s.formation,
+      titre: s.titre,
+      resume: s.resume,
+      prerequis: [...s.prerequis],
+    })),
+  };
+}
+
+/** Import d'un fichier de cursus : vérification (appliquer = false), puis application. */
+export interface CursusImportRequest {
+  contenu: string;
+  appliquer: boolean;
+}
+
+export interface CursusImportReport {
+  applied: boolean;
+  /** Erreurs, en français ; l'import est refusé tant qu'il y en a. */
+  problemes: string[];
+  /** Le cursus lu, s'il a pu l'être. */
+  cursus: { id: string; titre: string; etapes: number } | null;
+  /** Le cursus de même identifiant déjà présent dans l'espace, qu'un import remplacerait. */
+  remplace: { titre: string; publie: boolean } | null;
+  /** Titres des formations citées pas encore publiées dans l'espace (« bientôt disponible »). */
+  aVenir: string[];
+  /** État de publication après l'import : brouillon s'il est nouveau, inchangé sinon. */
+  publie: boolean;
+}
+
 /** Contrôles de cohérence d'un cursus, en français ; vide si tout va bien. */
 export function cursusProblems(etapes: readonly CursusStepInput[]): string[] {
   const problems: string[] = [];

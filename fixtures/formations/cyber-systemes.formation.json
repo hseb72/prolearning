@@ -1,0 +1,2943 @@
+{
+  "format": "3s-formation",
+  "formatVersion": "1.1",
+  "id": "cyber-systemes",
+  "version": "1.0.0",
+  "langue": "fr",
+  "titre": "Durcir les systèmes (Linux, Windows)",
+  "sousTitre": "Cursus Cybersécurité, étape 2",
+  "theme": "Cybersécurité",
+  "resume": "Réduire la surface d'attaque d'un poste ou d'un serveur : comptes, services, mises à jour, journaux. Cinq modules pour comprendre ce que veut dire durcir et sur quels référentiels s'appuyer, tenir les comptes et les droits au plus juste sous Linux et Windows, désactiver ce qui ne sert pas et durcir l'administration à distance, gérer les correctifs et journaliser ce qui compte, puis tenir le tout dans la durée. Quatre travaux pratiques sans installation : l'état des lieux de son poste, la revue des droits d'un serveur, la configuration d'un serveur SSH, la lecture des journaux de deux serveurs attaqués. Le fil rouge : Logivia, le transporteur fictif du cursus, qui durcit ses serveurs et ses postes.",
+  "public": "Équipes techniques (développement, exploitation, architecture) et référents sécurité qui installent, administrent ou font administrer des postes et des serveurs",
+  "prerequis": "La formation « Fondamentaux de la cybersécurité » est conseillée ; « Réseaux et protocoles, vus par la sécurité » est utile pour le module 3. Savoir ouvrir un terminal suffit. Pour les travaux pratiques : un terminal (PowerShell sous Windows, Terminal sous macOS ou Linux), sans droits d'administrateur, et un éditeur de texte.",
+  "objectifs": [
+    "Expliquer ce qu'est le durcissement, choisir un référentiel et documenter les écarts",
+    "Vérifier sur un poste la version, les mises à jour, le pare-feu, le chiffrement et les droits",
+    "Appliquer le moindre privilège aux comptes de personnes, d'administration et de service, sous Linux et Windows",
+    "Relire des règles sudo et des droits de fichiers, et repérer les chemins d'élévation de privilèges",
+    "Désactiver les services et protocoles inutiles, durcir SSH et RDP, limiter ce qui s'exécute",
+    "Organiser la gestion des correctifs et la journalisation, et lire des journaux d'authentification",
+    "Tenir le durcissement dans la durée : configuration écrite, contrôle de conformité, mesures compensatoires"
+  ],
+  "dureeEstimeeMinutes": 285,
+  "niveau": "intermediaire",
+  "motsCles": [
+    "cybersécurité",
+    "durcissement",
+    "Linux",
+    "Windows",
+    "Active Directory",
+    "sudo",
+    "LAPS",
+    "SSH",
+    "correctifs",
+    "journalisation",
+    "conformité",
+    "Ansible"
+  ],
+  "auteurs": [
+    {
+      "nom": "3S - Pro Learning",
+      "role": "Conception pédagogique"
+    }
+  ],
+  "dateRevision": "2026-12-11",
+  "prochaineRevision": "2027-06-11",
+  "droits": "Formation interne 3S - Pro Learning, rédigée avec ses propres mots à partir des publications officielles (ANSSI, Microsoft, CIS, OpenSSH) citées en référence. Logivia, ses salariés, ses serveurs, ses journaux et les incidents décrits sont fictifs ; les exemples utilisent les plages d'adresses privées et de documentation. Les noms de systèmes, de produits et d'organismes cités appartiennent à leurs détenteurs.",
+  "progression": {
+    "deblocage": "sequentiel",
+    "seuilReussite": 0.75
+  },
+  "references": [
+    {
+      "id": "anssi-linux",
+      "titre": "Recommandations de sécurité relatives à un système GNU/Linux",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-de-securite-relatives-un-systeme-gnulinux",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Configuration et durcissement de Linux, mesure par mesure, en quatre niveaux.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-ad",
+      "titre": "Recommandations de sécurité relatives à Active Directory",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-de-securite-relatives-active-directory",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Administration en tiers, comptes à privilèges, désactivation des protocoles anciens.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-hygiene",
+      "titre": "Guide d'hygiène informatique",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Les 42 mesures de base, dont l'inventaire, les mises à jour et l'administration.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cis-benchmarks",
+      "titre": "CIS Benchmarks",
+      "source": "Center for Internet Security",
+      "url": "https://www.cisecurity.org/cis-benchmarks",
+      "type": "officiel",
+      "acces": "inscription",
+      "langue": "en",
+      "note": "Guides de configuration par système et par logiciel ; PDF gratuits après inscription.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "ms-baselines",
+      "titre": "Bases de référence de sécurité Windows",
+      "source": "Microsoft",
+      "url": "https://learn.microsoft.com/fr-fr/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Les bases de sécurité de Microsoft et le Security Compliance Toolkit.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "ms-lifecycle",
+      "titre": "Cycle de vie des produits Microsoft",
+      "source": "Microsoft",
+      "url": "https://learn.microsoft.com/fr-fr/lifecycle/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Dates de fin de support de Windows, Windows Server et des autres produits.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "ms-laps",
+      "titre": "Vue d'ensemble de Windows LAPS",
+      "source": "Microsoft",
+      "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/laps/laps-overview",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Gestion des mots de passe d'administrateur local, intégrée à Windows.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "gtfobins",
+      "titre": "GTFOBins",
+      "source": "Projet GTFOBins",
+      "url": "https://gtfobins.github.io/",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Recensement communautaire des commandes Unix qui permettent de sortir de restrictions, dont sudo.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-openssh",
+      "titre": "Recommandations pour un usage sécurisé d'OpenSSH",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/usage-securise-dopenssh",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Algorithmes, authentification par clé, configuration du client et du serveur.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "sshd-config",
+      "titre": "sshd_config(5)",
+      "source": "OpenBSD (projet OpenSSH)",
+      "url": "https://man.openbsd.org/sshd_config",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Page de manuel de la configuration du serveur SSH : chaque directive et sa valeur par défaut.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-cert-fr",
+      "titre": "CERT-FR : alertes, avis et menaces",
+      "source": "ANSSI (CERT-FR)",
+      "url": "https://www.cert.ssi.gouv.fr/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Avis sur les vulnérabilités et alertes en cas d'exploitation active.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cisa-kev",
+      "titre": "Known Exploited Vulnerabilities Catalog",
+      "source": "CISA",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Liste des vulnérabilités dont l'exploitation est avérée.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-journalisation",
+      "titre": "Recommandations de sécurité pour la mise en œuvre d'un système de journalisation",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-de-securite-pour-la-mise-en-oeuvre-dun-systeme-de-journalisation",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Collecte, horodatage, centralisation, protection et conservation des journaux.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "ms-events",
+      "titre": "Annexe L : événements à surveiller",
+      "source": "Microsoft",
+      "url": "https://learn.microsoft.com/fr-fr/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Liste des événements de sécurité Windows à surveiller, avec leur criticité.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "complianceascode",
+      "titre": "ComplianceAsCode",
+      "source": "Projet ComplianceAsCode",
+      "url": "https://github.com/ComplianceAsCode/content",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Profils de conformité (dont ANSSI BP-028 et CIS) pour OpenSCAP et Ansible.",
+      "consulteLe": "2026-12-11"
+    }
+  ],
+  "glossaire": [
+    {
+      "terme": "Collecteur de journaux",
+      "definition": "Serveur qui reçoit au fil de l'eau les journaux des autres machines et les conserve hors de portée d'un attaquant.",
+      "references": [
+        "anssi-journalisation"
+      ]
+    },
+    {
+      "terme": "Compte de service",
+      "definition": "Compte utilisé par un logiciel, jamais par une personne ; il ne doit pas pouvoir ouvrir de session interactive."
+    },
+    {
+      "terme": "Contrôle d'accès obligatoire",
+      "definition": "Mécanisme du système (SELinux, AppArmor) qui confine chaque programme à ce que sa politique autorise, même s'il tourne en root."
+    },
+    {
+      "terme": "Dérive de configuration",
+      "definition": "Écart qui se creuse, faute de contrôle, entre la configuration prévue d'un système et sa configuration réelle."
+    },
+    {
+      "terme": "Durcissement",
+      "definition": "Configuration d'un système pour qu'il ne fasse que ce qu'on attend de lui, avec le moins de droits possible, et qu'il laisse des traces."
+    },
+    {
+      "terme": "Élévation de privilèges",
+      "definition": "Passage d'un compte aux droits limités à des droits plus élevés (administrateur, root), de façon prévue (sudo) ou par une faille."
+    },
+    {
+      "terme": "Fin de support",
+      "definition": "Date après laquelle l'éditeur ne publie plus de correctifs de sécurité pour une version de son produit.",
+      "references": [
+        "ms-lifecycle"
+      ]
+    },
+    {
+      "terme": "Image de référence",
+      "definition": "Système installé au minimum, durci et à jour, à partir duquel on crée chaque nouvelle machine."
+    },
+    {
+      "terme": "LAPS",
+      "definition": "Local Administrator Password Solution : mécanisme de Windows qui donne à chaque machine un mot de passe d'administrateur local unique, aléatoire et changé régulièrement.",
+      "references": [
+        "ms-laps"
+      ]
+    },
+    {
+      "terme": "Liste d'autorisation",
+      "definition": "Mécanisme qui n'autorise à s'exécuter que les programmes explicitement approuvés (AppLocker, App Control for Business)."
+    },
+    {
+      "terme": "Mesure compensatoire",
+      "definition": "Mesure qui réduit un risque quand la mesure normale ne peut pas être appliquée (par exemple isoler un système qu'on ne peut pas mettre à jour)."
+    },
+    {
+      "terme": "Modèle en tiers",
+      "definition": "Organisation de l'administration en niveaux de confiance (annuaire, serveurs, postes), sans jamais administrer un niveau depuis un niveau moins sûr.",
+      "references": [
+        "anssi-ad"
+      ]
+    },
+    {
+      "terme": "Moindre privilège",
+      "definition": "Principe selon lequel chaque compte et chaque programme n'a que les droits nécessaires, et seulement le temps nécessaire."
+    },
+    {
+      "terme": "Référentiel de durcissement",
+      "definition": "Liste publiée de réglages de sécurité pour un système ou un logiciel, classés par niveau (ANSSI, CIS Benchmarks, bases de sécurité Microsoft).",
+      "references": [
+        "anssi-linux",
+        "cis-benchmarks",
+        "ms-baselines"
+      ]
+    },
+    {
+      "terme": "Setuid",
+      "definition": "Droit d'un fichier exécutable Linux qui le fait s'exécuter avec les droits de son propriétaire, quel que soit l'utilisateur qui le lance."
+    },
+    {
+      "terme": "Stratégie de groupe",
+      "definition": "Ensemble de réglages Windows défini dans l'annuaire et appliqué automatiquement aux machines et aux comptes visés (GPO)."
+    },
+    {
+      "terme": "sudo",
+      "definition": "Commande Linux qui permet à un utilisateur autorisé de lancer une commande avec les droits d'un autre compte, le plus souvent root, et qui la journalise."
+    },
+    {
+      "terme": "Surface d'attaque",
+      "definition": "Ensemble de ce qu'un attaquant peut toucher sur un système : services à l'écoute, comptes, logiciels, droits, réglages."
+    },
+    {
+      "terme": "UAC",
+      "definition": "Contrôle de compte d'utilisateur : fait travailler un administrateur Windows avec des droits ordinaires et demande une confirmation pour élever."
+    }
+  ],
+  "modules": [
+    {
+      "id": "s1-reduire-la-surface",
+      "titre": "Réduire la surface d'attaque",
+      "resume": "Ce que veut dire durcir un système, les cinq principes (minimum installé, moindre privilège, à jour, tracé, reproductible), les référentiels sur lesquels s'appuyer (ANSSI, CIS, Microsoft) et la gestion des écarts. Pourquoi l'inventaire vient d'abord, et ce que signifie une fin de support. TP : faire l'état des lieux de son propre poste.",
+      "objectifs": [
+        "Expliquer ce qu'est le durcissement et ce qui compose la surface d'attaque d'un système",
+        "Citer les cinq principes du durcissement",
+        "Choisir un référentiel et documenter un écart",
+        "Expliquer les conséquences d'une fin de support",
+        "Vérifier sur son poste la version, les mises à jour, le pare-feu, le chiffrement et ses droits"
+      ],
+      "dureeEstimeeMinutes": 63,
+      "activites": [
+        {
+          "id": "durcir-c-est-quoi",
+          "type": "lecon",
+          "titre": "Durcir un système : réduire ce qu'on peut attaquer",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Logivia, troisième chantier",
+              "markdown": "Vous retrouvez **Logivia**, le transporteur fictif du cursus. Le réseau est maintenant découpé en zones (formation « Réseaux et protocoles, vus par la sécurité »). Nadia Benali, la responsable de la sécurité, passe aux **machines** elles-mêmes : serveurs, postes de travail, terminaux de l'entrepôt.\n\n- **Julien Roche**, administrateur systèmes et réseaux, gère une trentaine de serveurs Linux et Windows, installés au fil des années par des personnes différentes.\n- **Hugo Perrin**, alternant dans l'équipe, l'aide à faire l'inventaire et à écrire les configurations.\n- **Léa Fontaine**, développeuse du portail de suivi des colis, administre elle-même deux serveurs Linux de test.\n- **Karim Haddad**, chef d'équipe à l'entrepôt de Mâcon, a un vieux poste Windows qui pilote une imprimante d'étiquettes."
+            },
+            {
+              "type": "texte",
+              "markdown": "Hugo découvre l'inventaire de Julien : un serveur de fichiers qui fait aussi serveur d'impression et serveur FTP « depuis toujours », un serveur web avec un compte `admin` au mot de passe d'origine, des postes où chacun est administrateur, des journaux qui ne sont gardés que trois jours. Rien de tout cela n'est une faille spectaculaire. Mis bout à bout, c'est exactement ce qu'un attaquant cherche.\n\n### Le durcissement\n\nUn système installé « par défaut » est conçu pour **fonctionner partout et tout de suite** : beaucoup de services démarrés, des réglages permissifs, des comptes d'exemple. Le **[[durcissement]]** consiste à le reconfigurer pour qu'il ne fasse **que ce qu'on attend de lui**, avec le moins de droits possible, et qu'il **laisse des traces** de ce qui s'y passe.\n\nOn parle de réduire la **[[surface d'attaque]]** : l'ensemble de ce qu'un attaquant peut toucher. Chaque service à l'écoute, chaque compte, chaque logiciel installé, chaque droit accordé en fait partie.\n\n### Cinq principes\n\n1. **Le minimum installé.** Ce qui n'est pas installé n'a pas de faille et n'a pas besoin d'être mis à jour. Un serveur a **un rôle**, pas cinq.\n2. **Le [[moindre privilège]].** Chaque compte, chaque service n'a que les droits nécessaires. Pas d'administration au quotidien avec un compte d'administrateur.\n3. **À jour.** Le système et les logiciels reçoivent leurs correctifs, et on ne garde pas un système qui n'en reçoit plus.\n4. **Tracé.** Les actions importantes (connexions, élévations de privilèges, créations de comptes et de services) sont journalisées, et les journaux sont gardés hors de portée de l'attaquant.\n5. **Reproductible.** La configuration est **écrite** et **appliquée automatiquement**, pour qu'un nouveau serveur soit durci comme les autres et qu'un réglage modifié à la main se voie.\n\n**Schéma : ce qui fait la surface d'attaque d'un serveur.**\n\n```text\n\n ┌─ Serveur ───────────────┐\n │ services à l'écoute     │\n │   ◀ par le réseau       │\n │ comptes, mots de passe  │\n │   ◀ vol d'identifiants  │\n │ logiciels installés     │\n │   ◀ failles             │\n │ droits sur les fichiers │\n │   ◀ élévation de droits │\n │ réglages par défaut     │\n │   ◀ erreurs, oublis     │\n └─────────────────────────┘\n```\n\nLe durcissement n'est **pas** un produit à acheter, ni une opération qu'on fait une fois. C'est une configuration de référence qu'on applique, qu'on vérifie et qu'on fait évoluer."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Durcir, c'est configurer un système pour qu'il ne fasse que ce qu'on attend de lui, avec le moins de droits possible, et qu'il laisse des traces.\n- La surface d'attaque, c'est tout ce qu'on peut toucher : services, comptes, logiciels, droits, réglages.\n- Cinq principes : minimum installé, moindre privilège, à jour, tracé, reproductible."
+            }
+          ]
+        },
+        {
+          "id": "referentiels",
+          "type": "lecon",
+          "titre": "S'appuyer sur un référentiel plutôt que partir de zéro",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Julien voulait écrire sa propre liste de réglages. Nadia l'en dissuade : des organismes publient des **référentiels de durcissement**, relus par des centaines de spécialistes, tenus à jour pour chaque version des systèmes. Le travail de l'équipe consiste à **choisir** un [[référentiel de durcissement]], à l'**adapter** au contexte et à **documenter les écarts**.\n\n### Les principaux référentiels\n\n| Référentiel | Éditeur | Ce qu'il couvre |\n|---|---|---|\n| Recommandations de configuration d'un système GNU/Linux | ANSSI | Linux, par niveaux (minimal, intermédiaire, renforcé, élevé) |\n| Recommandations relatives à Active Directory | ANSSI | L'annuaire Windows, l'administration, les comptes à privilèges |\n| Guide d'hygiène informatique | ANSSI | Les 42 mesures de base, tous systèmes |\n| CIS Benchmarks | Center for Internet Security | Un guide par système et par logiciel, en deux niveaux |\n| Bases de sécurité (*security baselines*) | Microsoft | Windows, Windows Server, Edge, Microsoft 365, prêtes à importer en stratégies de groupe |\n\nLes référentiels **classent** leurs mesures par niveau : un premier niveau qui s'applique partout sans gêner l'usage, puis des niveaux plus stricts pour les systèmes sensibles. Logivia vise le niveau de base partout, et un niveau renforcé pour l'annuaire, les serveurs de paie et les sauvegardes.\n\n### Adapter, et tracer les écarts\n\nUn référentiel ne connaît pas vos contraintes. Certaines mesures casseront une application ancienne, d'autres n'ont pas de sens chez vous. Chaque mesure non appliquée devient un **écart documenté** : quelle mesure, pourquoi, quel risque, quelle **[[mesure compensatoire]]**, qui l'a accepté, jusqu'à quand.\n\n| Mesure | Écart | Raison | Compensation | Validé par | Jusqu'au |\n|---|---|---|---|---|---|\n| Désactiver SMB v1 | Gardé sur le poste de l'imprimante d'étiquettes | Pilote de l'imprimante | Poste isolé dans sa zone, un seul flux autorisé | Nadia Benali | 31/03/2027 |\n\nUn écart sans date de fin finit par devenir la règle, comme les règles de pare-feu « temporaires » de la formation précédente."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Chez Logivia : le premier serveur durci",
+              "markdown": "Hugo applique le niveau de base du référentiel Linux à un nouveau serveur de test. Une mesure casse l'application de Léa, qui déposait et lançait des scripts dans `/tmp`, où l'exécution est désormais interdite. Plutôt que d'abandonner la mesure, Léa change le dossier de son application. Une autre mesure reste en écart, documentée, le temps de migrer un ancien outil de supervision."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- On part d'un référentiel reconnu (ANSSI, CIS, Microsoft), on ne réinvente pas.\n- Les mesures sont classées par niveau : un socle pour tous, des niveaux renforcés pour les systèmes sensibles.\n- Toute mesure non appliquée est un **écart documenté**, avec une compensation, un responsable et une date de fin."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Où trouver ces référentiels",
+              "markdown": "L'ANSSI publie gratuitement ses recommandations, en français, sur son site. Le guide de configuration de GNU/Linux décrit chaque mesure avec son niveau et sa justification. Les recommandations relatives à Active Directory sont complétées par un outil de contrôle, ORADAD, et par des points de contrôle publiés pour les auditeurs.\n\nLes **CIS Benchmarks** sont gratuits au format PDF après inscription ; les outils qui vérifient automatiquement leur application sont réservés aux membres. Il existe un benchmark par système (Ubuntu, Red Hat, Windows 11, Windows Server…) et pour de nombreux logiciels (navigateurs, bases de données, Kubernetes).\n\nMicrosoft publie ses **bases de sécurité** dans le *Security Compliance Toolkit* : des modèles de stratégies de groupe à importer, avec un outil de comparaison (*Policy Analyzer*).",
+              "references": [
+                "anssi-linux",
+                "anssi-ad",
+                "cis-benchmarks",
+                "ms-baselines"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "connaitre-son-parc",
+          "type": "lecon",
+          "titre": "Connaître son parc avant de le durcir",
+          "dureeEstimeeMinutes": 8,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "On ne protège pas ce qu'on ne connaît pas. Avant tout réglage, Julien et Hugo dressent l'**inventaire** : pour chaque machine, son **rôle**, son **système et sa version**, son **responsable**, sa **zone réseau**, et la date à laquelle son système cesse d'être maintenu.\n\n### La fin de support\n\nUn éditeur ne maintient une version de son système que pendant une durée annoncée. Après la **[[fin de support]]**, plus aucun correctif de sécurité n'est publié : chaque nouvelle faille découverte reste ouverte, pour toujours. Quelques repères :\n\n- **Windows 10** n'est plus maintenu depuis le 14 octobre 2025, sauf abonnement payant de mises à jour étendues ;\n- **Windows Server 2012 R2** depuis le 10 octobre 2023 ;\n- **CentOS 7** depuis le 30 juin 2024.\n\nL'inventaire de Logivia en compte quatre : deux serveurs sous un ancien système, le poste de l'imprimante d'étiquettes et un serveur web de test oublié. Pour chacun, il faut choisir : **migrer**, **retirer**, ou, quand c'est impossible tout de suite, **isoler** avec des mesures compensatoires et une date de sortie. Le module 5 revient sur ce dernier cas.\n\n### Ce que l'inventaire révèle\n\nLe premier inventaire a toujours des surprises : des machines que personne ne revendique, des services installés « pour essayer », des comptes d'anciens prestataires. C'est le moment de **supprimer** avant de durcir : chaque machine retirée est une machine de moins à protéger."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Inventaire d'abord : rôle, système et version, responsable, zone, date de fin de support.\n- Un système en fin de support ne reçoit plus de correctifs : migrer, retirer, ou isoler en attendant.\n- Supprimer ce qui ne sert plus avant de durcir ce qui reste."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-hygiene",
+                "ms-lifecycle"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "surface-et-principe",
+          "type": "association",
+          "titre": "Quel principe est en jeu ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque constat fait chez Logivia au principe de durcissement qui le corrige.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Le serveur de fichiers fait aussi serveur FTP et serveur d'impression",
+              "droite": "Le minimum installé : un rôle par serveur"
+            },
+            {
+              "id": "p2",
+              "gauche": "Tous les salariés sont administrateurs de leur poste",
+              "droite": "Le moindre privilège"
+            },
+            {
+              "id": "p3",
+              "gauche": "Un serveur tourne sous un système qui ne reçoit plus de correctifs",
+              "droite": "À jour : migrer ou isoler"
+            },
+            {
+              "id": "p4",
+              "gauche": "Les journaux ne sont gardés que trois jours, sur le serveur lui-même",
+              "droite": "Tracé : journaux conservés et mis à l'abri"
+            },
+            {
+              "id": "p5",
+              "gauche": "Chaque serveur a été réglé à la main, différemment",
+              "droite": "Reproductible : une configuration écrite et appliquée automatiquement"
+            }
+          ],
+          "explication": "Chaque constat élargit la surface d'attaque ou empêche de voir ce qui s'y passe. Les cinq principes se complètent : aucun ne suffit seul."
+        },
+        {
+          "id": "tp-etat-des-lieux-poste",
+          "type": "pratique",
+          "titre": "TP : faire l'état des lieux de son poste",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez vérifier sur votre propre poste les **cinq points de base** de tout référentiel de durcissement : la **version du système** et sa maintenance, les **dernières mises à jour**, l'état du **pare-feu**, le **chiffrement du disque** et vos **droits d'administrateur**.",
+          "environnement": "- Votre poste de travail, avec un terminal : **PowerShell** sous Windows, **Terminal** sous macOS ou Linux. Aucun droit d'administrateur n'est nécessaire, aucun outil à installer.\n- Toutes les commandes de ce TP ne font que **lire** : elles ne modifient rien.\n- Si une commande est refusée par la politique de votre organisation, notez-le : c'est aussi une information.\n- Le fichier `etat-des-lieux.txt`, pour noter vos observations.",
+          "fichiers": [
+            {
+              "nom": "etat-des-lieux.txt",
+              "langage": "texte",
+              "description": "La grille à remplir au fil des étapes.",
+              "contenu": "ETAT DES LIEUX DE MON POSTE - TP module 1\n\n1. SYSTEME\n   Systeme et version ......................................\n   Version encore maintenue par l'editeur ? (oui / non / ?) .\n\n2. MISES A JOUR\n   Date de la derniere mise a jour installee ...............\n   Plus de 30 jours ? (oui / non) ..........................\n\n3. PARE-FEU\n   Actif ? (oui / non / pour quels profils) ................\n\n4. CHIFFREMENT DU DISQUE\n   Actif ? (oui / non / ?) .................................\n\n5. DROITS\n   Mon compte habituel est-il administrateur du poste ? ....\n\nA DEMANDER AU SUPPORT\n   .........................................................\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Relever la version du système",
+              "markdown": "**Windows PowerShell**\n\n```bash\nGet-ComputerInfo -Property OsName, OsVersion, OsBuildNumber\n```\n\n**macOS**\n\n```bash\nsw_vers\n```\n\n**Linux**\n\n```bash\ncat /etc/os-release\nuname -r\n```\n\nCherchez ensuite, sur le site de l'éditeur, si cette version est **encore maintenue** (pour Windows, la page « Cycle de vie » de Microsoft).",
+              "resultat": "Vous obtenez le nom et le numéro de version du système (et, sous Linux, la version du noyau). Une version encore maintenue reçoit des correctifs ; une version en fin de support est à signaler au support."
+            },
+            {
+              "titre": "Retrouver les dernières mises à jour",
+              "markdown": "**Windows PowerShell**\n\n```bash\nGet-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 5\n```\n\n**macOS**\n\n```bash\nsoftwareupdate --history\n```\n\n**Linux (Debian, Ubuntu)**\n\n```bash\nzgrep -h \" upgrade \" /var/log/dpkg.log* | sort | tail -5\n```\n\n**Linux (Fedora, Red Hat)**\n\n```bash\ndnf history list | head\n```",
+              "resultat": "La date la plus récente devrait dater de quelques jours ou semaines. Sous Windows, les correctifs mensuels paraissent le deuxième mardi de chaque mois. Une dernière mise à jour vieille de plusieurs mois mérite une question au support."
+            },
+            {
+              "titre": "Vérifier l'état du pare-feu",
+              "markdown": "**Windows PowerShell**\n\n```bash\nGet-NetFirewallProfile | Format-Table Name, Enabled\n```\n\n**macOS**\n\n```bash\n/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate\n```\n\n**Linux**\n\n```bash\nsystemctl is-active firewalld ufw nftables\n```\n\nSous Windows, il y a trois profils : **Domain** (réseau de l'entreprise), **Private** (réseau domestique) et **Public** (Wi-Fi public).",
+              "resultat": "Sous Windows, les trois profils devraient être `True`. Sous macOS, le pare-feu applicatif est parfois désactivé par défaut : notez-le. Sous Linux, au moins un des services répond `active` ; s'ils sont tous `inactive`, le filtrage dépend peut-être d'un autre outil : demandez."
+            },
+            {
+              "titre": "Vérifier le chiffrement du disque",
+              "markdown": "**Windows** : ouvrez **Paramètres**, puis **Confidentialité et sécurité**, puis **Chiffrement de l'appareil** (ou cherchez « BitLocker » dans le menu Démarrer). La commande `manage-bde -status` donne le détail, mais demande des droits d'administrateur.\n\n**macOS**\n\n```bash\nfdesetup status\n```\n\n**Linux**\n\n```bash\nlsblk -o NAME,TYPE,FSTYPE,MOUNTPOINT\n```\n\nSous Linux, un disque chiffré apparaît avec le type `crypt` (ou un système de fichiers `crypto_LUKS`).",
+              "resultat": "Sur un portable professionnel, le chiffrement doit être actif : « FileVault is On » sous macOS, BitLocker ou le chiffrement de l'appareil activé sous Windows, une partition `crypt` sous Linux."
+            },
+            {
+              "titre": "Vérifier ses droits sur le poste",
+              "markdown": "**Windows PowerShell**\n\n```bash\nwhoami /groups | Select-String \"S-1-5-32-544\"\n```\n\n`S-1-5-32-544` est l'identifiant du groupe local des administrateurs, quelle que soit la langue du système.\n\n**macOS et Linux**\n\n```bash\nid\n```\n\nCherchez le groupe `admin` (macOS), `sudo` ou `wheel` (Linux).",
+              "resultat": "Si aucune ligne ne s'affiche sous Windows, ou si vous n'appartenez à aucun de ces groupes sous macOS ou Linux, votre compte habituel n'est pas administrateur : c'est la bonne configuration. Sinon, notez-le pour en parler au support."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai relevé la version de mon système et vérifié si elle est encore maintenue"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai retrouvé la date de ma dernière mise à jour"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai vérifié que le pare-feu de mon poste est actif"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai vérifié l'état du chiffrement de mon disque"
+            },
+            {
+              "id": "v5",
+              "texte": "Je sais si mon compte habituel est administrateur de mon poste"
+            }
+          ],
+          "solution": {
+            "titre": "Interpréter ses résultats",
+            "markdown": "**Le poste idéal** : une version maintenue, une mise à jour de moins d'un mois, un pare-feu actif sur tous les profils, un disque chiffré, et un compte habituel **sans** droits d'administrateur.\n\n**Si un point ne va pas, ne le corrigez pas seul** sur un poste géré par votre organisation : signalez-le au support. Un pare-feu désactivé ou un chiffrement absent peut être un oubli, mais aussi un réglage voulu par une autre protection (pare-feu géré centralement, par exemple). La question vaut mieux que la manipulation.\n\n**Pourquoi être administrateur de son poste est un risque.** Un logiciel malveillant lancé par erreur hérite de vos droits : avec un compte administrateur, il peut désactiver l'antivirus, installer un service, lire les secrets d'autres comptes. Avec un compte ordinaire, il reste confiné.\n\n**Dépannage.**\n\n- *`Get-ComputerInfo` est lent* : c'est normal, il interroge tout le système ; patientez quelques secondes.\n- *`Get-HotFix` n'affiche pas de date* : certaines mises à jour n'en portent pas ; regardez l'historique dans **Paramètres**, **Windows Update**, **Historique des mises à jour**.\n- *`zgrep` ne trouve rien* : votre distribution enregistre ailleurs ; essayez `ls -lt /var/log/apt/`.\n- *Commande refusée* : votre organisation restreint PowerShell ou le terminal ; notez-le et passez à l'étape suivante."
+          },
+          "nettoyage": "Rien à remettre en état : toutes les commandes de ce TP ne font que lire. Gardez votre état des lieux si vous souhaitez le comparer dans quelques mois.",
+          "references": [
+            "ms-lifecycle",
+            "anssi-hygiene"
+          ]
+        },
+        {
+          "id": "fiches-s1",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Durcir",
+              "verso": "Configurer un système pour qu'il ne fasse que ce qu'on attend de lui, avec le moins de droits possible, et qu'il laisse des traces."
+            },
+            {
+              "recto": "La surface d'attaque",
+              "verso": "Tout ce qu'un attaquant peut toucher : services à l'écoute, comptes, logiciels, droits, réglages."
+            },
+            {
+              "recto": "Les cinq principes",
+              "verso": "Minimum installé, moindre privilège, à jour, tracé, reproductible."
+            },
+            {
+              "recto": "Trois référentiels",
+              "verso": "ANSSI (Linux, Active Directory, hygiène), CIS Benchmarks, bases de sécurité Microsoft."
+            },
+            {
+              "recto": "Un écart au référentiel",
+              "verso": "Mesure non appliquée, documentée : raison, risque, compensation, responsable, date de fin."
+            },
+            {
+              "recto": "Fin de support",
+              "verso": "Plus aucun correctif n'est publié. Migrer, retirer, ou isoler en attendant."
+            },
+            {
+              "recto": "Windows 10",
+              "verso": "Plus maintenu depuis le 14 octobre 2025, sauf mises à jour étendues payantes."
+            },
+            {
+              "recto": "Avant de durcir",
+              "verso": "Inventorier : rôle, système, version, responsable, zone. Supprimer ce qui ne sert plus."
+            }
+          ]
+        },
+        {
+          "id": "quiz-s1",
+          "type": "quiz",
+          "titre": "Quiz du module 1",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce que le durcissement d'un système ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le configurer pour qu'il ne fasse que ce qu'on attend de lui, avec le moins de droits possible, et qu'il laisse des traces"
+                },
+                {
+                  "id": "b",
+                  "texte": "Installer un antivirus plus puissant"
+                },
+                {
+                  "id": "c",
+                  "texte": "Remplacer le matériel par un modèle plus robuste"
+                },
+                {
+                  "id": "d",
+                  "texte": "Chiffrer toutes ses données"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le durcissement est une affaire de configuration. Un antivirus ou le chiffrement en font partie, mais ne suffisent pas."
+            },
+            {
+              "id": "q2",
+              "type": "choix_multiple",
+              "enonce": "Qu'est-ce qui fait partie de la surface d'attaque d'un serveur ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Ses services à l'écoute"
+                },
+                {
+                  "id": "b",
+                  "texte": "Ses comptes et leurs mots de passe"
+                },
+                {
+                  "id": "c",
+                  "texte": "Ses logiciels installés"
+                },
+                {
+                  "id": "d",
+                  "texte": "La couleur de son boîtier"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Tout ce qu'un attaquant peut toucher ou exploiter : services, comptes, logiciels, droits et réglages."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Un logiciel installé mais jamais utilisé ne présente aucun risque.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "S'il est installé, ses failles le sont aussi, et il faut le mettre à jour. Ce qui n'est pas installé n'a ni faille ni correctif à suivre."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Pourquoi partir d'un référentiel publié (ANSSI, CIS, Microsoft) plutôt que d'écrire sa propre liste ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Il est relu par de nombreux spécialistes et tenu à jour pour chaque version"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il est obligatoire par la loi pour toutes les entreprises"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il s'applique sans aucune adaptation"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il remplace les mises à jour"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un référentiel capitalise l'expérience de nombreuses équipes. Il faut toutefois l'adapter au contexte et documenter les écarts."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Une mesure du référentiel casse une application ancienne. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Documenter un écart : raison, risque, mesure compensatoire, responsable et date de fin"
+                },
+                {
+                  "id": "b",
+                  "texte": "Abandonner le référentiel"
+                },
+                {
+                  "id": "c",
+                  "texte": "Désactiver la mesure sans rien noter"
+                },
+                {
+                  "id": "d",
+                  "texte": "Désactiver l'application sans prévenir"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un écart est acceptable s'il est connu, compensé, validé et limité dans le temps."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Que se passe-t-il quand un système atteint sa fin de support ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'éditeur ne publie plus de correctifs de sécurité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il cesse de démarrer"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il se met à jour vers la version suivante"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien de particulier"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les nouvelles failles restent ouvertes pour toujours. Il faut migrer, retirer, ou isoler en attendant."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Par quoi commencer un chantier de durcissement ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'inventaire : rôle, système, version, responsable, zone de chaque machine"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'achat d'un outil de durcissement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le réglage le plus strict du référentiel sur tous les serveurs"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le changement de tous les mots de passe"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On ne protège pas ce qu'on ne connaît pas. L'inventaire révèle aussi ce qu'on peut supprimer."
+            },
+            {
+              "id": "q8",
+              "type": "vrai_faux",
+              "enonce": "Une configuration écrite et appliquée automatiquement permet de repérer un réglage modifié à la main.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "C'est le principe « reproductible » : l'écart entre la configuration écrite et la réalité se détecte."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Pourquoi un compte habituel ne devrait-il pas être administrateur de son poste ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un logiciel malveillant lancé par erreur hérite de ses droits"
+                },
+                {
+                  "id": "b",
+                  "texte": "Cela ralentit le poste"
+                },
+                {
+                  "id": "c",
+                  "texte": "Cela empêche les mises à jour"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas un problème"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Avec un compte ordinaire, un programme malveillant reste confiné ; avec un compte administrateur, il peut désactiver les protections et s'installer durablement."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Les référentiels classent leurs mesures par niveaux. Quel usage en fait Logivia ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le niveau de base partout, un niveau renforcé pour l'annuaire, la paie et les sauvegardes"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le niveau le plus élevé partout"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le niveau de base seulement sur les serveurs exposés"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucun niveau : chaque administrateur choisit"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On adapte l'effort à la sensibilité : un socle commun, renforcé là où l'impact d'une compromission serait le plus grave."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s2-comptes-et-droits",
+      "titre": "Comptes, privilèges et droits",
+      "resume": "Qui peut faire quoi sur un système : comptes de personnes, d'administration et de service ; root et sudo sous Linux ; administrateur local, LAPS, UAC et modèle en tiers sous Windows ; droits sur les fichiers, setuid, secrets mal rangés. TP : relire les comptes et les droits d'un serveur Linux et trouver les chemins vers root.",
+      "objectifs": [
+        "Distinguer comptes de personnes, d'administration et de service, et appliquer le moindre privilège à chacun",
+        "Relire des règles sudo et repérer celles qui donnent root",
+        "Expliquer l'intérêt de LAPS et du modèle en tiers sous Windows",
+        "Lire des droits Linux et repérer un setuid inattendu ou un fichier modifiable par tous",
+        "Identifier les chemins d'élévation de privilèges ouverts par une mauvaise configuration"
+      ],
+      "dureeEstimeeMinutes": 57,
+      "activites": [
+        {
+          "id": "comptes-et-privileges",
+          "type": "lecon",
+          "titre": "Les comptes d'un système et leurs privilèges",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Dans l'attaque qui a paralysé le concurrent de Logivia (formation « Fondamentaux »), tout a basculé quand les attaquants ont trouvé le mot de passe d'un **compte administrateur**. Ce module porte sur ce qui rend ce moment difficile : des comptes peu nombreux, aux droits limités, bien séparés.\n\n### Trois sortes de comptes\n\n- Les **comptes de personnes** : un par personne, jamais partagés, pour savoir qui a fait quoi.\n- Les **comptes d'administration** : réservés aux tâches d'administration, distincts du compte de tous les jours (messagerie, navigation).\n- Les **comptes de service** : utilisés par un logiciel (le logiciel d'entrepôt, la sauvegarde), jamais par une personne. Ils ne doivent pas pouvoir ouvrir de session interactive, et leur mot de passe, quand ils en ont un, n'est connu de personne.\n\n### Sous Linux\n\nLe compte **`root`** (identifiant 0) a tous les droits. On ne s'y connecte pas directement : chaque administrateur ouvre une session avec son propre compte et **élève ses droits** au besoin avec **[[sudo]]**, qui vérifie qu'il y est autorisé et **journalise** chaque commande. Le fichier `/etc/sudoers` (et le dossier `/etc/sudoers.d/`) dit qui peut lancer quoi :\n\n```text\n\n%admins ALL=(ALL:ALL) ALL\ndeploy ALL=(root) NOPASSWD: \\\n  /usr/bin/systemctl \\\n  restart portail\n```\n\nLa première ligne autorise les membres du groupe `admins` à tout faire, après avoir saisi leur mot de passe. La seconde autorise le compte `deploy` à redémarrer **un seul** service, sans mot de passe : c'est le moindre privilège.\n\nDeux pièges classiques :\n\n- `NOPASSWD: ALL` : quiconque prend le contrôle de la session devient `root` sans rien saisir ;\n- autoriser une commande qui permet d'en lancer d'autres : un éditeur (`vim`, `nano`), `less`, `find`, `tar`… Depuis `vim` lancé en `root`, la commande `:!sh` ouvre un terminal `root`. Pour faire modifier un fichier, on autorise `sudoedit`, qui édite une copie avec les droits de l'utilisateur.\n\nUn [[compte de service]] Linux reçoit un « shell » qui interdit la connexion : `/usr/sbin/nologin`."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Sous Windows\n\nChaque poste et chaque serveur a un compte **Administrateur local** et un groupe **Administrateurs**. Dans un domaine Active Directory s'ajoutent les comptes du domaine, dont les **administrateurs du domaine**, qui contrôlent tout le parc.\n\n- **Le même mot de passe d'administrateur local partout** est un cadeau pour l'attaquant : en le récupérant sur un poste, il ouvre tous les autres. **[[LAPS]]** (*Local Administrator Password Solution*), intégré à Windows, donne à chaque machine un mot de passe local **unique**, aléatoire, changé régulièrement et lisible seulement par les personnes autorisées.\n- Le **contrôle de compte d'utilisateur** ([[UAC]]) fait travailler même un administrateur avec des droits ordinaires, et demande une confirmation pour élever. C'est un garde-fou, pas une barrière : Microsoft ne le considère pas comme une frontière de sécurité.\n- Les comptes de service gérés (**gMSA**) ont un mot de passe long, changé automatiquement par l'annuaire, que personne ne connaît.\n- Un administrateur du domaine **ne se connecte jamais** à un poste de travail ordinaire : ses identifiants pourraient y être récupérés en mémoire. C'est le principe du **[[modèle en tiers]]** : l'annuaire et ce qui l'administre (tiers 0), les serveurs (tiers 1), les postes (tiers 2), avec des comptes d'administration distincts pour chaque tiers."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : ce que l'inventaire des comptes a trouvé",
+              "markdown": "- Un compte `presta-scan`, créé en 2022 pour un prestataire qui ne vient plus.\n- Un mot de passe d'administrateur local **identique sur les 180 postes**, connu de plusieurs anciens alternants.\n- Le compte d'administrateur du domaine de Julien, utilisé aussi pour lire ses e-mails.\n\nJulien a désactivé le compte du prestataire, déployé LAPS et créé trois comptes d'administration séparés pour lui-même. Il a aussi pris l'habitude de **revoir les comptes** chaque trimestre avec les responsables métiers."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un compte par personne, un compte d'administration séparé, des comptes de service sans session interactive.\n- Linux : pas de connexion directe en `root`, `sudo` au plus juste, jamais `NOPASSWD: ALL`, pas d'éditeur ni de commande qui ouvre un terminal.\n- Windows : un mot de passe local unique par machine (LAPS), des comptes de service gérés, des administrateurs du domaine qui ne touchent pas les postes.\n- Revue régulière des comptes, et retrait le jour du départ."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Le modèle en tiers et les recommandations Active Directory",
+              "markdown": "L'ANSSI recommande de cloisonner l'administration d'Active Directory en niveaux de confiance. Le **tiers 0** regroupe ce qui contrôle l'annuaire : les contrôleurs de domaine, les comptes qui les administrent, les serveurs de sauvegarde de l'annuaire, et les postes depuis lesquels on les administre. Une ressource d'un tiers ne doit jamais être administrée depuis un tiers moins sûr. Microsoft décrit la même idée dans son *Enterprise Access Model*.\n\nLes attaques par réutilisation d'empreintes (*pass-the-hash*) ou de tickets d'authentification exploitent précisément les identifiants laissés en mémoire sur des machines moins protégées. Le groupe **Protected Users** et la protection des identifiants (*Credential Guard*) réduisent ce risque sur les versions récentes de Windows.\n\nLes commandes qui permettent de sortir d'un `sudo` restreint sont recensées, pour Linux, par le projet communautaire GTFOBins : utile pour relire une règle avant de l'accorder.",
+              "references": [
+                "anssi-ad",
+                "ms-laps",
+                "gtfobins"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "droits-sur-les-fichiers",
+          "type": "lecon",
+          "titre": "Les droits sur les fichiers",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Sous Linux : propriétaire, groupe, autres\n\nChaque fichier a un **propriétaire**, un **groupe**, et trois séries de droits : pour le propriétaire, pour le groupe, pour tous les **autres**. Chaque série combine lecture (`r`), écriture (`w`) et exécution (`x`). La commande `ls -l` les affiche :\n\n```text\n\n-rw-r----- 1 root shadow\n │  │  │\n │  │  └ autres : rien\n │  └ groupe : lire\n └ propriétaire :\n   lire, écrire\n```\n\nOn les écrit aussi en chiffres, un par série : lecture 4, écriture 2, exécution 1. `640` donne `rw-r-----`, `755` donne `rwxr-xr-x`.\n\nTrois cas méritent une attention particulière :\n\n- **Le bit [[setuid]]** (`s` à la place du `x` du propriétaire) : le programme s'exécute avec les droits de son **propriétaire**, quel que soit l'utilisateur qui le lance. Normal pour `/usr/bin/passwd`, qui doit modifier `/etc/shadow` ; catastrophique pour une copie de `bash` appartenant à `root`.\n- **Écriture pour tous** (`w` dans la dernière série, ou `777`) : n'importe quel compte peut modifier le fichier. Si c'est un script lancé par `root`, n'importe quel compte devient `root`.\n- **Le bit « sticky »** (`t`, sur `/tmp`) : dans un dossier où tous peuvent écrire, chacun ne peut supprimer que ses propres fichiers. C'est normal.\n\n### Sous Windows : les listes de contrôle d'accès\n\nWindows attache à chaque fichier et dossier une **liste de contrôle d'accès** (ACL) : une suite d'autorisations ou d'interdictions, par compte ou par groupe (lecture, modification, contrôle total…), le plus souvent **héritées** du dossier parent. La commande `icacls` les affiche. Le piège classique : un dossier d'application où le groupe **Utilisateurs** ou **Tout le monde** a le droit de modifier, alors qu'un service s'y exécute avec des droits élevés."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Les secrets dans les fichiers\n\nL'attaque racontée dans « Fondamentaux » a pris un tournant avec un **script contenant le mot de passe d'un compte administrateur**, lisible par tous. C'est l'un des chemins les plus fréquents vers l'[[élévation de privilèges]] :\n\n- fichiers de configuration avec un mot de passe de base de données, lisibles par tous ;\n- scripts de sauvegarde ou de déploiement avec des identifiants en clair ;\n- partages réseau où traînent des exports, des clés, des fichiers `.env`.\n\nLes bons réflexes : un secret dans un fichier lisible **par son seul propriétaire** (`600`), et, mieux, dans un **coffre de secrets** (la formation « Cryptographie appliquée » y revient). Et des recherches régulières des fichiers trop ouverts."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Linux : propriétaire, groupe, autres ; lecture 4, écriture 2, exécution 1.\n- À traquer : un **setuid** inattendu, un fichier modifiable par tous (surtout un script lancé par `root`), un secret lisible par tous.\n- Windows : des ACL héritées ; vérifier qu'aucun utilisateur ordinaire ne peut modifier ce qu'exécute un service privilégié."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-linux",
+                "gtfobins"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lire-des-droits",
+          "type": "association",
+          "titre": "Lire des droits Linux",
+          "dureeEstimeeMinutes": 4,
+          "consigne": "Associez chaque ligne de `ls -l` à ce qu'elle permet.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "`-rw------- julien julien  cle.conf`",
+              "droite": "Seul Julien peut le lire et le modifier"
+            },
+            {
+              "id": "p2",
+              "gauche": "`-rw-r--r-- root root  /etc/passwd`",
+              "droite": "Tous peuvent le lire, seul root le modifie"
+            },
+            {
+              "id": "p3",
+              "gauche": "`-rwxr-xr-x root root  /usr/bin/ls`",
+              "droite": "Tous peuvent l'exécuter, seul root le modifie"
+            },
+            {
+              "id": "p4",
+              "gauche": "`-rwxrwxrwx root root  maj.sh`",
+              "droite": "Tous peuvent le modifier : dangereux pour un script"
+            },
+            {
+              "id": "p5",
+              "gauche": "`-rwsr-xr-x root root  /usr/bin/passwd`",
+              "droite": "S'exécute avec les droits de root (setuid)"
+            },
+            {
+              "id": "p6",
+              "gauche": "`drwxrwxrwt root root  /tmp`",
+              "droite": "Tous y écrivent, chacun ne supprime que ses fichiers"
+            }
+          ],
+          "explication": "Les trois séries se lisent dans l'ordre : propriétaire, groupe, autres. Le `s` signale un setuid, le `t` le bit « sticky » d'un dossier partagé."
+        },
+        {
+          "id": "tp-revue-des-droits",
+          "type": "pratique",
+          "titre": "TP : relire les comptes et les droits d'un serveur Linux",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **relire les comptes, les règles `sudo` et les droits de fichiers** d'un serveur Linux, repérer les **chemins d'élévation de privilèges** qu'ils ouvrent, et proposer les corrections, commande par commande.",
+          "environnement": "- Un éditeur de texte. Aucun serveur n'est nécessaire : le relevé est fourni dans le fichier `revue-srv-entrepot.txt`.\n- Les leçons « Les comptes d'un système et leurs privilèges » et « Les droits sur les fichiers ».\n- Facultatif, pour la dernière étape : un poste ou une machine virtuelle sous Linux ou macOS, ou PowerShell sous Windows, sans droits d'administrateur.",
+          "fichiers": [
+            {
+              "nom": "revue-srv-entrepot.txt",
+              "langage": "texte",
+              "description": "Le relevé des comptes, des règles sudo et des droits du serveur de l'entrepôt.",
+              "contenu": "REVUE DES DROITS - serveur srv-entrepot (Linux), le 2 decembre 2026\nContexte : ce serveur heberge le logiciel d'entrepot (compte de service\nappentrepot). Julien et Hugo l'administrent. Les commandes ont ete\nlancees par Julien ; la sortie est recopiee telle quelle.\n\n1. COMPTES (extrait de /etc/passwd)\n   nom:x:UID:GID:description:dossier:shell\nroot:x:0:0:root:/root:/bin/bash\njulien:x:1000:1000:Julien Roche:/home/julien:/bin/bash\nhugo:x:1001:1001:Hugo Perrin:/home/hugo:/bin/bash\npresta-scan:x:1002:1002:Prestataire scanners 2022:/home/presta-scan:/bin/bash\nappentrepot:x:998:998:Logiciel d'entrepot:/opt/entrepot:/bin/bash\nbackup:x:0:0:Sauvegardes:/var/backups:/bin/bash\n\n2. GROUPE admins (extrait de /etc/group)\nadmins:x:1100:julien,hugo\n\n3. REGLES SUDO (/etc/sudoers.d/logivia)\n%admins      ALL=(ALL:ALL) ALL\nhugo         ALL=(ALL) NOPASSWD: ALL\nappentrepot  ALL=(root) NOPASSWD: /usr/bin/systemctl restart entrepot\npresta-scan  ALL=(root) NOPASSWD: /usr/bin/vim /etc/scanners.conf\n\n4. DROITS DE QUELQUES FICHIERS (ls -l --time-style=long-iso)\n-rw-r--r-- 1 root        root           2817 2026-11-28 09:12 /etc/passwd\n-rw-r--r-- 1 root        shadow         1342 2026-11-28 09:12 /etc/shadow\n-rwsr-xr-x 1 root        root          59976 2025-02-06 14:30 /usr/bin/passwd\n-rwsr-xr-x 1 root        root        1265648 2024-03-14 17:02 /usr/local/bin/bash-maintenance\n-rwxrwxrwx 1 root        root            412 2023-06-19 11:47 /usr/local/bin/sauvegarde.sh\n-rw-r--r-- 1 appentrepot appentrepot     238 2026-10-02 08:05 /opt/entrepot/config/base.conf\ndrwxrwxrwt 1 root        root           4096 2026-12-02 07:58 /tmp\n\n5. CONTENU DE /opt/entrepot/config/base.conf\nhost=10.10.0.25\ndatabase=entrepot\nuser=entrepot_app\npassword=Entrepot2023!\n\n6. TACHES PLANIFIEES DE root (crontab -l)\n0 2 * * * /usr/local/bin/sauvegarde.sh\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Repérer les comptes à problème",
+              "markdown": "Dans la partie 1 du relevé, examinez chaque compte : est-il **nécessaire** ? A-t-il le bon **identifiant** (troisième champ) ? Le bon **shell** (dernier champ) pour son usage ?\n\nRappel : l'identifiant `0` est celui de `root`, et un compte de service ne doit pas pouvoir ouvrir de session.",
+              "resultat": "Vous trouvez trois problèmes : `backup` a l'identifiant **0**, c'est donc un second `root` ; `presta-scan` est le compte d'un prestataire parti ; `appentrepot`, compte de service, a un shell `/bin/bash` qui lui permet d'ouvrir une session."
+            },
+            {
+              "titre": "Relire les règles sudo",
+              "markdown": "Dans la partie 3, demandez-vous pour chaque règle : **qui** devient `root`, pour **quoi faire**, et **avec quelle vérification** ?",
+              "resultat": "La règle d'`appentrepot` est au plus juste (une commande précise). La règle de `hugo` lui donne `root` sans mot de passe, alors qu'il l'a déjà avec mot de passe par le groupe `admins`. La règle de `presta-scan` lance `vim` en `root` : la commande `:!sh` donne un terminal `root`."
+            },
+            {
+              "titre": "Suivre le chemin d'un attaquant",
+              "markdown": "Un attaquant exploite une faille du logiciel d'entrepôt et obtient les droits du compte `appentrepot`, sans connaître aucun mot de passe. En vous servant des parties 4 à 6, trouvez **au moins deux façons** pour lui de devenir `root`, et ce qu'il peut lire au passage.",
+              "resultat": "1. Modifier `/usr/local/bin/sauvegarde.sh`, modifiable par tous et lancé par `root` chaque nuit à 2 h. 2. Lancer `/usr/local/bin/bash-maintenance -p` : une copie de `bash` avec le bit setuid, qui donne immédiatement un terminal `root`. Au passage, il lit `/etc/shadow` (lisible par tous, donc les empreintes des mots de passe à casser) et le mot de passe de la base de données dans `base.conf`."
+            },
+            {
+              "titre": "Écrire les corrections",
+              "markdown": "Pour chaque problème trouvé, écrivez la correction, de préférence sous forme de commande. Indiquez aussi ce que vous vérifieriez **avant** de l'appliquer, pour ne rien casser.",
+              "resultat": "Votre liste couvre les trois comptes, les deux règles `sudo` dangereuses, les droits de `/etc/shadow`, du script de sauvegarde et de `base.conf`, la copie setuid de `bash`, et le changement du mot de passe de la base, qui doit être considéré comme connu."
+            },
+            {
+              "titre": "Observer sur son poste (facultatif)",
+              "markdown": "Sur un poste **Linux** ou **macOS** :\n\n```bash\nls -l /etc/passwd /etc/shadow\nfind /usr/bin /usr/local/bin -perm -4000 -type f 2>/dev/null\n```\n\nLa seconde commande liste les programmes setuid de ces deux dossiers (`/etc/shadow` n'existe pas sous macOS).\n\nSous **Windows PowerShell** :\n\n```bash\nicacls \"$env:ProgramFiles\"\n```",
+              "resultat": "Sous Linux, `/etc/shadow` n'est lisible que par `root` (et le groupe `shadow` sur Debian et Ubuntu). Les programmes setuid sont des outils système connus (`passwd`, `sudo`, `su`…). Sous Windows, les utilisateurs ordinaires (`BUILTIN\\Users` ou `BUILTIN\\Utilisateurs`) n'ont que la lecture et l'exécution (`RX`) sur `Program Files`."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai repéré le compte backup à l'identifiant 0, le compte du prestataire parti et le shell du compte de service"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai expliqué pourquoi la règle sudo de presta-scan donne un terminal root"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai trouvé au moins deux chemins vers root depuis le compte appentrepot"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai corrigé les droits de /etc/shadow, du script de sauvegarde et du fichier de configuration"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai prévu de changer le mot de passe de la base de données, puisqu'il a été lisible par tous"
+            }
+          ],
+          "solution": {
+            "titre": "Les corrections attendues",
+            "markdown": "**Comptes**\n\n```bash\n# Verrouiller puis supprimer le compte du prestataire\nusermod -L -e 1 presta-scan\n# Interdire la session au compte de service\nusermod -s /usr/sbin/nologin appentrepot\n```\n\nPour `backup` : vérifier ce qui l'utilise (tâches, scripts), créer un compte de service ordinaire `svc-backup` avec une règle `sudo` limitée aux commandes de sauvegarde, puis supprimer la ligne d'identifiant 0. **Ne jamais garder deux comptes d'identifiant 0.**\n\n**Règles sudo** : supprimer la ligne `hugo` (il garde ses droits par le groupe `admins`, avec mot de passe) et la ligne `presta-scan`. S'il faut un jour faire modifier `/etc/scanners.conf`, on autorise `sudoedit /etc/scanners.conf`, qui n'ouvre pas de terminal `root`. Toujours modifier ces fichiers avec `visudo`, qui vérifie la syntaxe avant d'enregistrer.\n\n**Fichiers**\n\n```bash\nchmod 640 /etc/shadow\nchown root:root /usr/local/bin/sauvegarde.sh\nchmod 700 /usr/local/bin/sauvegarde.sh\nchmod 600 /opt/entrepot/config/base.conf\nrm /usr/local/bin/bash-maintenance\n```\n\n**Avant d'appliquer** : relire le contenu de `sauvegarde.sh`, qui a pu être modifié depuis 2023 (un fichier modifiable par tous ne mérite plus confiance) ; demander qui a créé `bash-maintenance`, et pourquoi ; vérifier que le logiciel d'entrepôt lit toujours sa configuration avec les nouveaux droits.\n\n**Secret exposé** : le mot de passe de la base a été lisible par tous les comptes du serveur. On le change, et on regarde dans les journaux de la base si des connexions inhabituelles ont eu lieu.\n\n**Pour aller plus loin** : passer ces corrections dans la configuration écrite du serveur (module 5), pour qu'elles s'appliquent aussi aux prochains serveurs."
+          },
+          "nettoyage": "Rien à remettre en état : le serveur est fictif, et les commandes facultatives de la dernière étape ne font que lire.",
+          "references": [
+            "anssi-linux",
+            "gtfobins"
+          ]
+        },
+        {
+          "id": "fiches-s2",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Trois sortes de comptes",
+              "verso": "Personnes (un chacun), administration (séparé), service (sans session interactive)."
+            },
+            {
+              "recto": "Pourquoi pas de connexion directe en root ?",
+              "verso": "Avec `sudo`, chaque administrateur agit sous son nom et chaque commande est journalisée."
+            },
+            {
+              "recto": "`NOPASSWD: ALL`",
+              "verso": "Quiconque prend la session devient root sans rien saisir. À proscrire."
+            },
+            {
+              "recto": "`sudo vim`",
+              "verso": "Un éditeur lancé en root ouvre un terminal root (`:!sh`). Autoriser `sudoedit` à la place."
+            },
+            {
+              "recto": "LAPS",
+              "verso": "Un mot de passe d'administrateur local unique par machine, aléatoire, changé régulièrement."
+            },
+            {
+              "recto": "Modèle en tiers",
+              "verso": "Tiers 0 (annuaire), 1 (serveurs), 2 (postes) : on n'administre jamais un tiers depuis un tiers moins sûr."
+            },
+            {
+              "recto": "Lire `rw-r-----`",
+              "verso": "Propriétaire : lire et écrire. Groupe : lire. Autres : rien. En chiffres : 640."
+            },
+            {
+              "recto": "Le bit setuid",
+              "verso": "Le programme s'exécute avec les droits de son propriétaire. Normal pour `passwd`, grave sur une copie de `bash`."
+            },
+            {
+              "recto": "Un script lancé par root, modifiable par tous",
+              "verso": "N'importe quel compte peut devenir root."
+            }
+          ]
+        },
+        {
+          "id": "quiz-s2",
+          "type": "quiz",
+          "titre": "Quiz du module 2",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Pourquoi un administrateur Linux utilise-t-il `sudo` plutôt que de se connecter en `root` ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Chaque action est faite sous son nom et journalisée"
+                },
+                {
+                  "id": "b",
+                  "texte": "`sudo` est plus rapide"
+                },
+                {
+                  "id": "c",
+                  "texte": "`root` ne peut pas se connecter à distance"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour éviter de saisir un mot de passe"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "`sudo` vérifie l'autorisation et journalise chaque commande : on sait qui a fait quoi, et les droits peuvent être limités."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "La règle `support ALL=(root) NOPASSWD: /usr/bin/less /var/log/syslog` vous est soumise. Qu'en pensez-vous ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Dangereuse : depuis `less`, on peut lancer un terminal avec les droits de root"
+                },
+                {
+                  "id": "b",
+                  "texte": "Sans risque : `less` ne fait que lire"
+                },
+                {
+                  "id": "c",
+                  "texte": "Sans risque : la commande est précise"
+                },
+                {
+                  "id": "d",
+                  "texte": "Dangereuse seulement sans mot de passe"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "`less`, `vim`, `find` ou `tar` permettent de lancer d'autres commandes. Pour lire un journal, on donne plutôt à `support` l'appartenance au groupe qui peut le lire (`adm` sous Debian)."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Que permet LAPS sous Windows ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Donner à chaque machine un mot de passe d'administrateur local unique, aléatoire et changé régulièrement"
+                },
+                {
+                  "id": "b",
+                  "texte": "Supprimer le compte administrateur local"
+                },
+                {
+                  "id": "c",
+                  "texte": "Chiffrer le disque"
+                },
+                {
+                  "id": "d",
+                  "texte": "Se passer de l'annuaire"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un même mot de passe local sur tout le parc permet à un attaquant de passer d'une machine à toutes les autres."
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "Un administrateur du domaine peut ouvrir une session sur un poste de travail ordinaire pour dépanner un collègue.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Ses identifiants pourraient y être récupérés en mémoire. On dépanne un poste avec un compte d'administration des postes (tiers 2), jamais avec un compte du tiers 0."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Que signifient les droits `640` ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Propriétaire : lire et écrire ; groupe : lire ; autres : rien"
+                },
+                {
+                  "id": "b",
+                  "texte": "Propriétaire : tout ; groupe : lire ; autres : rien"
+                },
+                {
+                  "id": "c",
+                  "texte": "Tous : lire et écrire"
+                },
+                {
+                  "id": "d",
+                  "texte": "Propriétaire : lire ; groupe : écrire ; autres : rien"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "6 = 4 + 2 (lecture et écriture), 4 = lecture, 0 = rien."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Un fichier `/usr/local/bin/bash-maintenance` appartient à root et porte les droits `-rwsr-xr-x`. Quel est le risque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Tout utilisateur peut obtenir un terminal avec les droits de root"
+                },
+                {
+                  "id": "b",
+                  "texte": "Aucun : les autres ne peuvent pas le modifier"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seul root peut le lancer"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le fichier est chiffré"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le bit setuid fait s'exécuter le programme avec les droits de son propriétaire. Une copie de `bash` setuid root est une porte ouverte."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Un script lancé chaque nuit par root a les droits `777`. Que peut faire un attaquant qui contrôle un compte ordinaire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Y ajouter ses commandes, qui seront exécutées en root la nuit suivante"
+                },
+                {
+                  "id": "b",
+                  "texte": "Seulement le lire"
+                },
+                {
+                  "id": "c",
+                  "texte": "Rien, car seul root le lance"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'effacer, sans autre conséquence"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "`777` autorise l'écriture par tous. Un script lancé par root doit appartenir à root et n'être modifiable que par lui."
+            },
+            {
+              "id": "q8",
+              "type": "choix_multiple",
+              "enonce": "Quelles pratiques réduisent le risque des comptes de service ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Leur interdire la session interactive (shell `/usr/sbin/nologin`)"
+                },
+                {
+                  "id": "b",
+                  "texte": "Utiliser des comptes de service gérés, au mot de passe changé automatiquement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Leur donner uniquement les droits nécessaires"
+                },
+                {
+                  "id": "d",
+                  "texte": "Utiliser un même compte de service pour tous les logiciels"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Un compte de service par logiciel, au moindre privilège, sans session, au secret géré automatiquement."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Un mot de passe de base de données a été trouvé dans un fichier lisible par tous. Que faire, en plus de corriger les droits ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Changer le mot de passe, car il faut le considérer comme connu"
+                },
+                {
+                  "id": "b",
+                  "texte": "Rien de plus"
+                },
+                {
+                  "id": "c",
+                  "texte": "Renommer le fichier"
+                },
+                {
+                  "id": "d",
+                  "texte": "Supprimer la base de données"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Corriger les droits empêche les lectures futures, pas celles qui ont déjà eu lieu. Un secret exposé se change."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Sous Windows, quel droit sur un dossier d'application lancé par un service privilégié est dangereux ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le droit de modification accordé au groupe Utilisateurs ou à Tout le monde"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le droit de lecture accordé aux Administrateurs"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le contrôle total accordé à SYSTEM"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'héritage des droits du dossier parent"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un utilisateur ordinaire pourrait remplacer un fichier exécuté ensuite avec les droits du service."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s3-services-et-configuration",
+      "titre": "Services, administration à distance et exécution",
+      "resume": "Désinstaller ce qui ne sert pas et restreindre ce qui reste ; désactiver les vieux protocoles de Windows (SMB v1, LLMNR, NetBIOS) ; durcir SSH et RDP ; limiter ce qui peut s'exécuter (macros, PowerShell, liste d'autorisation, noexec, SELinux et AppArmor). TP : durcir la configuration d'un serveur SSH sans se couper l'accès.",
+      "objectifs": [
+        "Inventorier les services d'une machine et réduire ceux qui écoutent sur le réseau",
+        "Désactiver les protocoles Windows anciens recommandés par les référentiels",
+        "Durcir la configuration d'un serveur SSH et l'appliquer sans perdre l'accès",
+        "Citer les règles de base d'un bureau à distance Windows",
+        "Décrire les mécanismes qui limitent l'exécution de programmes sous Windows et Linux"
+      ],
+      "dureeEstimeeMinutes": 64,
+      "activites": [
+        {
+          "id": "services-et-protocoles",
+          "type": "lecon",
+          "titre": "Arrêter ce qui ne sert pas, restreindre ce qui reste",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Chaque **service** qui tourne est du code qui peut avoir une faille ; chaque service **à l'écoute** sur le réseau est une porte. Le premier geste de durcissement est donc de **désinstaller** ou d'**arrêter** ce qui ne sert pas, puis de **restreindre** ce qui reste.\n\n### Faire la liste\n\nSous **Linux**, les services sont gérés par `systemd` :\n\n```bash\nsystemctl list-units --type=service --state=running\nss -tlnp\n```\n\nLa première commande liste les services en cours, la seconde ceux qui écoutent sur le réseau (vous l'avez utilisée dans la formation « Réseaux et protocoles »). Pour arrêter un service et l'empêcher de redémarrer : `systemctl disable --now nom-du-service`, et mieux encore, désinstaller le paquet.\n\nSous **Windows**, les services se listent avec `Get-Service`, et les **rôles et fonctionnalités** installés (serveur web, partage de fichiers, impression…) dans le gestionnaire de serveur. On retire les rôles inutiles plutôt que de seulement arrêter leurs services.\n\n### Restreindre ce qui reste\n\n- **Écouter au plus près.** Une base de données utilisée par une application installée sur le même serveur écoute sur `127.0.0.1`, pas sur toutes les interfaces.\n- **Filtrer sur la machine elle-même.** Le pare-feu du système (nftables ou firewalld sous Linux, le pare-feu Windows) n'autorise que les connexions attendues, même à l'intérieur d'une zone. C'est la micro-segmentation vue dans « Réseaux et protocoles ».\n- **Faire tourner chaque service avec son propre compte**, au moindre privilège (module 2), jamais en `root` ou en SYSTEM sans nécessité."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Les vieux protocoles de Windows\n\nWindows garde, pour la compatibilité, des protocoles anciens que les référentiels recommandent de désactiver :\n\n| Protocole | Le risque | Le réglage |\n|---|---|---|\n| **SMB version 1** | Protocole de partage de fichiers des années 1990, exploité par le rançongiciel WannaCry en 2017 | Désinstaller la fonctionnalité (absente par défaut sur les versions récentes) |\n| **LLMNR** et **NetBIOS** | Un attaquant sur le réseau local répond à la place d'un serveur introuvable et récupère des empreintes de mots de passe | Stratégie « Désactiver la résolution de noms multidiffusion » ; désactiver NetBIOS sur les cartes réseau |\n| **Service d'impression** sur les contrôleurs de domaine | Une série de failles graves en 2021 (*PrintNightmare*) | Arrêter et désactiver le service là où on n'imprime pas |\n\nVous avez découvert l'attaque sur LLMNR et NetBIOS dans la formation « Réseaux et protocoles » : c'est ici qu'on la ferme, par **[[stratégie de groupe]]**, sur tout le parc à la fois."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : le serveur qui faisait tout",
+              "markdown": "Le serveur de fichiers de Logivia faisait aussi serveur d'impression, serveur FTP et, découverte de Hugo, serveur web avec une page d'administration d'imprimante oubliée. Julien a déplacé l'impression sur un serveur dédié, remplacé le FTP par SFTP (formation « Réseaux et protocoles ») et désinstallé le serveur web. Le serveur de fichiers n'écoute plus que sur le port 445, et seulement pour les zones qui en ont besoin."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Désinstaller plutôt qu'arrêter ; arrêter plutôt que laisser tourner.\n- Ce qui reste : écoute au plus près, pare-feu de la machine, un compte de service dédié.\n- Windows : SMB v1, LLMNR et NetBIOS désactivés ; pas de service d'impression sur les contrôleurs de domaine."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-ad",
+                "ms-baselines"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "administrer-a-distance",
+          "type": "lecon",
+          "titre": "Administrer à distance : SSH et RDP",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Les accès d'administration sont les plus puissants : ce sont aussi ceux que les attaquants cherchent en premier. La formation « Réseaux et protocoles » a montré **d'où** on administre (une zone dédiée, un bastion). Ici, on règle **le service lui-même**.\n\n### Le serveur SSH\n\nLe comportement du serveur SSH se règle dans `/etc/ssh/sshd_config`. Les réglages essentiels :\n\n| Directive | Valeur conseillée | Pourquoi |\n|---|---|---|\n| `PermitRootLogin` | `no` | On se connecte avec son compte, puis `sudo` |\n| `PasswordAuthentication` | `no` | Clés seulement : pas de mot de passe à deviner ou à voler |\n| `KbdInteractiveAuthentication` | `no` | Autre forme de saisie de mot de passe, à fermer aussi |\n| `PermitEmptyPasswords` | `no` | Jamais de compte sans mot de passe |\n| `AllowGroups` | un groupe dédié | Seuls les membres peuvent se connecter |\n| `MaxAuthTries` | `3` | Limite les essais par connexion |\n| `X11Forwarding`, `AllowTcpForwarding`, `AllowAgentForwarding` | `no` | Pas de tunnel ni de relais qui contournerait le cloisonnement |\n| `LogLevel` | `VERBOSE` | Journalise l'empreinte de la clé utilisée à chaque connexion |\n\nAvant de redémarrer le service, on **vérifie la syntaxe** avec `sshd -t`, et on **garde une session ouverte** pendant qu'on teste une nouvelle connexion : une erreur dans ce fichier peut couper tous les accès au serveur.\n\n### Le bureau à distance Windows (RDP)\n\n- Jamais exposé sur Internet : c'est l'une des premières portes d'entrée des rançongiciels.\n- **Authentification au niveau du réseau** (NLA) obligatoire : l'utilisateur s'authentifie avant même que la session graphique ne s'ouvre.\n- Autorisé seulement depuis la zone d'administration ou le bastion, par le pare-feu de la machine.\n- Les droits de connexion à distance réservés à un groupe dédié, pas à tous les administrateurs."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "Un fichier peut en cacher un autre",
+              "markdown": "Sur les distributions récentes, `sshd_config` commence souvent par une ligne `Include /etc/ssh/sshd_config.d/*.conf`. Or le serveur SSH retient la **première** valeur lue pour chaque directive : un fichier de ce dossier (déposé par l'installateur ou un outil d'initialisation des machines virtuelles) peut rétablir `PasswordAuthentication yes` sans qu'on le voie dans le fichier principal. La commande `sshd -T`, lancée en `root`, affiche la configuration **réellement appliquée**."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- SSH : pas de root, pas de mot de passe, un groupe autorisé, pas de tunnels, journalisation détaillée.\n- Vérifier avec `sshd -t`, contrôler la configuration réelle avec `sshd -T`, garder une session ouverte pendant le test.\n- RDP : jamais sur Internet, NLA obligatoire, depuis la zone d'administration seulement."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les recommandations de l'ANSSI pour OpenSSH",
+              "markdown": "L'ANSSI détaille dans ses recommandations pour un usage sécurisé d'OpenSSH le choix des algorithmes, la protection des clés privées, la configuration du client et du serveur, et l'usage d'un bastion. La page de manuel `sshd_config` décrit chaque directive et sa valeur par défaut, qui change parfois d'une version à l'autre : `KbdInteractiveAuthentication` a ainsi remplacé `ChallengeResponseAuthentication`, gardé comme alias.",
+              "references": [
+                "anssi-openssh",
+                "sshd-config"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limiter-ce-qui-s-execute",
+          "type": "lecon",
+          "titre": "Limiter ce qui peut s'exécuter",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Un attaquant qui a pris pied sur une machine veut **exécuter ses outils** : un script, un programme téléchargé, une macro. Plusieurs réglages lui compliquent la tâche.\n\n### Sous Windows\n\n- **Macros Office.** Depuis 2022, Microsoft bloque par défaut les macros des documents venus d'Internet. On garde ce réglage, et on le complète par stratégie de groupe : macros désactivées, sauf documents signés par l'entreprise.\n- **PowerShell.** Outil d'administration remarquable, donc outil d'attaque aussi. On active la **journalisation des blocs de script** (chaque script exécuté est enregistré, même s'il est masqué), et on retire l'ancien moteur PowerShell 2.0 quand il est encore présent, car il ne sait rien journaliser.\n- **[[Liste d'autorisation]].** *App Control for Business* (anciennement WDAC) ou AppLocker n'autorisent que les programmes signés par des éditeurs choisis ou installés dans des dossiers protégés. Un programme téléchargé dans `Téléchargements` ne se lance pas. C'est l'une des mesures les plus efficaces, et l'une des plus exigeantes à mettre en place : on commence en mode **audit**, qui journalise sans bloquer.\n- **Microsoft Defender** propose des règles de réduction de la surface d'attaque, par exemple « empêcher les applications Office de créer des processus enfants ».\n\n### Sous Linux\n\n- **Options de montage.** Les dossiers où tout le monde peut écrire (`/tmp`, `/var/tmp`, `/dev/shm`) sont montés avec `noexec` (rien ne s'y exécute), `nosuid` (les bits setuid y sont ignorés) et `nodev`.\n- **[[Contrôle d'accès obligatoire]].** **SELinux** (Red Hat, Fedora) et **AppArmor** (Debian, Ubuntu) confinent chaque service à ce qu'il a le droit de faire, **même s'il tourne en root**. Un serveur web compromis ne peut alors lire que ses propres fichiers. Le réflexe à proscrire : les désactiver au premier message d'erreur ; on corrige la politique à la place.\n- **Démarrage sécurisé** (*Secure Boot*) : seul un chargeur de démarrage et un noyau signés démarrent."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Chez Logivia : SELinux désactivé « temporairement »",
+              "markdown": "Léa avait désactivé SELinux sur son serveur de test, deux ans plus tôt, pour qu'un outil fonctionne. Hugo le réactive en mode **permissif** (il journalise sans bloquer), relève pendant une semaine les refus qu'il aurait prononcés, corrige la politique pour l'outil de Léa, puis repasse en mode **appliqué** (*enforcing*). Coût : une demi-journée. La commande `getenforce` affiche le mode en cours."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Windows : macros bloquées, PowerShell journalisé, liste d'autorisation (en audit d'abord), règles de Defender.\n- Linux : `noexec`, `nosuid`, `nodev` sur les dossiers partagés ; SELinux ou AppArmor en mode appliqué.\n- Un mécanisme de protection qui gêne se règle, il ne se désactive pas."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "ms-baselines",
+                "anssi-linux"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reglage-et-menace",
+          "type": "association",
+          "titre": "Ce que chaque réglage empêche",
+          "dureeEstimeeMinutes": 4,
+          "consigne": "Associez chaque réglage à l'attaque qu'il rend plus difficile.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "`PasswordAuthentication no` sur le serveur SSH",
+              "droite": "Deviner ou réutiliser un mot de passe volé"
+            },
+            {
+              "id": "p2",
+              "gauche": "Désactiver LLMNR et NetBIOS",
+              "droite": "Répondre à la place d'un serveur introuvable pour capter des empreintes"
+            },
+            {
+              "id": "p3",
+              "gauche": "Désinstaller SMB version 1",
+              "droite": "Exploiter une faille ancienne du partage de fichiers"
+            },
+            {
+              "id": "p4",
+              "gauche": "Monter `/tmp` avec `noexec`",
+              "droite": "Lancer un outil déposé dans un dossier ouvert à tous"
+            },
+            {
+              "id": "p5",
+              "gauche": "Liste d'autorisation des programmes",
+              "droite": "Exécuter un programme téléchargé par l'attaquant"
+            },
+            {
+              "id": "p6",
+              "gauche": "Journalisation des blocs de script PowerShell",
+              "droite": "Agir en PowerShell sans laisser de trace"
+            }
+          ],
+          "explication": "Aucun réglage n'arrête tout ; chacun ferme un chemin précis. C'est leur accumulation, la défense en profondeur, qui rend l'attaque longue, coûteuse et visible."
+        },
+        {
+          "id": "tp-durcir-ssh",
+          "type": "pratique",
+          "titre": "TP : durcir la configuration du serveur SSH",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **relire une configuration de serveur SSH**, la **corriger** selon les recommandations, et **préparer son application** sans risquer de vous couper l'accès au serveur.",
+          "environnement": "- Un éditeur de texte. Aucun serveur n'est nécessaire : la configuration est fournie dans le fichier `sshd_config`.\n- La leçon « Administrer à distance : SSH et RDP ». La page de manuel `sshd_config` (lien dans les références) décrit chaque directive.\n- Le contexte, rappelé en tête du fichier : un serveur de test dans la zone des serveurs, administré par Léa et Julien depuis le bastion, avec des clés SSH déjà installées.",
+          "fichiers": [
+            {
+              "nom": "sshd_config",
+              "langage": "texte",
+              "description": "La configuration actuelle du serveur SSH de srv-portail-test.",
+              "contenu": "# /etc/ssh/sshd_config - srv-portail-test (extrait)\n# Serveur de test du portail de suivi des colis.\n# Interface d'administration : 10.10.0.41 (zone SERVEURS).\n# Administrateurs : lea et julien, membres du groupe ssh-admins,\n# qui se connectent depuis le bastion 10.40.0.10 avec leurs cles.\n\nPort 22\nListenAddress 0.0.0.0\nPermitRootLogin yes\nPubkeyAuthentication yes\nPasswordAuthentication yes\nPermitEmptyPasswords yes\nKbdInteractiveAuthentication yes\nMaxAuthTries 10\nLoginGraceTime 2m\nX11Forwarding yes\nAllowTcpForwarding yes\nAllowAgentForwarding yes\nPermitTunnel yes\nLogLevel QUIET\nUsePAM yes\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Comprendre chaque directive",
+              "markdown": "Pour chaque ligne du fichier, notez en une phrase ce qu'elle autorise. Aidez-vous du tableau de la leçon et de la page de manuel.",
+              "resultat": "Vous avez une phrase par directive. Par exemple : `ListenAddress 0.0.0.0` signifie que le serveur écoute sur toutes ses interfaces ; `LogLevel QUIET` qu'il ne journalise presque rien."
+            },
+            {
+              "titre": "Lister les problèmes",
+              "markdown": "Repérez toutes les directives trop permissives, et ce qui **manque** au regard du contexte (qui doit pouvoir se connecter, et d'où).",
+              "resultat": "Vous trouvez au moins neuf problèmes : connexion de root, mots de passe acceptés, mots de passe vides acceptés, saisie interactive ouverte, dix essais par connexion, tunnels, relais et affichage X11 autorisés, journalisation quasi nulle, écoute sur toutes les interfaces, et aucune restriction aux membres de `ssh-admins`."
+            },
+            {
+              "titre": "Écrire la configuration corrigée",
+              "markdown": "Réécrivez le fichier en ne gardant que ce qui est nécessaire, avec les valeurs conseillées. Ajoutez la directive qui réserve la connexion au groupe `ssh-admins`.",
+              "resultat": "Votre fichier refuse root et les mots de passe, n'accepte que les clés, limite les essais, ferme tunnels et relais, journalise en mode `VERBOSE`, écoute sur `10.10.0.41` et réserve l'accès à `ssh-admins`."
+            },
+            {
+              "titre": "Préparer l'application sans se couper l'accès",
+              "markdown": "Rédigez, dans l'ordre, les gestes que vous feriez sur le vrai serveur pour appliquer cette configuration en sécurité. Pensez à : la vérification des clés, la syntaxe, les fichiers inclus, la session de secours, le test, et le pare-feu.",
+              "resultat": "Votre procédure vérifie d'abord que Léa et Julien se connectent bien par clé, teste la syntaxe avec `sshd -t`, contrôle la configuration réelle avec `sshd -T`, recharge le service en gardant une session ouverte, teste une nouvelle connexion depuis le bastion, puis restreint SSH au bastion dans le pare-feu."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "Ma configuration refuse la connexion de root et l'authentification par mot de passe"
+            },
+            {
+              "id": "v2",
+              "texte": "Ma configuration réserve la connexion au groupe ssh-admins"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai fermé les tunnels, le relais de l'agent et l'affichage X11"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai réglé la journalisation sur VERBOSE"
+            },
+            {
+              "id": "v5",
+              "texte": "Ma procédure garde une session ouverte et vérifie la syntaxe avant de recharger le service"
+            },
+            {
+              "id": "v6",
+              "texte": "Je sais qu'un fichier de sshd_config.d peut l'emporter sur le fichier principal, et comment le vérifier"
+            }
+          ],
+          "solution": {
+            "titre": "Une configuration corrigée et sa procédure",
+            "markdown": "```text\n\nListenAddress 10.10.0.41\nPermitRootLogin no\nPubkeyAuthentication yes\nPasswordAuthentication no\nPermitEmptyPasswords no\nKbdInteractiveAuthentication no\nAuthenticationMethods publickey\nAllowGroups ssh-admins\nMaxAuthTries 3\nLoginGraceTime 30\nX11Forwarding no\nAllowTcpForwarding no\nAllowAgentForwarding no\nPermitTunnel no\nLogLevel VERBOSE\nUsePAM yes\n```\n\n`Port 22` peut rester : changer de port ne réduit que le bruit des robots, pas le risque. `UsePAM yes` reste utile pour les règles de session et de compte du système.\n\n**La procédure**\n\n1. Vérifier que `lea` et `julien` sont membres de `ssh-admins` et se connectent déjà **par clé** (sinon, la nouvelle configuration les bloquerait).\n2. Repérer les fichiers inclus : `ls /etc/ssh/sshd_config.d/`. Y supprimer ou corriger toute directive contraire (par exemple `PasswordAuthentication yes`).\n3. Tester la syntaxe : `sshd -t` (en root). Aucun message : la syntaxe est bonne.\n4. Contrôler la configuration réellement appliquée : `sshd -T | grep -Ei 'permitrootlogin|passwordauthentication|allowgroups'`.\n5. **Garder ouverte** la session en cours, puis recharger le service : `systemctl reload ssh` (Debian, Ubuntu) ou `systemctl reload sshd` (Red Hat). Sur les Ubuntu récents, où SSH démarre à la demande (`ssh.socket`), le changement de `ListenAddress` demande en plus `systemctl daemon-reload` puis `systemctl restart ssh.socket`.\n6. Depuis le bastion, ouvrir une **nouvelle** connexion. Si elle échoue, corriger depuis la session restée ouverte.\n7. Restreindre le port 22 au seul bastion `10.40.0.10` dans le pare-feu de la machine et dans celui de la zone.\n\n**Après** : la journalisation `VERBOSE` fait apparaître l'empreinte de la clé à chaque connexion ; le module 4 montre comment lire ces journaux."
+          },
+          "nettoyage": "Rien à remettre en état : le serveur est fictif. Gardez votre configuration corrigée comme modèle si vous administrez des serveurs Linux.",
+          "references": [
+            "anssi-openssh",
+            "sshd-config"
+          ]
+        },
+        {
+          "id": "fiches-s3",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Le premier geste",
+              "verso": "Désinstaller ce qui ne sert pas ; arrêter plutôt que laisser tourner."
+            },
+            {
+              "recto": "Écouter au plus près",
+              "verso": "Un service utilisé localement écoute sur `127.0.0.1`, pas sur toutes les interfaces."
+            },
+            {
+              "recto": "Trois vieux protocoles Windows",
+              "verso": "SMB v1, LLMNR, NetBIOS : à désactiver par stratégie de groupe."
+            },
+            {
+              "recto": "SSH : les quatre réglages clés",
+              "verso": "Pas de root, pas de mot de passe, un groupe autorisé, pas de tunnels."
+            },
+            {
+              "recto": "Avant de recharger SSH",
+              "verso": "`sshd -t` pour la syntaxe, `sshd -T` pour la configuration réelle, une session gardée ouverte."
+            },
+            {
+              "recto": "RDP",
+              "verso": "Jamais sur Internet, NLA obligatoire, depuis la zone d'administration seulement."
+            },
+            {
+              "recto": "Liste d'autorisation",
+              "verso": "Seuls les programmes autorisés s'exécutent. Commencer en mode audit."
+            },
+            {
+              "recto": "`noexec`, `nosuid`, `nodev`",
+              "verso": "Options de montage des dossiers ouverts à tous : rien ne s'y exécute, les setuid y sont ignorés."
+            },
+            {
+              "recto": "SELinux, AppArmor",
+              "verso": "Confinent un service même root. Se règlent, ne se désactivent pas."
+            }
+          ]
+        },
+        {
+          "id": "quiz-s3",
+          "type": "quiz",
+          "titre": "Quiz du module 3",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Un service n'est plus utilisé sur un serveur. Quelle est la meilleure option ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le désinstaller"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'arrêter, sans le désactiver"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le laisser, il ne gêne pas"
+                },
+                {
+                  "id": "d",
+                  "texte": "Changer son port"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Désinstallé, il n'a plus de faille ni de mise à jour à suivre. Arrêté sans être désactivé, il redémarrera au prochain démarrage."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Une base de données n'est utilisée que par l'application installée sur le même serveur. Sur quelle adresse doit-elle écouter ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "`127.0.0.1`"
+                },
+                {
+                  "id": "b",
+                  "texte": "`0.0.0.0`"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'adresse publique du serveur"
+                },
+                {
+                  "id": "d",
+                  "texte": "Peu importe, le pare-feu protège"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Écouter sur l'adresse de bouclage la rend injoignable depuis le réseau, même si le pare-feu est mal réglé."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Désactiver LLMNR et NetBIOS sur les postes Windows empêche un attaquant présent sur le réseau local de capter des empreintes de mots de passe en répondant à la place d'un serveur.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "C'est l'attaque vue dans « Réseaux et protocoles ». Le réglage se déploie par stratégie de groupe sur tout le parc."
+            },
+            {
+              "id": "q4",
+              "type": "choix_multiple",
+              "enonce": "Quelles directives conviennent à un serveur SSH durci ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "`PermitRootLogin no`"
+                },
+                {
+                  "id": "b",
+                  "texte": "`PasswordAuthentication no`"
+                },
+                {
+                  "id": "c",
+                  "texte": "`AllowGroups ssh-admins`"
+                },
+                {
+                  "id": "d",
+                  "texte": "`AllowTcpForwarding yes`"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "On refuse root et les mots de passe, on réserve l'accès à un groupe, et on ferme les tunnels qui contourneraient le cloisonnement."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Vous modifiez `sshd_config` sur un serveur distant. Quelle précaution prendre avant de recharger le service ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Vérifier la syntaxe avec `sshd -t` et garder une session ouverte pendant le test"
+                },
+                {
+                  "id": "b",
+                  "texte": "Redémarrer le serveur entier"
+                },
+                {
+                  "id": "c",
+                  "texte": "Désactiver le pare-feu le temps de l'essai"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucune"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une erreur peut couper tous les accès. La session restée ouverte permet de corriger."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "`PasswordAuthentication no` est bien dans `sshd_config`, mais le serveur accepte encore les mots de passe. Quelle est la cause probable ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un fichier inclus de `sshd_config.d` fixe `PasswordAuthentication yes`, et la première valeur lue l'emporte"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le serveur ignore cette directive"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il faut redémarrer le poste client"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les mots de passe sont toujours acceptés en SSH"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "`sshd -T` affiche la configuration réellement appliquée et lève le doute."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Pourquoi active-t-on la journalisation des blocs de script PowerShell ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour enregistrer le contenu des scripts exécutés, même masqués par l'attaquant"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour accélérer PowerShell"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour bloquer tous les scripts"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour chiffrer les scripts"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "PowerShell est un outil d'attaque courant ; ses journaux permettent de voir ce qui a été exécuté."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Comment déployer une liste d'autorisation des programmes sans bloquer l'activité ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Commencer en mode audit, qui journalise sans bloquer, puis passer en mode appliqué"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'appliquer directement sur tout le parc"
+                },
+                {
+                  "id": "c",
+                  "texte": "Ne l'appliquer qu'aux serveurs exposés"
+                },
+                {
+                  "id": "d",
+                  "texte": "Autoriser tous les programmes du dossier Téléchargements"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le mode audit révèle les programmes légitimes oubliés avant qu'ils ne soient bloqués."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "SELinux bloque un outil légitime : le plus sûr est de le désactiver sur ce serveur.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "On passe temporairement en mode permissif pour relever les refus, on corrige la politique, puis on revient en mode appliqué."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Que fait l'option de montage `noexec` sur `/tmp` ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Elle empêche d'exécuter des programmes déposés dans `/tmp`"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle empêche d'écrire dans `/tmp`"
+                },
+                {
+                  "id": "c",
+                  "texte": "Elle chiffre `/tmp`"
+                },
+                {
+                  "id": "d",
+                  "texte": "Elle vide `/tmp` à chaque démarrage"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un attaquant dépose souvent ses outils dans un dossier ouvert à tous ; `noexec` l'empêche de les lancer directement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s4-correctifs-et-journaux",
+      "titre": "Correctifs et journaux",
+      "resume": "Gérer les correctifs comme un processus : veille (CERT-FR, catalogue KEV), priorités, déploiement par vagues, redémarrage et vérification. Journaliser ce qui révèle une prise de contrôle, sous Windows (4624, 4625, 4672, 4720, 7045, 1102…) et sous Linux, avec des horloges synchronisées et des journaux centralisés. TP : lire les journaux de deux serveurs attaqués et reconstituer la chronologie.",
+      "objectifs": [
+        "Organiser la veille et la priorisation des correctifs",
+        "Décrire un déploiement de correctifs par vagues, avec redémarrage et vérification",
+        "Citer les événements à journaliser en priorité et reconnaître les principaux numéros d'événements Windows",
+        "Expliquer pourquoi synchroniser les horloges et centraliser les journaux",
+        "Lire un journal d'authentification et reconstituer la chronologie d'une intrusion"
+      ],
+      "dureeEstimeeMinutes": 59,
+      "activites": [
+        {
+          "id": "gerer-les-correctifs",
+          "type": "lecon",
+          "titre": "Gérer les correctifs, pas seulement les installer",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "La formation « Fondamentaux » a posé le principe : **mettre à jour**, vite. Sur un parc de plusieurs centaines de machines, cela devient un **processus**, avec ses rôles, ses délais et ses contrôles. C'est ce qu'on appelle la gestion des correctifs.\n\n### Savoir ce qui sort\n\n- Les **éditeurs** publient leurs correctifs à date fixe ou au fil de l'eau. Microsoft publie les siens le deuxième mardi de chaque mois ; les distributions Linux publient des avis de sécurité pour chaque paquet corrigé.\n- Le **CERT-FR** publie des **avis** sur les vulnérabilités et des **alertes** quand une faille est activement exploitée. S'y abonner est le minimum.\n- Le catalogue **KEV** de l'agence américaine CISA recense les vulnérabilités dont l'exploitation est avérée : c'est un bon indicateur de priorité.\n\n### Prioriser\n\nToutes les failles ne se valent pas. On traite **d'abord** :\n\n1. les failles **activement exploitées** (alerte du CERT-FR, catalogue KEV) ;\n2. sur les machines **exposées à Internet** (VPN, pare-feu, messagerie, serveurs web) ;\n3. puis celles qui touchent les systèmes les plus **sensibles** (annuaire, sauvegardes, paie).\n\nLa note de gravité (CVSS, formation « Fondamentaux ») aide, mais une faille moyenne exploitée sur un équipement exposé passe avant une faille critique sur un serveur isolé.\n\nLogivia s'est fixé des délais : **quelques jours** pour une faille exploitée sur un équipement exposé, le **cycle mensuel** pour le reste, une **dérogation écrite** pour toute exception."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Déployer sans casser\n\n- **Par vagues.** Un groupe pilote (quelques postes de l'équipe informatique, un serveur de test) reçoit le correctif d'abord ; le reste du parc suit quelques jours après, si rien n'a cassé.\n- **Automatiser.** Windows Update for Business ou WSUS pour Windows ; `unattended-upgrades` (Debian, Ubuntu) ou `dnf-automatic` (Red Hat, Fedora) pour les correctifs de sécurité Linux. Une mise à jour manuelle est une mise à jour oubliée.\n- **Redémarrer.** Beaucoup de correctifs (noyau Linux, Windows) ne prennent effet qu'au redémarrage. Un serveur « à jour » qui n'a pas redémarré depuis six mois fait encore tourner l'ancien code.\n- **Ne pas oublier le reste** : navigateurs, lecteurs PDF, environnements Java, bibliothèques des applications, micrologiciels des serveurs, des pare-feu et des imprimantes.\n\n### Vérifier\n\nOn ne sait qu'un correctif est installé que si on l'a **vérifié** : un rapport de conformité, machine par machine, montre ce qui manque. Les machines qui n'apparaissent jamais dans ce rapport sont souvent les plus en retard."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : le serveur qui ne redémarrait jamais",
+              "markdown": "Le rapport de conformité de Hugo montrait le serveur de fichiers « à jour ». Pourtant, le noyau en cours datait de quatorze mois : les correctifs étaient installés, mais personne n'osait redémarrer un serveur « qui marche ». Julien a fixé une **fenêtre de maintenance** mensuelle, annoncée aux équipes, le dimanche matin."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Veille : éditeurs, avis et alertes du CERT-FR, catalogue KEV.\n- Priorité : failles exploitées, puis machines exposées, puis systèmes sensibles.\n- Déploiement par vagues, automatisé, **avec redémarrage**.\n- Vérification par un rapport de conformité ; dérogation écrite pour toute exception."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-cert-fr",
+                "cisa-kev"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "journaliser",
+          "type": "lecon",
+          "titre": "Journaliser ce qui compte",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Dans l'attaque du concurrent de Logivia, les attaquants sont restés **dix jours** sur le réseau. Ce qu'ils ont fait a laissé des traces… sur des machines dont les journaux étaient gardés trois jours, ou effacés par les attaquants eux-mêmes. Journaliser, c'est se donner la possibilité de **voir** une attaque en cours, et de **comprendre** après coup ce qui s'est passé.\n\n### Que journaliser ?\n\nEn priorité, ce qui révèle une prise de contrôle :\n\n- les **connexions**, réussies et échouées ;\n- les **élévations de privilèges** (`sudo`, droits spéciaux attribués) ;\n- les **créations et modifications de comptes**, et les ajouts à des groupes d'administration ;\n- les **créations de services et de tâches planifiées**, moyens classiques de s'installer durablement ;\n- les **lancements de programmes**, avec leur ligne de commande, au moins sur les serveurs sensibles ;\n- l'**effacement des journaux**, qui n'a presque jamais de raison légitime.\n\n### Sous Windows\n\nLes événements de sécurité portent un **numéro** stable, qu'on apprend à reconnaître :\n\n| N° | Événement |\n|---|---|\n| 4624 | Ouverture de session réussie |\n| 4625 | Échec d'ouverture de session |\n| 4672 | Privilèges spéciaux attribués à la session (compte administrateur) |\n| 4688 | Création d'un processus (avec la ligne de commande, si activée) |\n| 4720 | Création d'un compte |\n| 4732 | Ajout d'un membre à un groupe local, dont Administrateurs |\n| 7045 | Installation d'un service (journal Système) |\n| 1102 | Effacement du journal de sécurité |\n\nPlusieurs de ces événements ne sont enregistrés que si la **stratégie d'audit avancée** les active. Les bases de sécurité de Microsoft et les référentiels de l'ANSSI indiquent lesquels.\n\n### Sous Linux\n\n- Le journal de `systemd` (`journalctl`) rassemble les messages du système et des services.\n- Les connexions et les `sudo` sont dans `/var/log/auth.log` (Debian, Ubuntu) ou `/var/log/secure` (Red Hat), ou seulement dans `journalctl` sur les versions récentes.\n- **auditd** enregistre finement les appels sensibles : modifications de `/etc/sudoers`, de `/etc/passwd`, exécutions en root."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Trois conditions pour que les journaux servent\n\n1. **À l'heure.** Toutes les machines synchronisent leur horloge sur la même source (NTP). Sans cela, impossible de reconstituer une chronologie entre deux serveurs.\n2. **Centralisés.** Les journaux sont **envoyés au fil de l'eau** vers un [[collecteur de journaux]] central (rsyslog ou journald pour Linux, le transfert d'événements de Windows), hors de portée de l'attaquant. Un attaquant qui efface les journaux d'un serveur n'efface pas la copie centrale.\n3. **Conservés et protégés.** Assez longtemps pour remonter le fil d'une attaque découverte tard : de six mois à un an selon les obligations et l'analyse de risque. Accès en lecture réservé, aucune modification possible.\n\nLa formation « Détection et supervision » montrera comment exploiter ces journaux pour lever des alertes."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Journaliser : connexions, élévations, comptes et groupes, services et tâches, programmes lancés, effacement des journaux.\n- Windows : 4624, 4625, 4672, 4688, 4720, 4732, 7045, 1102, à activer par la stratégie d'audit.\n- Linux : `journalctl`, `auth.log` ou `secure`, auditd.\n- Horloges synchronisées, journaux centralisés au fil de l'eau, conservés et protégés."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les recommandations de journalisation",
+              "markdown": "L'ANSSI a publié des recommandations pour la mise en œuvre d'un système de journalisation : choix des sources, horodatage, transport, stockage, durée de conservation, protection du collecteur. Microsoft tient à jour une liste des événements à surveiller dans un environnement Active Directory, avec leur niveau de criticité.\n\nLe numéro **4104** (journal PowerShell) enregistre le contenu des blocs de script, quand la journalisation vue au module 3 est activée.",
+              "references": [
+                "anssi-journalisation",
+                "ms-events"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "numeros-d-evenements",
+          "type": "association",
+          "titre": "Les événements Windows à reconnaître",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque numéro d'événement Windows à sa signification.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "4624",
+              "droite": "Ouverture de session réussie"
+            },
+            {
+              "id": "p2",
+              "gauche": "4625",
+              "droite": "Échec d'ouverture de session"
+            },
+            {
+              "id": "p3",
+              "gauche": "4672",
+              "droite": "Privilèges spéciaux attribués à la session"
+            },
+            {
+              "id": "p4",
+              "gauche": "4720",
+              "droite": "Création d'un compte"
+            },
+            {
+              "id": "p5",
+              "gauche": "7045",
+              "droite": "Installation d'un service"
+            },
+            {
+              "id": "p6",
+              "gauche": "1102",
+              "droite": "Effacement du journal de sécurité"
+            }
+          ],
+          "explication": "Une rafale de 4625 suivie d'un 4624 depuis la même source évoque un mot de passe deviné. Un 7045 inattendu ou un 1102 méritent toujours une explication."
+        },
+        {
+          "id": "correctif-critique",
+          "type": "ordre",
+          "titre": "Un correctif urgent, dans l'ordre",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Le CERT-FR publie une alerte : une faille du VPN de Logivia est activement exploitée. Remettez les étapes dans l'ordre.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Lire l'alerte et identifier les versions concernées"
+            },
+            {
+              "id": "e2",
+              "texte": "Retrouver dans l'inventaire les équipements qui utilisent ces versions"
+            },
+            {
+              "id": "e3",
+              "texte": "Appliquer le correctif sur un équipement de secours ou en dehors des heures de pointe, et vérifier que le VPN fonctionne"
+            },
+            {
+              "id": "e4",
+              "texte": "Déployer sur les autres équipements et les redémarrer"
+            },
+            {
+              "id": "e5",
+              "texte": "Vérifier la version installée partout, et chercher dans les journaux des traces d'exploitation antérieures"
+            }
+          ],
+          "explication": "Une faille exploitée sur un équipement exposé se traite en quelques jours, pas au cycle mensuel. La dernière étape compte : l'équipement a pu être compromis avant le correctif, que celui-ci n'efface pas."
+        },
+        {
+          "id": "tp-lire-des-journaux",
+          "type": "pratique",
+          "titre": "TP : lire les journaux de deux serveurs",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **lire un journal d'authentification Linux** et **une suite d'événements de sécurité Windows**, distinguer une activité légitime d'une intrusion, **reconstituer une chronologie**, et relier chaque étape de l'attaque à la mesure de durcissement qui l'aurait empêchée.",
+          "environnement": "- Un éditeur de texte ou un tableur. Aucun serveur n'est nécessaire : les journaux sont fournis.\n- `auth.log` : le journal d'authentification d'un serveur web de test de Logivia, exposé sur Internet par erreur (le « serveur oublié » de l'inventaire du module 1).\n- `evenements-srv-fichiers.csv` : des événements du serveur de fichiers Windows, récupérés sur le **collecteur central** de journaux.\n- Les adresses `10.40.0.0/24` sont celles de la zone d'administration, `10.50.0.0/24` celles des bureaux, `203.0.113.0/24` une plage de documentation qui figure ici une adresse sur Internet.",
+          "fichiers": [
+            {
+              "nom": "auth.log",
+              "langage": "texte",
+              "description": "Le journal d'authentification de srv-web-test, le 29 novembre.",
+              "contenu": "Nov 29 03:12:01 srv-web-test sshd[20311]: Invalid user admin from 203.0.113.45 port 40122\nNov 29 03:12:03 srv-web-test sshd[20311]: Failed password for invalid user admin from 203.0.113.45 port 40122 ssh2\nNov 29 03:12:09 srv-web-test sshd[20314]: Invalid user oracle from 203.0.113.45 port 40131\nNov 29 03:12:11 srv-web-test sshd[20314]: Failed password for invalid user oracle from 203.0.113.45 port 40131 ssh2\nNov 29 03:12:18 srv-web-test sshd[20319]: Failed password for root from 203.0.113.45 port 40140 ssh2\nNov 29 03:12:25 srv-web-test sshd[20322]: Failed password for root from 203.0.113.45 port 40152 ssh2\nNov 29 03:13:02 srv-web-test sshd[20340]: Invalid user ubuntu from 203.0.113.45 port 40210\nNov 29 03:13:04 srv-web-test sshd[20340]: Failed password for invalid user ubuntu from 203.0.113.45 port 40210 ssh2\nNov 29 03:14:31 srv-web-test sshd[20395]: Failed password for test from 203.0.113.45 port 40377 ssh2\nNov 29 03:14:40 srv-web-test sshd[20398]: Failed password for test from 203.0.113.45 port 40388 ssh2\nNov 29 03:14:52 srv-web-test sshd[20402]: Accepted password for test from 203.0.113.45 port 40391 ssh2\nNov 29 03:14:52 srv-web-test sshd[20402]: pam_unix(sshd:session): session opened for user test(uid=1003) by (uid=0)\nNov 29 03:16:10 srv-web-test sudo:     test : user NOT in sudoers ; TTY=pts/0 ; PWD=/home/test ; USER=root ; COMMAND=/bin/bash\nNov 29 03:21:33 srv-web-test sshd[20402]: pam_unix(sshd:session): session closed for user test\nNov 29 08:02:11 srv-web-test sshd[21877]: Accepted publickey for julien from 10.40.0.10 port 51220 ssh2: ED25519 SHA256:4f7Qk2xVd9mZsL1hRt8yWb3nEc6pJa0uGi5oKeTq2Ns\nNov 29 08:02:11 srv-web-test sshd[21877]: pam_unix(sshd:session): session opened for user julien(uid=1000) by (uid=0)\nNov 29 08:02:30 srv-web-test sudo:   julien : TTY=pts/1 ; PWD=/home/julien ; USER=root ; COMMAND=/usr/bin/apt-get upgrade\n"
+            },
+            {
+              "nom": "evenements-srv-fichiers.csv",
+              "langage": "texte",
+              "description": "Des événements de sécurité et système du serveur de fichiers, le 30 novembre, exportés du collecteur central.",
+              "contenu": "date;numero;journal;description\n2026-11-30 22:41:05;4625;Security;Echec d'ouverture de session - compte admin - type 3 (reseau) - source 10.50.0.23\n2026-11-30 22:41:06;4625;Security;Echec d'ouverture de session - compte administrateur - type 3 (reseau) - source 10.50.0.23\n2026-11-30 22:41:08;4625;Security;Echec d'ouverture de session - compte admin.local - type 3 (reseau) - source 10.50.0.23\n2026-11-30 22:43:12;4624;Security;Ouverture de session reussie - compte Administrateur (local) - type 3 (reseau) - source 10.50.0.23\n2026-11-30 22:43:12;4672;Security;Privileges speciaux attribues a la session - compte Administrateur\n2026-11-30 22:44:02;4720;Security;Creation du compte support-it - par Administrateur\n2026-11-30 22:44:20;4732;Security;Ajout de support-it au groupe local Administrateurs - par Administrateur\n2026-11-30 22:45:47;7045;System;Installation du service UpdaterSvc - fichier C:\\Users\\Public\\upd.exe - compte LocalSystem\n2026-11-30 22:51:30;1102;Security;Effacement du journal de securite - par Administrateur\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Lire le journal d'authentification Linux",
+              "markdown": "Dans `auth.log`, répondez :\n\n1. Quelle adresse tente de se connecter, sur quels comptes, et par quelle méthode ?\n2. La tentative réussit-elle ? Sur quel compte, à quelle heure ?\n3. Que tente ensuite l'attaquant, et avec quel résultat ?",
+              "resultat": "L'adresse `203.0.113.45` essaie des mots de passe sur des comptes courants (`admin`, `oracle`, `root`, `ubuntu`, `test`) : c'est une attaque par essais successifs. Elle réussit à 03:14:52 sur le compte **`test`**, avec un mot de passe. L'attaquant tente ensuite de devenir root avec `sudo`, ce qui lui est refusé (`user NOT in sudoers`), puis se déconnecte à 03:21:33."
+            },
+            {
+              "titre": "Distinguer le légitime",
+              "markdown": "Les trois dernières lignes d'`auth.log` sont-elles inquiétantes ? Justifiez à partir de la source, de la méthode d'authentification et de la commande lancée.",
+              "resultat": "Non : Julien se connecte depuis le bastion (`10.40.0.10`, zone d'administration), **par clé** (`Accepted publickey`, avec l'empreinte de la clé), à une heure ouvrée, et lance une mise à jour. C'est le comportement attendu d'un administrateur."
+            },
+            {
+              "titre": "Reconstituer la chronologie Windows",
+              "markdown": "Dans `evenements-srv-fichiers.csv`, racontez en une phrase par ligne ce qui se passe, puis répondez :\n\n1. D'où vient l'attaque ?\n2. Avec quel compte l'attaquant entre-t-il, et pourquoi ce compte a-t-il pu fonctionner ?\n3. Comment s'installe-t-il durablement ?\n4. Pourquoi voit-on encore ces événements alors que le journal a été effacé ?",
+              "resultat": "1. D'un poste des bureaux, `10.50.0.23`, sans doute compromis. 2. Avec le compte **Administrateur local**, après quelques essais : son mot de passe était identique sur toutes les machines avant LAPS (module 2). 3. Il crée un compte `support-it`, l'ajoute aux administrateurs locaux et installe un service qui lance `C:\\Users\\Public\\upd.exe` avec les droits SYSTEM. 4. Les événements ont été **envoyés au collecteur central** avant l'effacement local (1102)."
+            },
+            {
+              "titre": "Relier chaque étape à une mesure",
+              "markdown": "Pour chacun des deux incidents, listez les mesures de durcissement des modules 1 à 4 qui auraient empêché, freiné ou signalé chaque étape. Notez aussi ce que vous **ne savez pas** encore et qu'il faudrait chercher.",
+              "resultat": "Votre liste cite au moins : le retrait du serveur oublié ou son retrait d'Internet, `PasswordAuthentication no`, la suppression du compte `test` ; LAPS, le pare-feu des serveurs qui n'accepte pas les connexions d'administration depuis les bureaux, la liste d'autorisation qui bloque un programme dans `C:\\Users\\Public`, la centralisation des journaux. Et les inconnues : ce que l'attaquant a fait pendant sept minutes sur srv-web-test, et comment le poste `10.50.0.23` a été compromis."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai repéré l'attaque par essais successifs et la connexion réussie sur le compte test"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai reconnu la connexion de Julien comme légitime, et su dire pourquoi"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai reconstitué la chronologie Windows : essais, connexion administrateur, compte créé, service installé, journal effacé"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai expliqué pourquoi le compte Administrateur local a fonctionné, et quelle mesure l'aurait empêché"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai compris que la centralisation des journaux a gardé la trace malgré l'effacement"
+            },
+            {
+              "id": "v6",
+              "texte": "J'ai noté ce que les journaux ne disent pas et qu'il faudrait chercher"
+            }
+          ],
+          "solution": {
+            "titre": "Lecture commentée et mesures",
+            "markdown": "**srv-web-test, 29 novembre.** Un robot sur Internet essaie des couples identifiant-mot de passe courants. Le compte `test`, créé pour un essai et jamais supprimé, avait un mot de passe faible : la connexion réussit à 03:14:52. Le `sudo` refusé montre que l'attaquant cherchait à devenir root. **On ne sait pas** ce qu'il a fait pendant ses sept minutes de session : le journal d'authentification ne montre pas les commandes. Il faut traiter le serveur comme compromis (formation « Réponse aux incidents ») : l'isoler, chercher ce qui a été déposé (`/tmp`, `/home/test`, tâches planifiées), puis le reconstruire ou le retirer.\n\n*Mesures* : inventaire et retrait du serveur oublié (module 1) ; pas de SSH exposé sur Internet, ou alors depuis le bastion seulement (formation « Réseaux et protocoles ») ; `PasswordAuthentication no` (module 3) ; suppression des comptes d'essai (module 2).\n\n**srv-fichiers, 30 novembre.** Depuis un poste des bureaux, l'attaquant essaie quelques noms d'administrateur, puis réussit avec le compte **Administrateur local** du serveur : son mot de passe était celui de tous les postes, récupéré sur le poste compromis. L'événement 4672 confirme une session à privilèges. Il crée `support-it` (4720) et l'ajoute aux administrateurs (4732) pour garder un accès, installe un service SYSTEM qui lance un programme déposé dans un dossier ouvert à tous (7045), puis efface le journal (1102). Seul le **collecteur central** a gardé la trace.\n\n*Mesures* : LAPS (module 2), qui rend le mot de passe local unique ; un pare-feu de serveur qui refuse les connexions d'administration depuis la zone des bureaux (« Réseaux et protocoles ») ; une liste d'autorisation qui empêche `upd.exe` de s'exécuter depuis `C:\\Users\\Public` (module 3) ; une alerte sur 7045, 4720, 4732 et 1102 (formation « Détection et supervision »).\n\n**À chercher ensuite** : comment `10.50.0.23` a été compromis (un e-mail ? une clé USB ?), et si l'attaquant a utilisé le même mot de passe ailleurs."
+          },
+          "nettoyage": "Rien à remettre en état : les journaux sont fictifs.",
+          "references": [
+            "ms-events",
+            "anssi-journalisation"
+          ]
+        },
+        {
+          "id": "fiches-s4",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Où suivre les failles ?",
+              "verso": "Avis des éditeurs, avis et alertes du CERT-FR, catalogue KEV de la CISA."
+            },
+            {
+              "recto": "Quel ordre de priorité ?",
+              "verso": "Failles exploitées, puis machines exposées, puis systèmes sensibles."
+            },
+            {
+              "recto": "Déployer un correctif",
+              "verso": "Par vagues (pilote d'abord), automatisé, avec redémarrage, puis vérifié."
+            },
+            {
+              "recto": "Installé mais pas redémarré",
+              "verso": "Souvent, l'ancien code tourne encore. Prévoir une fenêtre de maintenance."
+            },
+            {
+              "recto": "4624 / 4625",
+              "verso": "Ouverture de session réussie / échouée."
+            },
+            {
+              "recto": "4672",
+              "verso": "Privilèges spéciaux attribués : session d'un compte administrateur."
+            },
+            {
+              "recto": "4720, 4732, 7045",
+              "verso": "Compte créé, ajout à un groupe local, service installé : moyens de rester."
+            },
+            {
+              "recto": "1102",
+              "verso": "Journal de sécurité effacé : presque jamais légitime."
+            },
+            {
+              "recto": "Trois conditions pour des journaux utiles",
+              "verso": "À l'heure (NTP), centralisés au fil de l'eau, conservés et protégés."
+            }
+          ]
+        },
+        {
+          "id": "quiz-s4",
+          "type": "quiz",
+          "titre": "Quiz du module 4",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quelle faille traiter en premier ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une faille de gravité moyenne, activement exploitée, sur le VPN exposé à Internet"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une faille critique, sans exploitation connue, sur un serveur isolé"
+                },
+                {
+                  "id": "c",
+                  "texte": "La plus ancienne"
+                },
+                {
+                  "id": "d",
+                  "texte": "Celle du logiciel le plus utilisé en interne"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Exploitation avérée et exposition l'emportent sur la note de gravité seule."
+            },
+            {
+              "id": "q2",
+              "type": "vrai_faux",
+              "enonce": "Un serveur dont tous les correctifs sont installés est protégé, même s'il n'a pas redémarré depuis des mois.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Beaucoup de correctifs, dont ceux du noyau, ne prennent effet qu'au redémarrage."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Pourquoi déployer les correctifs par vagues ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour détecter sur un groupe pilote un correctif qui casse quelque chose, avant tout le parc"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour économiser de la bande passante"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que les éditeurs l'imposent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour retarder les mises à jour"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le groupe pilote limite les conséquences d'un correctif défectueux, sans retarder longtemps le reste."
+            },
+            {
+              "id": "q4",
+              "type": "choix_multiple",
+              "enonce": "Que faut-il mettre à jour, en plus du système ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les navigateurs et les lecteurs PDF"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les bibliothèques des applications"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les micrologiciels des serveurs, pare-feu et imprimantes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien d'autre : le système suffit"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Les failles se trouvent partout où il y a du code."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Une rafale d'événements 4625 depuis la même adresse, suivie d'un 4624 pour un compte administrateur, évoque :",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un mot de passe deviné après plusieurs essais"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une mise à jour en cours"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un redémarrage du serveur"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un utilisateur qui change son mot de passe"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Échecs répétés puis succès depuis la même source : c'est le signe classique d'une attaque par essais successifs réussie."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Quel événement Windows signale l'installation d'un service ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "7045"
+                },
+                {
+                  "id": "b",
+                  "texte": "4624"
+                },
+                {
+                  "id": "c",
+                  "texte": "4720"
+                },
+                {
+                  "id": "d",
+                  "texte": "1102"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Installer un service qui tourne avec les droits SYSTEM est un moyen classique de s'installer durablement."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Un attaquant efface le journal de sécurité d'un serveur. Qu'est-ce qui permet encore de savoir ce qu'il a fait ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La copie envoyée au fil de l'eau vers un collecteur central"
+                },
+                {
+                  "id": "b",
+                  "texte": "Rien"
+                },
+                {
+                  "id": "c",
+                  "texte": "La corbeille du serveur"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le journal du poste de l'administrateur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est la raison d'être de la centralisation : les journaux quittent la machine avant que l'attaquant ne puisse les effacer."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Pourquoi synchroniser l'horloge de toutes les machines sur une même source ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour pouvoir reconstituer une chronologie entre plusieurs machines"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour accélérer les connexions"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour que les certificats durent plus longtemps"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une enquête croise les journaux de plusieurs machines ; quelques minutes d'écart suffisent à brouiller l'ordre des événements."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Dans `auth.log`, la ligne `Accepted publickey for julien from 10.40.0.10` signifie :",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Julien s'est connecté avec une clé, depuis une adresse de la zone d'administration"
+                },
+                {
+                  "id": "b",
+                  "texte": "Julien s'est connecté avec un mot de passe"
+                },
+                {
+                  "id": "c",
+                  "texte": "La connexion de Julien a été refusée"
+                },
+                {
+                  "id": "d",
+                  "texte": "Julien a créé une clé"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La méthode (`publickey`) et la source (le bastion) sont celles attendues d'un administrateur."
+            },
+            {
+              "id": "q10",
+              "type": "vrai_faux",
+              "enonce": "Le journal d'authentification Linux montre toutes les commandes tapées par un utilisateur pendant sa session.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il montre les connexions et les `sudo`, pas les commandes ordinaires. Pour en savoir plus, il faut auditd ou d'autres sources."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s5-tenir-dans-la-duree",
+      "titre": "Tenir dans la durée",
+      "resume": "Le durcissement s'efface s'il n'est pas entretenu. Écrire la configuration (stratégies de groupe, Ansible), partir d'une image de référence, contrôler la conformité (OpenSCAP, outils Microsoft) ; traiter les machines impossibles à durcir par des mesures compensatoires et une date de sortie ; suivre quelques indicateurs. Cas pratique : le poste de l'imprimante d'étiquettes de Logivia.",
+      "objectifs": [
+        "Expliquer la dérive de configuration et les moyens de la détecter",
+        "Décrire une configuration écrite, relue et appliquée automatiquement",
+        "Proposer des mesures compensatoires pour une machine qu'on ne peut pas mettre à jour",
+        "Faire porter un écart échu par la bonne personne",
+        "Choisir quelques indicateurs pour suivre le durcissement"
+      ],
+      "dureeEstimeeMinutes": 42,
+      "activites": [
+        {
+          "id": "configuration-ecrite",
+          "type": "lecon",
+          "titre": "Une configuration écrite, appliquée et contrôlée",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Trois mois après le début du chantier, Hugo fait un constat décourageant : sur les dix serveurs durcis à la main en septembre, trois ont déjà « bougé ». Un `PasswordAuthentication yes` remis pour dépanner un prestataire, un service réactivé, un dossier redevenu ouvert à tous. C'est la **[[dérive de configuration]]** : sans contrôle, un système revient lentement vers ses réglages les plus permissifs.\n\n### Écrire la configuration\n\nLa réponse est d'**écrire** la configuration attendue dans des fichiers, et de la faire **appliquer par un outil** :\n\n- pour **Windows** dans un domaine, les **stratégies de groupe** (GPO), ou un outil de gestion des postes (comme Intune) pour les postes gérés depuis le cloud ;\n- pour **Linux**, un outil de gestion de configuration comme **Ansible**, Puppet ou Salt.\n\nExemple de tâche Ansible écrite par Hugo pour tous les serveurs Linux de Logivia :\n\n```yaml\n- name: Durcir le serveur SSH\n  ansible.builtin.copy:\n    dest: /etc/ssh/sshd_config.d/00-logivia.conf\n    content: |\n      PermitRootLogin no\n      PasswordAuthentication no\n      AllowGroups ssh-admins\n    mode: \"0644\"\n  notify: Recharger SSH\n```\n\nLe fichier s'appelle `00-logivia.conf` pour être lu **en premier** : avec SSH, la première valeur lue l'emporte (module 3).\n\nCes fichiers sont rangés dans un **dépôt Git**, modifiés par des demandes de fusion relues par un collègue, et appliqués régulièrement : un réglage modifié à la main est **remis en place** à l'application suivante, et la différence apparaît dans le rapport.\n\n### Partir d'une image de référence\n\nPlutôt que d'installer chaque serveur puis de le durcir, on prépare une **[[image de référence]]** : un système déjà installé au minimum, durci, à jour, à partir duquel on crée chaque nouvelle machine. Elle est reconstruite régulièrement, avec les derniers correctifs.\n\n### Contrôler la conformité\n\nDes outils comparent une machine à un référentiel et produisent un rapport mesure par mesure :\n\n- **OpenSCAP**, avec les profils du projet ComplianceAsCode, qui comprennent des profils pour les niveaux de l'ANSSI (BP-028) et pour les CIS Benchmarks ;\n- pour Windows, l'outil de comparaison de stratégies du *Security Compliance Toolkit* de Microsoft, ou les rapports de l'outil de gestion des postes.\n\nLe contrôle tourne **régulièrement**, pas seulement le jour de l'installation."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Sans contrôle, la configuration dérive vers le permissif.\n- Configuration écrite (GPO, Ansible…), rangée dans Git, relue, appliquée régulièrement.\n- Image de référence durcie pour les nouvelles machines.\n- Contrôle de conformité automatique et régulier (OpenSCAP, outils Microsoft)."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les profils ANSSI dans ComplianceAsCode",
+              "markdown": "Le projet libre **ComplianceAsCode** (anciennement *SCAP Security Guide*) traduit des référentiels de durcissement en règles vérifiables automatiquement, et souvent en corrections prêtes à appliquer (scripts ou tâches Ansible). Il propose, pour plusieurs distributions, des profils qui suivent les niveaux des recommandations de l'ANSSI pour GNU/Linux (minimal, intermédiaire, renforcé, élevé).\n\nL'outil **OpenSCAP** évalue une machine à partir de ces profils et produit un rapport HTML lisible, mesure par mesure, avec la justification de chacune. Lancé régulièrement, il mesure la dérive ; lancé sur une image de référence avant sa publication, il en garantit la conformité.",
+              "references": [
+                "complianceascode",
+                "anssi-linux",
+                "ms-baselines"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cas-difficiles-et-suivi",
+          "type": "lecon",
+          "titre": "Les cas difficiles, et le suivi dans la durée",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Ce qu'on ne peut pas durcir\n\nIl reste toujours des machines qu'on ne peut ni mettre à jour ni durcir comme les autres : un poste qui pilote une machine industrielle, un logiciel métier qui n'existe que sur un ancien système, un équipement dont le fabricant interdit toute modification. On ne les ignore pas, on les **entoure** :\n\n- **isoler** : une zone réseau à part, un seul flux autorisé vers ce qui est strictement nécessaire, ni Internet, ni messagerie ;\n- **réduire l'usage** : un compte dédié, sans droits d'administrateur, et personne ne navigue ni ne lit ses e-mails depuis cette machine ;\n- **verrouiller l'exécution** : une liste d'autorisation qui n'accepte que le logiciel métier ;\n- **surveiller** : journaux centralisés, alerte sur toute connexion inhabituelle ;\n- **fixer une date de sortie** : l'écart est documenté (module 1), avec un plan de remplacement et une échéance.\n\n### Suivre l'effort\n\nNadia présente chaque trimestre à la direction quelques **indicateurs**, toujours les mêmes, pour voir la tendance :\n\n| Indicateur | Ce qu'il montre |\n|---|---|\n| Part des machines conformes au référentiel | L'état du durcissement et la dérive |\n| Délai moyen d'installation des correctifs critiques | La réactivité |\n| Machines en fin de support | Le risque qui reste ouvert |\n| Écarts ouverts, et écarts échus | La discipline sur les exceptions |\n| Machines absentes de l'inventaire ou des rapports | Les angles morts |\n\nLe dernier est souvent le plus parlant : une machine qui n'apparaît dans aucun rapport n'est ni durcie, ni mise à jour, ni surveillée."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Ce qu'on ne peut pas durcir, on l'isole, on en réduit l'usage, on verrouille l'exécution, on le surveille, et on fixe une date de sortie.\n- Quelques indicateurs stables, présentés régulièrement : conformité, délai des correctifs, fin de support, écarts, angles morts."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-hygiene"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cycle-de-durcissement",
+          "type": "ordre",
+          "titre": "Le cycle du durcissement",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Remettez dans l'ordre les étapes d'un chantier de durcissement, tel que Logivia l'a mené.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Inventorier les machines, leur rôle, leur version et leur responsable"
+            },
+            {
+              "id": "e2",
+              "texte": "Choisir un référentiel et le niveau visé pour chaque catégorie de machines"
+            },
+            {
+              "id": "e3",
+              "texte": "Écrire la configuration dans des fichiers (stratégies de groupe, Ansible)"
+            },
+            {
+              "id": "e4",
+              "texte": "Appliquer sur un groupe pilote, en mode audit quand c'est possible"
+            },
+            {
+              "id": "e5",
+              "texte": "Déployer sur le parc et documenter les écarts"
+            },
+            {
+              "id": "e6",
+              "texte": "Contrôler la conformité régulièrement et corriger la dérive"
+            }
+          ],
+          "explication": "Le cycle ne s'arrête pas : chaque nouvelle version du référentiel ou du système relance les dernières étapes, et chaque contrôle peut révéler de nouvelles machines à inventorier."
+        },
+        {
+          "id": "logivia-poste-imprimante",
+          "type": "scenario",
+          "titre": "Logivia : le poste de l'imprimante d'étiquettes",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "À l'entrepôt de Mâcon, un vieux poste Windows 10, qui ne reçoit plus de correctifs, pilote l'imprimante d'étiquettes des colis. Son pilote exige SMB version 1. Le fabricant ne propose un nouveau pilote qu'avec une nouvelle imprimante, et le budget ne sera disponible que dans quatre mois. Karim Haddad, le chef d'équipe, en a besoin chaque jour. Vous aidez Nadia et Julien à décider.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Karim : « Il marche très bien, ce poste. Pourquoi y toucher ? » Que proposez-vous ?",
+              "choix": [
+                {
+                  "texte": "Le laisser tel quel : il marche, et l'entrepôt ne peut pas s'arrêter",
+                  "points": 0,
+                  "retour": "Un poste sans correctifs, avec SMB v1, sur le réseau de l'entrepôt : c'est exactement le point d'entrée d'un rançongiciel comme WannaCry. « Il marche » ne dit rien de sa sécurité.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Le débrancher aujourd'hui et commander une imprimante en urgence, hors budget",
+                  "points": 1,
+                  "retour": "La direction est juste, mais l'entrepôt ne peut pas cesser d'étiqueter les colis, et la commande prendra des semaines. Il faut une solution pour la période d'attente.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Le garder le temps du remplacement, en l'entourant de mesures compensatoires, avec un écart documenté et une date de sortie",
+                  "points": 2,
+                  "retour": "C'est la démarche des cas difficiles : on accepte un risque connu, réduit, limité dans le temps et validé, plutôt qu'un risque ignoré ou un arrêt de l'activité.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Quelles mesures compensatoires retenez-vous pour les quatre mois d'attente ?",
+              "choix": [
+                {
+                  "texte": "Un antivirus à jour : il suffit",
+                  "points": 0,
+                  "retour": "L'antivirus aide, mais ne corrige aucune faille du système ni de SMB v1. Il faut réduire ce que le poste peut joindre et ce qui peut le joindre.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Une zone réseau dédiée avec un seul flux vers le logiciel d'entrepôt, ni Internet ni messagerie, un compte local sans droits d'administrateur, une liste d'autorisation, et des journaux centralisés",
+                  "points": 2,
+                  "retour": "Le poste ne peut presque plus être atteint, ne peut presque rien joindre, n'exécute que le logiciel prévu, et toute anomalie se voit. Le risque résiduel est faible et connu.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Le sortir du réseau et transférer les fichiers d'étiquettes par clé USB",
+                  "points": 1,
+                  "retour": "Le poste n'est plus joignable par le réseau, mais les clés USB qui passent d'un poste à l'autre deviennent un nouveau chemin d'infection, et la manipulation ralentit l'entrepôt.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Six mois plus tard, l'écart arrive à échéance. L'imprimante n'est toujours pas remplacée : le budget a été reporté. Que faites-vous ?",
+              "choix": [
+                {
+                  "texte": "Prolonger l'écart de six mois, sans en parler",
+                  "points": 0,
+                  "retour": "Un écart prolongé en silence devient permanent. C'est ainsi que naissent les systèmes oubliés que l'on retrouve, des années plus tard, au cœur d'un incident.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Présenter le risque à la direction, avec le coût du remplacement et l'état des mesures compensatoires, et faire acter une nouvelle date ou le budget",
+                  "points": 2,
+                  "retour": "Le risque appartient à la direction, qui seule peut arbitrer le budget. Une décision écrite, avec une nouvelle date, garde l'écart sous contrôle.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Débrancher le poste sans prévenir, pour forcer la décision",
+                  "points": 0,
+                  "retour": "Arrêter l'étiquetage des colis sans décision de la direction, c'est provoquer soi-même l'incident de disponibilité qu'on voulait éviter.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : le risque est réduit, connu, daté et porté par la bonne personne."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez la leçon sur les cas difficiles et la gestion des écarts."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez la leçon « Les cas difficiles, et le suivi dans la durée », puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "et-maintenant",
+          "type": "lecon",
+          "titre": "Et maintenant : la suite du cursus",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vous savez maintenant réduire la surface d'attaque d'un système, limiter ses comptes et ses droits, désactiver ce qui ne sert pas, durcir l'administration à distance, gérer les correctifs, journaliser ce qui compte, et tenir le tout dans la durée.\n\nDeux formations du cursus Cybersécurité s'appuient directement sur celle-ci :\n\n- **Sécurité du cloud et des conteneurs** : les mêmes principes appliqués aux images, aux droits et aux secrets dans un cluster, avec la part de responsabilité du fournisseur ;\n- **Détection et supervision** : exploiter les journaux que vous avez appris à produire pour voir une attaque à temps, sans se noyer dans le bruit.\n\nLogivia continue : Hugo a encore une vingtaine de serveurs à faire passer dans Ansible."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Trois vérifications à faire cette semaine",
+              "markdown": "1. Refaire l'état des lieux de votre poste (module 1) et signaler ce qui ne va pas.\n2. Si vous administrez des serveurs : vérifier qu'aucun n'accepte les mots de passe en SSH, ni la connexion de root (`sshd -T`).\n3. Demander à votre équipe informatique où partent les journaux de vos serveurs, et combien de temps ils sont gardés."
+            }
+          ]
+        },
+        {
+          "id": "fiches-s5",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Dérive de configuration",
+              "verso": "Retour lent et silencieux vers des réglages permissifs, faute de contrôle."
+            },
+            {
+              "recto": "Configuration écrite",
+              "verso": "Stratégies de groupe pour Windows, Ansible (ou Puppet, Salt) pour Linux, rangées dans Git et relues."
+            },
+            {
+              "recto": "Image de référence",
+              "verso": "Système minimal, durci et à jour, à partir duquel on crée chaque nouvelle machine."
+            },
+            {
+              "recto": "Contrôler la conformité",
+              "verso": "OpenSCAP avec les profils ComplianceAsCode (dont ANSSI BP-028), outils Microsoft. Régulièrement."
+            },
+            {
+              "recto": "Une machine impossible à durcir",
+              "verso": "Isoler, réduire l'usage, verrouiller l'exécution, surveiller, fixer une date de sortie."
+            },
+            {
+              "recto": "Un écart arrive à échéance",
+              "verso": "On le présente à la direction, qui arbitre et décide par écrit."
+            },
+            {
+              "recto": "Cinq indicateurs",
+              "verso": "Conformité, délai des correctifs critiques, fin de support, écarts, machines absentes des rapports."
+            }
+          ]
+        },
+        {
+          "id": "quiz-s5",
+          "type": "quiz",
+          "titre": "Quiz du module 5",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce que la dérive de configuration ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le retour progressif d'un système vers des réglages permissifs, faute de contrôle"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le vieillissement du matériel"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le décalage des horloges"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le changement de référentiel"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un dépannage par-ci, un service réactivé par-là : sans contrôle, le durcissement s'efface."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Quel est l'intérêt d'écrire la configuration dans des fichiers appliqués par un outil ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Elle est identique partout, relue, historisée, et un réglage modifié à la main est remis en place"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle rend inutiles les mises à jour"
+                },
+                {
+                  "id": "c",
+                  "texte": "Elle évite de choisir un référentiel"
+                },
+                {
+                  "id": "d",
+                  "texte": "Elle accélère le démarrage des machines"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est le principe « reproductible » du module 1, rendu concret."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Un contrôle de conformité suffit le jour de l'installation d'une machine.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "La dérive commence dès le lendemain. Le contrôle doit être régulier."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'une image de référence ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un système minimal, durci et à jour, à partir duquel on crée chaque nouvelle machine"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une capture d'écran de la configuration"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une sauvegarde complète du serveur le plus important"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le schéma du réseau"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Chaque nouvelle machine naît durcie, au lieu d'être durcie après coup."
+            },
+            {
+              "id": "q5",
+              "type": "choix_multiple",
+              "enonce": "Un poste ne peut pas être mis à jour avant plusieurs mois. Quelles mesures compensatoires conviennent ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une zone réseau dédiée avec un seul flux nécessaire"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un compte sans droits d'administrateur et sans messagerie"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une liste d'autorisation des programmes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un accès à Internet pour télécharger les pilotes"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "On réduit ce qui peut atteindre la machine, ce qu'elle peut joindre et ce qu'elle peut exécuter."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Un écart arrive à échéance sans que le remplacement prévu ait eu lieu. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le présenter à la direction, qui arbitre et fixe par écrit une nouvelle date ou un budget"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le prolonger discrètement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Supprimer l'écart du registre"
+                },
+                {
+                  "id": "d",
+                  "texte": "Débrancher la machine sans prévenir"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le risque appartient à la direction ; l'équipe sécurité l'éclaire et trace la décision."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Pourquoi le fichier Ansible de Hugo s'appelle-t-il `00-logivia.conf` ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour être lu en premier, car le serveur SSH retient la première valeur lue"
+                },
+                {
+                  "id": "b",
+                  "texte": "Par convention esthétique"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour être ignoré par le serveur SSH"
+                },
+                {
+                  "id": "d",
+                  "texte": "Parce qu'Ansible l'impose"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est le piège des fichiers inclus vu au module 3."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Quel indicateur révèle le mieux les angles morts ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le nombre de machines absentes de l'inventaire ou des rapports"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le nombre de correctifs publiés par les éditeurs"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le nombre de pages du référentiel"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le nombre d'administrateurs"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une machine qui n'apparaît dans aucun rapport n'est ni durcie, ni mise à jour, ni surveillée."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "OpenSCAP peut vérifier une machine Linux par rapport aux niveaux des recommandations de l'ANSSI.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Avec les profils ANSSI BP-028 du projet ComplianceAsCode."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Dans quel ordre mener un chantier de durcissement ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Inventorier, choisir un référentiel, écrire la configuration, piloter, déployer, contrôler"
+                },
+                {
+                  "id": "b",
+                  "texte": "Déployer, inventorier, contrôler, choisir un référentiel"
+                },
+                {
+                  "id": "c",
+                  "texte": "Choisir un outil, déployer, inventorier"
+                },
+                {
+                  "id": "d",
+                  "texte": "Contrôler, déployer, inventorier"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On ne protège bien que ce qu'on connaît, avec une cible claire, et on vérifie dans la durée."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

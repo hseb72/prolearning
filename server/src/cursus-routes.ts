@@ -8,7 +8,9 @@ import {
   MAX_CURSUS_TITLE,
   cursusProblems,
   cursusView,
+  toCursusFile,
   type CursusCard,
+  type CursusImportReport,
   type CursusDefinition,
   type CursusStepInput,
   type CursusView,
@@ -17,6 +19,7 @@ import {
 import { hasRole } from '../../shared/roles.js';
 import { audit } from './audit.js';
 import { requireAuth, requireRole, type RequestContext } from './context.js';
+import { parseCursusFile } from './cursus-file.js';
 import { auditLabel } from './formation-routes.js';
 import { allCurrentFormations } from './learning/content.js';
 import { formationProgress } from './learning/progress.js';
@@ -37,6 +40,8 @@ const cursusBody = z.object({
   publie: z.boolean().default(false),
   etapes: z.array(stepBody).min(1).max(MAX_CURSUS_STEPS),
 });
+
+const importBody = z.object({ contenu: z.string(), appliquer: z.boolean().default(false) });
 
 const invalid = (reply: FastifyReply, message: string, problemes: string[] = []) =>
   reply.code(400).send({ error: 'invalid', message, problemes });
@@ -147,6 +152,57 @@ export function registerCursusRoutes(app: FastifyInstance): void {
     if (!p.success) return notFound(reply);
     const [def] = await readCursus(ctx.db, p.data.id);
     return def ?? notFound(reply);
+  });
+
+  app.get('/api/cursus/:id/export', team, async (request, reply) => {
+    const ctx = request.auth!;
+    const p = cursusParam.safeParse(request.params);
+    if (!p.success) return notFound(reply);
+    const [def] = await readCursus(ctx.db, p.data.id);
+    if (!def) return notFound(reply);
+    return reply
+      .header('content-type', 'application/json; charset=utf-8')
+      .header('content-disposition', `attachment; filename="${def.id}.cursus.json"`)
+      .send(JSON.stringify(toCursusFile(def), null, 2) + '\n');
+  });
+
+  /**
+   * Import d'un fichier de cursus dans l'espace actif : vérification, puis application.
+   * Un nouveau cursus arrive en brouillon ; un cursus existant est remplacé et garde son
+   * état de publication.
+   */
+  app.post('/api/cursus/import', team, async (request, reply) => {
+    const ctx = request.auth!;
+    const body = importBody.safeParse(request.body);
+    if (!body.success) return invalid(reply, 'Requête invalide.');
+    const { file, problemes } = parseCursusFile(body.data.contenu);
+    const [existing] = file ? await readCursus(ctx.db, file.id) : [];
+    const published = new Set((await allCurrentFormations(ctx.db)).map((f) => f.id));
+    const report: CursusImportReport = {
+      applied: false,
+      problemes,
+      cursus: file ? { id: file.id, titre: file.titre, etapes: file.etapes.length } : null,
+      remplace: existing ? { titre: existing.titre, publie: existing.publie } : null,
+      aVenir: file
+        ? file.etapes.filter((s) => !published.has(s.formation)).map((s) => s.titre)
+        : [],
+      publie: existing?.publie ?? false,
+    };
+    if (!body.data.appliquer) return report;
+    if (!file) return reply.code(422).send(report);
+    await ctx.db.query(
+      `INSERT INTO pl_cursus (id, title, summary, audience, published, steps)
+       VALUES ($1, $2, $3, $4, false, $5)
+       ON CONFLICT (id) DO UPDATE SET title = $2, summary = $3, audience = $4, steps = $5,
+         updated_at = now()`,
+      [file.id, file.titre, file.resume, file.public, JSON.stringify(file.etapes)],
+    );
+    await audit(ctx.db, {
+      ...actor(ctx),
+      action: 'cursus.import',
+      details: { id: file.id, etapes: file.etapes.length, remplace: Boolean(existing) },
+    });
+    return { ...report, applied: true };
   });
 
   app.put('/api/cursus/:id', team, async (request, reply) => {

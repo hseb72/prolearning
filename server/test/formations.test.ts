@@ -318,8 +318,16 @@ describe.skipIf(!databasesAvailable)('évaluation, publication et copie des form
     expect(versions.rows.map((r) => r.version)).toEqual(['0.2.0']);
     // La démonstration a son jeu de départ, la production sa version publiée.
     expect(await ids('demo')).toEqual([
+      'cyber-applications-web',
+      'cyber-cloud-conteneurs',
+      'cyber-cryptographie',
+      'cyber-detection',
       'cyber-fondamentaux',
+      'cyber-gouvernance',
+      'cyber-identites',
+      'cyber-incidents',
       'cyber-reseaux',
+      'cyber-systemes',
       'kubernetes-fondamentaux',
       'llm-comprendre-utiliser',
       'llm-developper',

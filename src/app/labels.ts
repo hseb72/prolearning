@@ -96,6 +96,7 @@ export const LABELS = {
       'cursus.create': 'Création d’un cursus',
       'cursus.update': 'Modification d’un cursus',
       'cursus.delete': 'Suppression d’un cursus',
+      'cursus.import': 'Import d’un cursus',
     } as Record<string, string>,
     /** Noms lisibles des champs de détail ; les autres gardent leur nom technique. */
     keys: {
@@ -127,6 +128,7 @@ export const LABELS = {
       formation: 'parcours',
       statut: 'statut',
       signalements: 'signalements',
+      remplace: 'remplace un cursus existant',
     } as Record<string, string>,
   },
   /** Composants communs de l'interface (SPEC-UI § 4), libellés du prototype. */
@@ -1292,6 +1294,26 @@ export const LABELS = {
       removed: 'Cursus supprimé.',
       failed: 'L’opération a échoué. Réessayez.',
       columns: { titre: 'Cursus', etat: 'État', formations: 'Formations', actions: 'Actions' },
+      export: 'Exporter',
+      importTitle: 'Importer un cursus',
+      importIntro:
+        'Déposez un fichier de cursus (.cursus.json), par exemple exporté d’un autre espace. Il est d’abord vérifié ; rien n’est enregistré avant votre confirmation.',
+      importHint: 'Fichier .cursus.json, 1 Mo au plus',
+      importCheck: (name: string) => `Vérification de ${name}…`,
+      importReadFailed: 'Impossible de lire ce fichier.',
+      importFailed: 'L’import a échoué. Réessayez.',
+      importProblems: 'Ce fichier ne peut pas être importé :',
+      importSummary: (titre: string, n: number) =>
+        `« ${titre} » : ${n} formation${n > 1 ? 's' : ''}.`,
+      importNew: 'Nouveau cursus : il arrivera en brouillon, à publier depuis « Modifier ».',
+      importReplace: (titre: string, publie: boolean) =>
+        `Il remplacera le cursus « ${titre} » de cet espace, qui restera ${publie ? 'publié' : 'en brouillon'}.`,
+      importUpcoming: (titres: string) =>
+        `Pas encore publiées dans cet espace, affichées « bientôt disponible » : ${titres}.`,
+      importApply: 'Importer',
+      importApplyReplace: 'Remplacer le cursus',
+      importCancel: 'Annuler',
+      importDone: (titre: string) => `Cursus « ${titre} » importé.`,
     },
     form: {
       back: 'Cursus',

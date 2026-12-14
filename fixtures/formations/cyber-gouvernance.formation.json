@@ -1,0 +1,2927 @@
+{
+  "format": "3s-formation",
+  "formatVersion": "1.1",
+  "id": "cyber-gouvernance",
+  "version": "1.0.0",
+  "langue": "fr",
+  "titre": "Gouvernance, risques et conformité",
+  "sousTitre": "Cursus Cybersécurité, étape 2",
+  "theme": "Cybersécurité",
+  "resume": "ISO 27001, NIS 2, RGPD et analyse de risque EBIOS RM : le cadre dans lequel s'inscrit la sécurité. Cinq modules pour répartir les rôles et écrire une politique qui s'applique, mener une analyse de risque avec EBIOS Risk Manager, comprendre ce que demande un système de management certifiable ISO 27001, situer les obligations de NIS 2 et du RGPD et maîtriser ses fournisseurs, puis mesurer ce qui compte et faire décider la direction. Trois travaux pratiques sans installation : remettre en ordre un registre des risques, relire une déclaration d'applicabilité et classer les constats d'un audit, qualifier un incident et calculer ses délais de notification. Le fil rouge : Logivia, le transporteur fictif du cursus, qui veut savoir si elle est mieux protégée et en règle.",
+  "public": "Référents sécurité, responsables d'applications et de projets, managers, équipes techniques (développement, exploitation, architecture) qui veulent comprendre pourquoi et pour qui elles appliquent des mesures de sécurité",
+  "prerequis": "La formation « Fondamentaux de la cybersécurité » est conseillée (risque, gravité, vraisemblance, panorama du RGPD, de NIS 2 et d'ISO 27001). Aucune connaissance juridique ni technique particulière n'est exigée. Pour les travaux pratiques : un tableur ou un éditeur de texte.",
+  "objectifs": [
+    "Répartir les rôles de la gouvernance de la sécurité et dire qui accepte un risque",
+    "Écrire une politique de sécurité qui s'applique et gérer ses dérogations",
+    "Mener une analyse de risque avec EBIOS Risk Manager et tenir un registre des risques",
+    "Expliquer ce que demande ISO 27001, relire une déclaration d'applicabilité et classer des constats d'audit",
+    "Situer les obligations de NIS 2 et du RGPD, et qualifier un incident avec ses délais de notification",
+    "Maîtriser la sécurité des fournisseurs et choisir des indicateurs utiles à la direction"
+  ],
+  "dureeEstimeeMinutes": 283,
+  "niveau": "intermediaire",
+  "motsCles": [
+    "cybersécurité",
+    "gouvernance",
+    "GRC",
+    "analyse de risque",
+    "EBIOS RM",
+    "ISO 27001",
+    "SMSI",
+    "NIS 2",
+    "RGPD",
+    "PSSI",
+    "audit",
+    "homologation",
+    "fournisseurs",
+    "indicateurs"
+  ],
+  "auteurs": [
+    {
+      "nom": "3S - Pro Learning",
+      "role": "Conception pédagogique"
+    }
+  ],
+  "dateRevision": "2026-12-11",
+  "prochaineRevision": "2027-06-11",
+  "droits": "Formation interne 3S - Pro Learning, rédigée avec ses propres mots à partir des publications officielles (ANSSI, CNIL, Union européenne, ISO) citées en référence ; elle ne remplace ni le texte des normes ni un conseil juridique. Logivia, ses salariés, ses documents, ses risques et les incidents décrits sont fictifs. Les noms de normes, de méthodes et d'organismes cités appartiennent à leurs détenteurs.",
+  "progression": {
+    "deblocage": "sequentiel",
+    "seuilReussite": 0.75
+  },
+  "references": [
+    {
+      "id": "ebios-rm",
+      "titre": "La méthode EBIOS Risk Manager",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/la-methode-ebios-risk-manager",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Guide de la méthode d'analyse de risque, ses cinq ateliers, ses fiches pratiques et un cas d'étude.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-hygiene",
+      "titre": "Guide d'hygiène informatique",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Les 42 mesures de base : un socle de sécurité reconnu, utile pour vérifier le socle d'une analyse de risque.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "iso-27001",
+      "titre": "ISO/IEC 27001:2022 - Systèmes de management de la sécurité de l'information",
+      "source": "ISO",
+      "url": "https://www.iso.org/fr/standard/27001",
+      "type": "norme",
+      "acces": "payant",
+      "langue": "fr",
+      "note": "Page de présentation de la norme ; le texte complet est payant.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "iso-27002",
+      "titre": "ISO/IEC 27002:2022 - Mesures de sécurité de l'information",
+      "source": "ISO",
+      "url": "https://www.iso.org/fr/standard/75652.html",
+      "type": "norme",
+      "acces": "payant",
+      "langue": "fr",
+      "note": "Page de présentation du guide qui détaille chacune des 93 mesures ; le texte complet est payant.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "nis2",
+      "titre": "Directive (UE) 2022/2555 (NIS 2)",
+      "source": "Union européenne (EUR-Lex)",
+      "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32022L2555",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Texte officiel ; article 20 pour la gouvernance, article 21 pour les mesures, article 23 pour la notification des incidents.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "monespacenis2",
+      "titre": "MonEspaceNIS2",
+      "source": "ANSSI",
+      "url": "https://monespacenis2.cyber.gouv.fr/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Le service de l'ANSSI pour savoir si une organisation est concernée par NIS 2, suivre la transposition et s'enregistrer.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rgpd",
+      "titre": "Règlement (UE) 2016/679 (RGPD)",
+      "source": "Union européenne (EUR-Lex)",
+      "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32016R0679",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Texte officiel ; articles 25, 28, 30, 32 à 35 et 83 cités dans la formation.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cnil-violation",
+      "titre": "Notifier une violation de données personnelles",
+      "source": "CNIL",
+      "url": "https://www.cnil.fr/fr/notifier-une-violation-de-donnees-personnelles",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Quand et comment notifier, avec le formulaire en ligne.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cnil-aipd",
+      "titre": "L'analyse d'impact relative à la protection des données (AIPD)",
+      "source": "CNIL",
+      "url": "https://www.cnil.fr/fr/RGPD-analyse-impact-protection-des-donnees-aipd",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Quand une AIPD est obligatoire, la méthode, et l'outil gratuit de la CNIL.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cnil-securite",
+      "titre": "Guide de la sécurité des données personnelles",
+      "source": "CNIL",
+      "url": "https://www.cnil.fr/fr/principes-cles/guide-de-la-securite-des-donnees-personnelles",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Les précautions élémentaires de sécurité attendues par la CNIL, fiche par fiche.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-homologation",
+      "titre": "L'homologation de sécurité en neuf étapes simples",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/lhomologation-de-securite-en-neuf-etapes-simples",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "La démarche d'homologation, de l'autorité au dossier.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "monservicesecurise",
+      "titre": "MonServiceSécurisé",
+      "source": "ANSSI",
+      "url": "https://monservicesecurise.cyber.gouv.fr/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Service en ligne gratuit pour sécuriser et homologuer un service numérique.",
+      "consulteLe": "2026-12-11"
+    }
+  ],
+  "glossaire": [
+    {
+      "terme": "Analyse d'impact",
+      "definition": "Analyse des risques d'un traitement pour les droits et libertés des personnes (AIPD), obligatoire au titre du RGPD pour un traitement à risque élevé.",
+      "references": [
+        "cnil-aipd"
+      ]
+    },
+    {
+      "terme": "Déclaration d'applicabilité",
+      "definition": "Document central d'un SMSI : pour chacune des 93 mesures de l'annexe A d'ISO 27001, applicable ou non, la justification et l'état de mise en œuvre.",
+      "references": [
+        "iso-27001"
+      ]
+    },
+    {
+      "terme": "Dérogation",
+      "definition": "Exception écrite à une règle de sécurité, accordée par le propriétaire du risque, avec des mesures compensatoires et une date de fin."
+    },
+    {
+      "terme": "EBIOS RM",
+      "definition": "EBIOS Risk Manager : méthode française d'analyse de risque publiée par l'ANSSI, en cinq ateliers.",
+      "references": [
+        "ebios-rm"
+      ]
+    },
+    {
+      "terme": "Entité essentielle",
+      "definition": "Au sens de NIS 2, entité des secteurs les plus critiques, en général de grande taille, soumise à un contrôle a priori.",
+      "references": [
+        "nis2"
+      ]
+    },
+    {
+      "terme": "Entité importante",
+      "definition": "Au sens de NIS 2, entité moyenne ou grande d'un secteur visé qui n'est pas essentielle ; mêmes obligations, contrôle a posteriori.",
+      "references": [
+        "nis2"
+      ]
+    },
+    {
+      "terme": "Événement redouté",
+      "definition": "Atteinte à une valeur métier que l'on redoute (indisponibilité, vol, falsification), notée par sa gravité, sans dire comment elle arrive."
+    },
+    {
+      "terme": "Homologation de sécurité",
+      "definition": "Décision d'une autorité désignée d'accepter les risques résiduels d'un système avant sa mise en service, au vu d'un dossier.",
+      "references": [
+        "anssi-homologation"
+      ]
+    },
+    {
+      "terme": "Indicateur de sécurité",
+      "definition": "Mesure suivie dans le temps, avec une définition, une source, une fréquence, un responsable et une cible, qui aide à décider : couverture, efficacité ou risque."
+    },
+    {
+      "terme": "NIS 2",
+      "definition": "Directive européenne (UE) 2022/2555 sur la cybersécurité des entités essentielles et importantes : mesures de gestion des risques, responsabilité de la direction, notification des incidents.",
+      "references": [
+        "nis2"
+      ]
+    },
+    {
+      "terme": "Non-conformité",
+      "definition": "Exigence non remplie, constatée en audit : majeure si elle n'est pas remplie du tout ou remet en cause le système, mineure si elle l'est en partie."
+    },
+    {
+      "terme": "Partie prenante",
+      "definition": "Dans EBIOS RM, tiers de l'écosystème (fournisseur, partenaire, client) qui interagit avec le système et peut servir de chemin d'attaque."
+    },
+    {
+      "terme": "Propriétaire du risque",
+      "definition": "Personne qui répond d'un risque, décide de son traitement et peut l'accepter dans la limite de sa délégation ; en général le responsable métier concerné."
+    },
+    {
+      "terme": "PSSI",
+      "definition": "Politique de sécurité des systèmes d'information : document court, approuvé par la direction, qui fixe les enjeux, l'organisation et les grands principes de sécurité."
+    },
+    {
+      "terme": "Registre des risques",
+      "definition": "Liste tenue à jour des risques de l'entreprise, chacun avec son propriétaire, son niveau, sa décision de traitement et le suivi de ses mesures."
+    },
+    {
+      "terme": "Revue de direction",
+      "definition": "Réunion au moins annuelle où la direction examine les résultats du système de management de la sécurité et décide des objectifs, des ressources et des changements.",
+      "references": [
+        "iso-27001"
+      ]
+    },
+    {
+      "terme": "Risque résiduel",
+      "definition": "Risque qui subsiste après les mesures de traitement, et que la direction accepte formellement."
+    },
+    {
+      "terme": "SMSI",
+      "definition": "Système de management de la sécurité de l'information : démarche organisée pour décider, agir, vérifier et s'améliorer, objet de la norme ISO/IEC 27001.",
+      "references": [
+        "iso-27001"
+      ]
+    },
+    {
+      "terme": "Source de risque",
+      "definition": "Dans EBIOS RM, personne ou groupe qui pourrait porter atteinte aux valeurs métier, associé à un objectif visé (rançon, fraude, vol de données…)."
+    },
+    {
+      "terme": "Sous-traitant",
+      "definition": "Au sens du RGPD, organisme qui traite des données personnelles pour le compte du responsable de traitement, sous contrat (article 28).",
+      "references": [
+        "rgpd"
+      ]
+    },
+    {
+      "terme": "Violation de données personnelles",
+      "definition": "Atteinte à la sécurité qui entraîne la destruction, la perte, l'altération, la divulgation ou l'accès non autorisé à des données personnelles.",
+      "references": [
+        "rgpd",
+        "cnil-violation"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "g1-piloter-la-securite",
+      "titre": "Piloter la sécurité : rôles, politique et dérogations",
+      "resume": "Qui décide, qui pilote, qui fait : la direction, la RSSI, les propriétaires métiers, l'informatique et la DPO. Le comité de sécurité. La pyramide documentaire, de la PSSI aux enregistrements, la charte des utilisateurs, et la gestion des dérogations. Fil rouge : Logivia, qui veut savoir si elle est mieux protégée et en règle.",
+      "objectifs": [
+        "Répartir les rôles de la gouvernance de la sécurité et dire qui accepte un risque",
+        "Décrire la pyramide documentaire, de la PSSI aux enregistrements",
+        "Traiter une demande de dérogation et lire un registre des dérogations"
+      ],
+      "dureeEstimeeMinutes": 44,
+      "activites": [
+        {
+          "id": "qui-decide",
+          "type": "lecon",
+          "titre": "Qui décide, qui pilote, qui fait",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Logivia, un an après",
+              "markdown": "Logivia est le transporteur et logisticien **fictif** qui sert de fil rouge au cursus : 450 salariés, trois entrepôts, un portail de suivi des colis utilisé chaque jour par ses clients.\n\nUn an après l'arrivée de **Nadia Benali**, la RSSI, beaucoup de choses ont bougé : double authentification, revue des comptes, serveurs durcis. Mais le directeur général, **Bertrand Muller**, pose une question à laquelle personne ne sait répondre : « Est-ce qu'on est mieux protégés qu'il y a un an, et est-ce qu'on est en règle ? »\n\nDans cette formation, vous suivez Nadia et ceux qui l'entourent :\n\n- **Élodie Marchand**, juriste, déléguée à la protection des données (DPO) ;\n- **Sophie Lambert**, directrice administrative et financière, qui tient le budget ;\n- **Léa Fontaine**, qui développe le portail de suivi des colis, hébergé chez un prestataire ;\n- **Hugo Perrin**, alternant dans l'équipe de Nadia."
+            },
+            {
+              "type": "texte",
+              "markdown": "La **gouvernance** de la sécurité, c'est l'organisation qui permet de **décider** : qui fixe les objectifs, qui accepte un risque, qui paie, qui vérifie. Sans elle, la sécurité reste une affaire de techniciens, qui corrigent ce qu'ils voient sans savoir si c'est ce qui compte le plus.\n\n### Les rôles\n\n| Rôle | Ce qu'il fait | Chez Logivia |\n|---|---|---|\n| **Direction générale** | Fixe le niveau de risque acceptable, arbitre le budget, **accepte** les risques résiduels. Elle est responsable, et le reste quand elle délègue | Bertrand Muller et le comité de direction |\n| **RSSI** | Propose la politique, analyse les risques, conseille, contrôle, rend compte. Il **ne décide pas seul** de ce qui est acceptable | Nadia Benali |\n| **Propriétaires métiers** | Répondent des **biens essentiels** de leur domaine et des risques qui les touchent : chacun est **[[propriétaire du risque]]** | Sophie Lambert pour la paie et les paiements, le directeur des opérations pour l'expédition |\n| **Équipes informatiques** | Mettent en œuvre et exploitent les mesures | Julien Roche, Léa Fontaine |\n| **DPO** | Conseille et contrôle le respect du RGPD, en toute indépendance ; point de contact de la CNIL | Élodie Marchand |\n| **Chaque salarié** | Applique les règles, signale ce qui l'inquiète | Tous |\n\nDeux principes ressortent de ce tableau :\n\n- **Celui qui accepte un risque est celui qui en subirait les conséquences**, pas celui qui le mesure. Nadia éclaire la décision ; Sophie Lambert ou Bertrand Muller la prennent.\n- **Celui qui contrôle n'est pas celui qui fait.** Un RSSI rattaché au directeur informatique est mal placé pour dire que l'informatique ne fait pas ce qu'il faut. Beaucoup d'entreprises le rattachent à la direction générale ou à la direction des risques.\n\n### Le comité de sécurité\n\nLes décisions se prennent dans un **comité de sécurité** : chaque trimestre, une heure, avec la direction, les propriétaires métiers principaux, la DSI, la DPO et la RSSI. On y présente l'état des risques, l'avancement du plan d'action, les incidents, les dérogations en cours, et surtout les **décisions attendues**. Un compte rendu garde la trace de ce qui a été décidé, et par qui."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- La direction décide et accepte les risques résiduels ; elle en reste responsable.\n- Le RSSI pilote, conseille et contrôle ; il ne décide pas seul.\n- Les propriétaires métiers sont propriétaires de leurs risques.\n- Celui qui contrôle n'est pas celui qui fait.\n- Un comité régulier, des décisions écrites."
+            },
+            {
+              "type": "approfondir",
+              "titre": "La responsabilité de la direction dans NIS 2",
+              "markdown": "La directive NIS 2 rend la direction explicitement responsable : son article 20 demande aux organes de direction des entités concernées d'**approuver** les mesures de gestion des risques, d'en **superviser** la mise en œuvre, et prévoit qu'ils puissent être tenus **responsables** des manquements. Les membres de la direction doivent aussi **suivre une formation** pour être capables d'apprécier les risques. Le module 4 y revient.",
+              "references": [
+                "nis2"
+              ]
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-hygiene",
+                "ebios-rm"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "politique-de-securite",
+          "type": "lecon",
+          "titre": "La politique de sécurité et ses exceptions",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### La pyramide documentaire\n\nLes règles de sécurité s'écrivent sur plusieurs niveaux, du plus stable au plus détaillé.\n\n**Schéma : les quatre niveaux de documents, du texte que la direction signe aux traces qui prouvent que les règles sont appliquées.**\n\n```text\n\n 1 POLITIQUE (PSSI)\n   5 à 15 pages, signée\n   par la direction\n        │\n        ▼\n 2 RÈGLES ET STANDARDS\n   par thème : comptes,\n   mots de passe, postes\n        │\n        ▼\n 3 PROCÉDURES\n   qui fait quoi, pas à pas\n        │\n        ▼\n 4 ENREGISTREMENTS\n   preuves : comptes rendus\n   de revue, tickets\n```\n\nLa **[[PSSI]]** (politique de sécurité des systèmes d'information) dit **pourquoi** et **quoi** : les enjeux de l'entreprise, le périmètre, l'organisation et les rôles, les grands principes par thème (accès, postes, réseau, fournisseurs, incidents, continuité), et la façon de traiter les exceptions. Elle est **courte**, **approuvée par la direction** et revue chaque année.\n\nLes **règles et standards** disent **comment**, avec des valeurs précises : longueur des mots de passe, configuration de référence d'un serveur Linux (formation « Durcir les systèmes »). Ils changent plus souvent, et l'équipe sécurité peut les mettre à jour sans repasser par la direction.\n\nLes **procédures** décrivent les gestes : l'arrivée d'un salarié, la gestion d'un incident. Les **enregistrements** (comptes rendus de revue, tickets, journaux) sont les **preuves** que tout cela est appliqué : un auditeur les demandera.\n\n### La charte des utilisateurs\n\nCe que chaque salarié doit savoir tient dans une **charte** de quelques pages, en langage courant : usage des outils, mots de passe, signalement, usage personnel toléré, contrôles possibles. Pour pouvoir s'en prévaloir face à un salarié, l'employeur l'**annexe** en général au **règlement intérieur**, en suivant sa procédure (consultation du comité social et économique, communication à l'inspection du travail)."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "La PSSI de 80 pages copiée ailleurs",
+              "markdown": "Une PSSI recopiée d'un modèle, que personne n'a lue et que l'entreprise n'applique pas, est pire que pas de PSSI : elle donne une fausse assurance, et le premier audit montrera l'écart entre l'écrit et la réalité. Mieux vaut dix pages vraies que quatre-vingts pages théoriques."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Les dérogations\n\nUne règle ne s'applique pas toujours : une machine d'entrepôt qui ne peut pas être mise à jour, un client qui impose un outil, un projet urgent. Refuser toute exception pousse les gens à contourner en silence. On prévoit donc une **[[dérogation]]** :\n\n- **demandée** par écrit, avec le besoin et la règle concernée ;\n- **analysée** par la sécurité, qui propose des **mesures compensatoires** (isoler la machine, surveiller davantage) ;\n- **accordée** par le propriétaire du risque, pas par la sécurité ;\n- **limitée dans le temps**, avec une date de fin ou de revue ;\n- **inscrite** dans un registre présenté au comité de sécurité.\n\nUne dérogation sans date de fin devient une règle de fait. Le registre permet de voir s'il y en a de plus en plus, et sur quoi : c'est souvent le signe qu'une règle est inapplicable et doit être revue."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Une PSSI courte, vraie, signée par la direction, revue chaque année.\n- En dessous : des règles précises, des procédures, et des enregistrements qui servent de preuves.\n- Une charte lisible pour les salariés, annexée au règlement intérieur.\n- Des dérogations écrites, compensées, accordées par le propriétaire du risque, limitées dans le temps et suivies."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-hygiene"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qui-fait-quoi",
+          "type": "association",
+          "titre": "Qui fait quoi ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque décision ou tâche à la personne qui doit la porter chez Logivia.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Accepter le risque résiduel d'un retard de six mois sur le plan de sécurité",
+              "droite": "La direction générale"
+            },
+            {
+              "id": "p2",
+              "gauche": "Accorder une dérogation sur l'application de paie",
+              "droite": "La propriétaire métier de la paie"
+            },
+            {
+              "id": "p3",
+              "gauche": "Proposer la politique de sécurité et présenter l'état des risques",
+              "droite": "La RSSI"
+            },
+            {
+              "id": "p4",
+              "gauche": "Appliquer les correctifs sur les serveurs",
+              "droite": "L'équipe d'exploitation"
+            },
+            {
+              "id": "p5",
+              "gauche": "Conseiller sur une violation de données personnelles et échanger avec la CNIL",
+              "droite": "La déléguée à la protection des données"
+            }
+          ],
+          "explication": "Chacun dans son rôle : la direction et les propriétaires décident pour ce qui les concerne, la RSSI éclaire et contrôle, l'exploitation applique, la DPO conseille sur le RGPD."
+        },
+        {
+          "id": "logivia-demande-de-derogation",
+          "type": "scenario",
+          "titre": "Logivia : une demande de dérogation",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Paul Mercier, directeur commercial, écrit à Nadia : le plus gros client de Logivia veut recevoir chaque semaine les tarifs et les volumes de l'année par un service de partage de fichiers grand public, sur lequel le commercial a ouvert un compte personnel. La PSSI interdit les services de stockage non approuvés pour les données de l'entreprise. Vous aidez Nadia à répondre.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Par quoi commencez-vous ?",
+              "choix": [
+                {
+                  "texte": "Refuser : la PSSI l'interdit",
+                  "points": 0,
+                  "retour": "La règle est claire, mais un refus sec pousse au contournement : le commercial enverra les fichiers depuis sa messagerie personnelle, sans que personne le sache.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Comprendre le besoin : quelles données, pour qui, pourquoi ce service, et pour combien de temps",
+                  "points": 2,
+                  "retour": "Le besoin réel est souvent plus simple que la demande : ici, le client veut un lien qu'il peut ouvrir sans créer de compte chez Logivia.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Accepter : c'est le plus gros client",
+                  "points": 0,
+                  "retour": "L'enjeu commercial est réel, mais ce n'est pas à la sécurité d'accepter le risque, et personne n'a encore regardé ce qu'il est.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "La suite bureautique en ligne de Logivia permet de partager un dossier avec un invité externe, avec un code reçu par e-mail. Le client accepte d'essayer, mais veut un premier envoi demain. Que proposez-vous ?",
+              "choix": [
+                {
+                  "texte": "Utiliser le partage approuvé dès demain, avec un dossier dédié et un accès qui expire à la fin du contrat",
+                  "points": 2,
+                  "retour": "Pas besoin de dérogation : la règle est respectée, et le besoin est couvert. Le compte personnel du commercial doit être fermé et les fichiers déjà déposés supprimés.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Accorder une dérogation permanente pour le service grand public",
+                  "points": 0,
+                  "retour": "Une dérogation se justifie quand il n'y a pas d'alternative ; il y en a une. Et une dérogation permanente devient une règle de fait.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Accorder une dérogation d'un mois, le temps de mettre en place le partage approuvé",
+                  "points": 1,
+                  "retour": "Prudent, mais inutile ici puisque l'outil approuvé est prêt. Une dérogation temporaire reste une bonne réponse quand l'alternative demande vraiment du temps.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Un mois plus tard, Hugo vous montre le registre : sept dérogations sur l'usage de services de partage grand public, toutes pour des clients. Que faites-vous ?",
+              "choix": [
+                {
+                  "texte": "Rien : chaque dérogation a été accordée correctement",
+                  "points": 0,
+                  "retour": "Chacune est en règle, mais leur nombre dit autre chose : le besoin est récurrent, et l'outil approuvé ne le couvre pas, ou n'est pas connu.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Présenter la tendance au comité : faire connaître le partage approuvé aux commerciaux, et revoir la règle si un besoin n'est pas couvert",
+                  "points": 2,
+                  "retour": "Le registre sert à cela : repérer une règle mal comprise ou inapplicable, et la corriger plutôt que d'accumuler les exceptions.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Interdire toute nouvelle dérogation sur ce sujet",
+                  "points": 0,
+                  "retour": "Les demandes ne disparaîtront pas : elles passeront simplement sous le radar.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : vous partez du besoin, vous évitez une exception inutile, et vous lisez le registre."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez la partie sur les dérogations : une exception se justifie, se limite et se suit."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "fiches-g1",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Gouvernance de la sécurité",
+              "verso": "L'organisation qui permet de décider : objectifs, acceptation des risques, budget, contrôle."
+            },
+            {
+              "recto": "Qui accepte un risque ?",
+              "verso": "Celui qui en subirait les conséquences : la direction ou le propriétaire métier, jamais la sécurité seule."
+            },
+            {
+              "recto": "Rôle du RSSI",
+              "verso": "Proposer la politique, analyser les risques, conseiller, contrôler, rendre compte."
+            },
+            {
+              "recto": "Rôle de la DPO",
+              "verso": "Conseiller et contrôler le respect du RGPD, en toute indépendance ; contact de la CNIL."
+            },
+            {
+              "recto": "PSSI",
+              "verso": "Le pourquoi et le quoi, en quelques pages, signée par la direction et revue chaque année."
+            },
+            {
+              "recto": "Sous la PSSI",
+              "verso": "Règles et standards (comment), procédures (gestes), enregistrements (preuves)."
+            },
+            {
+              "recto": "Charte des utilisateurs",
+              "verso": "Courte et lisible ; annexée au règlement intérieur pour être opposable."
+            },
+            {
+              "recto": "Une bonne dérogation",
+              "verso": "Écrite, compensée, accordée par le propriétaire du risque, limitée dans le temps, inscrite au registre."
+            }
+          ]
+        },
+        {
+          "id": "quiz-g1",
+          "type": "quiz",
+          "titre": "Quiz du module 1",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Qui doit accepter le risque résiduel sur le portail de suivi des colis ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La direction, ou le propriétaire métier du portail"
+                },
+                {
+                  "id": "b",
+                  "texte": "La RSSI"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'administrateur du serveur"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'hébergeur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Celui qui accepte un risque est celui qui en subirait les conséquences. La RSSI éclaire la décision."
+            },
+            {
+              "id": "q2",
+              "type": "vrai_faux",
+              "enonce": "Le RSSI décide seul de ce qui est un niveau de risque acceptable pour l'entreprise.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il propose et conseille ; la direction fixe le niveau acceptable et accepte les risques résiduels."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Pourquoi rattacher le RSSI ailleurs que sous le directeur informatique ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Celui qui contrôle ne doit pas dépendre de celui qu'il contrôle"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour lui donner plus de budget"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que la loi l'impose à toutes les entreprises"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour qu'il n'ait plus de lien avec l'informatique"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est une question d'indépendance ; ce n'est pas une obligation légale générale."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Que contient d'abord une PSSI ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les enjeux, le périmètre, les rôles, les grands principes par thème et le traitement des exceptions"
+                },
+                {
+                  "id": "b",
+                  "texte": "La configuration détaillée de chaque serveur"
+                },
+                {
+                  "id": "c",
+                  "texte": "La liste des mots de passe d'administration"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le contrat de l'hébergeur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les valeurs précises vont dans les règles et standards, plus faciles à mettre à jour."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "À quoi servent les enregistrements, en bas de la pyramide documentaire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À prouver que les règles sont appliquées"
+                },
+                {
+                  "id": "b",
+                  "texte": "À remplacer la politique"
+                },
+                {
+                  "id": "c",
+                  "texte": "À former les nouveaux arrivants"
+                },
+                {
+                  "id": "d",
+                  "texte": "À rien, ils sont facultatifs"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Comptes rendus de revue, tickets, journaux : ce sont les preuves qu'un auditeur demandera."
+            },
+            {
+              "id": "q6",
+              "type": "choix_multiple",
+              "enonce": "Quelles sont les caractéristiques d'une dérogation bien gérée ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une date de fin ou de revue"
+                },
+                {
+                  "id": "b",
+                  "texte": "Des mesures compensatoires"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une décision du propriétaire du risque"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une validation orale suffisante"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Une dérogation est écrite, compensée, décidée par le propriétaire du risque, limitée dans le temps et inscrite au registre."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Le registre montre que les dérogations sur une même règle se multiplient. Qu'en conclure ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La règle est sans doute inapplicable ou mal connue : il faut la revoir ou outiller"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il faut refuser toutes les nouvelles demandes"
+                },
+                {
+                  "id": "c",
+                  "texte": "Tout va bien, elles sont enregistrées"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il faut supprimer le registre"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le registre sert à repérer les règles qui ne collent pas au besoin."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Comment rendre la charte informatique opposable aux salariés ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "En l'annexant au règlement intérieur, selon sa procédure"
+                },
+                {
+                  "id": "b",
+                  "texte": "En l'envoyant par e-mail"
+                },
+                {
+                  "id": "c",
+                  "texte": "En la publiant sur l'intranet"
+                },
+                {
+                  "id": "d",
+                  "texte": "En la faisant signer par la RSSI"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est la pratique courante en France : consultation du CSE et communication à l'inspection du travail, comme pour le règlement intérieur."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Une PSSI détaillée de 80 pages, reprise d'un modèle, protège mieux qu'une PSSI de 10 pages réellement appliquée.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Une politique non appliquée donne une fausse assurance ; l'audit montrera l'écart."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Que doit faire ressortir le compte rendu d'un comité de sécurité ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les décisions prises, et par qui"
+                },
+                {
+                  "id": "b",
+                  "texte": "La liste des participants seulement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les mots de passe changés"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les noms des salariés qui ont cliqué sur un hameçonnage"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La trace des décisions, et de qui les a prises, est l'essentiel de la gouvernance."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g2-analyser-les-risques",
+      "titre": "Analyser les risques avec EBIOS Risk Manager",
+      "resume": "Les cinq ateliers d'EBIOS RM appliqués au portail de suivi des colis de Logivia : périmètre, valeurs métier et événements redoutés, socle, sources de risque, écosystème et scénarios stratégiques, scénarios opérationnels, puis traitement et risque résiduel. TP : remettre en ordre le registre des risques avant un comité.",
+      "objectifs": [
+        "Cadrer une analyse de risque : périmètre, valeurs métier, biens supports, événements redoutés, socle",
+        "Retenir les sources de risque pertinentes et repérer les parties prenantes dangereuses",
+        "Décrire un scénario stratégique et un scénario opérationnel",
+        "Tenir un registre des risques et préparer les décisions à demander"
+      ],
+      "dureeEstimeeMinutes": 65,
+      "activites": [
+        {
+          "id": "cadrage-et-socle",
+          "type": "lecon",
+          "titre": "Atelier 1 : cadrer et vérifier le socle",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Dans « Fondamentaux », vous avez vu la grille gravité × vraisemblance et les cinq ateliers d'[[EBIOS RM]]. Ce module applique la méthode à un cas réel de Logivia : le **portail de suivi des colis**, que Léa Fontaine développe et qu'un prestataire héberge. Le comité de direction veut savoir s'il peut ouvrir le portail aux **destinataires** des colis, et plus seulement aux clients professionnels.\n\nUne analyse EBIOS RM se mène en **ateliers** avec les métiers : Nadia anime, Léa, Julien, Élodie Marchand et le directeur des opérations participent. On n'analyse pas « tout Logivia » : on choisit un **périmètre** qui correspond à une décision à prendre.\n\n### Les valeurs métier et les biens supports\n\nOn commence par ce qui a de la valeur (les **valeurs métier**, ou biens essentiels) et ce sur quoi elles reposent (les **biens supports**) :\n\n| Valeurs métier | Biens supports |\n|---|---|\n| Informer clients et destinataires de l'état des livraisons | Application du portail, base de suivi, hébergeur, interface avec le logiciel d'entrepôt |\n| Données personnelles des destinataires (nom, adresse, téléphone) | Base de suivi, sauvegardes, comptes d'administration |\n| Image de fiabilité de Logivia auprès des clients | Tout ce qui précède, et le service client |\n\n### Les événements redoutés\n\nPour chaque valeur métier, on décrit ce qu'on redoute, et sa **gravité** pour Logivia, avec les échelles du comité de direction :\n\n| Événement redouté | Gravité |\n|---|---|\n| Portail indisponible plus de 24 heures | 2 : significative (appels au service client, pénalités sur deux contrats) |\n| Vol des données des destinataires | 3 : grave (notification à la CNIL, information des personnes, hameçonnage de ces personnes, sanctions possibles) |\n| Statuts de livraison falsifiés (colis « livré » qui ne l'est pas) | 3 : grave (fraude, litiges, perte de confiance des clients) |\n\nUn **[[événement redouté]]** ne dit pas **comment** il arrive : c'est le rôle des ateliers suivants. Ici, on se met d'accord sur **ce qui ferait mal**, et à quel point.\n\n### Le socle de sécurité\n\nAvant d'imaginer des attaques sophistiquées, on vérifie le **socle** : les règles qui s'appliquent de toute façon (guide d'hygiène de l'ANSSI, PSSI de Logivia, exigences du RGPD et, le cas échéant, de NIS 2). Chaque **écart** est noté, avec sa justification ou une mesure prévue. Chez Logivia, l'analyse relève deux écarts : les comptes d'administration de l'hébergeur ne sont pas nominatifs, et la restauration des sauvegardes du portail n'a jamais été testée."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un périmètre qui correspond à une décision à prendre.\n- Valeurs métier (ce qui a de la valeur), biens supports (ce sur quoi elles reposent).\n- Événements redoutés : ce qui ferait mal, et sa gravité, sans encore dire comment.\n- Le socle d'abord : les écarts aux règles de base sont traités avant les scénarios sophistiqués."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "ebios-rm",
+                "anssi-hygiene"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sources-et-scenarios-strategiques",
+          "type": "lecon",
+          "titre": "Ateliers 2 et 3 : qui attaquerait, et par où",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Atelier 2 : les sources de risque\n\nOn se demande **qui** pourrait vouloir atteindre les valeurs métier, et **pour quoi faire**. On forme des couples **[[source de risque]]** / **objectif visé** :\n\n| Source de risque | Objectif visé | Retenu ? |\n|---|---|---|\n| Cybercriminels | Chiffrer le portail et ses données, puis demander une rançon | Oui : très motivés, très actifs dans le secteur |\n| Cybercriminels | Voler les données des destinataires pour les revendre ou les utiliser dans des hameçonnages (« votre colis est en attente ») | Oui |\n| Fraudeurs | Marquer « livrés » des colis détournés | Oui : déjà constaté dans le secteur |\n| Concurrent | Récupérer la liste des clients et leurs volumes | Non : peu vraisemblable, peu de moyens |\n| Salarié mécontent | Saboter le portail | À surveiller : pris en compte par les mesures sur les droits |\n\nOn ne retient que les couples **pertinents**, pour ne pas se disperser.\n\n### Atelier 3 : l'écosystème et les scénarios stratégiques\n\nLes attaquants passent souvent par un tiers moins protégé. On recense chaque **[[partie prenante]]** de l'écosystème (hébergeur, prestataire qui maintient le logiciel d'entrepôt, clients connectés par API, sous-traitants transporteurs qui saisissent les livraisons) et on évalue pour chacune la **dépendance** de Logivia, son **accès** au système, et sa **maturité** en sécurité. Les plus dangereuses sont celles qui ont beaucoup d'accès et peu de maturité.\n\nChez Logivia, une partie prenante ressort : les **sous-traitants transporteurs**, une quarantaine de petites entreprises qui marquent les colis livrés depuis le portail, avec des comptes partagés entre chauffeurs.\n\nUn **scénario stratégique** décrit, vu de haut, le chemin d'une source de risque vers un événement redouté :\n\n**Schéma : un scénario stratégique de fraude, qui passe par un sous-traitant.**\n\n```text\n\n FRAUDEURS\n     │ volent le compte\n     │ partagé d'un\n     ▼ sous-traitant\n SOUS-TRAITANT\n TRANSPORTEUR\n     │ marquent livrés\n     │ des colis\n     ▼ détournés\n STATUTS FALSIFIÉS\n (gravité 3)\n```"
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Ce que l'atelier 3 a changé",
+              "markdown": "Personne n'avait pensé aux sous-traitants : l'équipe se concentrait sur l'hébergeur. Le scénario conduit à une décision simple et forte : des comptes **nominatifs** pour chaque chauffeur des sous-traitants, avec un second facteur, et une photo à la livraison pour les colis de valeur. C'est le genre de résultat qu'on attend de l'analyse : regarder là où personne ne regardait."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Atelier 2 : des couples source de risque / objectif visé, dont on ne garde que les pertinents.\n- Atelier 3 : les parties prenantes de l'écosystème, évaluées par dépendance, accès et maturité.\n- Un scénario stratégique : le chemin, vu de haut, d'une source de risque vers un événement redouté, souvent par un tiers."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "ebios-rm"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "scenarios-operationnels-et-traitement",
+          "type": "lecon",
+          "titre": "Ateliers 4 et 5 : le détail, puis la décision",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Atelier 4 : les scénarios opérationnels\n\nPour les scénarios stratégiques les plus graves, on détaille les **modes opératoires** techniques. EBIOS RM propose de les découper en quatre temps : **connaître** (se renseigner sur la cible), **rentrer** (obtenir un premier accès), **trouver** (se déplacer, chercher ce qui intéresse), **exploiter** (atteindre l'objectif). Pour chaque étape, on estime la **vraisemblance**, en tenant compte des mesures existantes. C'est là que servent les autres formations du cursus : réseaux, systèmes, identités.\n\nExemple, pour le vol des données des destinataires : se renseigner sur le portail (connaître), exploiter une ancienne interface du portail restée sans authentification (rentrer), parcourir les identifiants de colis (trouver), télécharger les fiches en masse (exploiter). Vraisemblance estimée : 3, parce que l'interface existe encore.\n\n### Atelier 5 : le traitement\n\nPour chaque risque, on reprend les quatre options de « Fondamentaux » (réduire, transférer, éviter, accepter) et on décide des **mesures**, avec un **responsable** et une **échéance**. L'ensemble forme le **plan d'amélioration continue de la sécurité** (PACS). On réévalue ensuite chaque risque **après** mesures : c'est le **[[risque résiduel]]**, que la direction accepte formellement.\n\n| Risque | Avant | Mesures | Résiduel |\n|---|---|---|---|\n| Vol des données des destinataires | G3 × V3 | Retirer l'ancienne interface ; limiter le nombre de consultations par adresse ; masquer une partie de l'adresse | G3 × V1 |\n| Statuts falsifiés | G3 × V3 | Comptes nominatifs avec second facteur ; photo pour les colis de valeur | G3 × V2 |\n| Portail indisponible | G2 × V2 | Test de restauration ; engagement de l'hébergeur | G2 × V1 |\n\nLe résultat se reporte dans le **[[registre des risques]]** de l'entreprise, qui rassemble les risques de toutes les analyses, chacun avec son propriétaire, son niveau, sa décision et son suivi.\n\n### Combien de temps ça dure ?\n\nUne analyse comme celle-ci prend quelques demi-journées d'atelier. Elle se **revoit** : les scénarios stratégiques sur un cycle de quelques années, les scénarios opérationnels plus souvent, et toute l'analyse quand le périmètre change (ouverture du portail aux destinataires, changement d'hébergeur)."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "Une analyse n'est pas un livrable",
+              "markdown": "Une analyse rangée dans un dossier ne protège rien. Ce qui compte, c'est le **plan d'action** qui en sort, son **suivi** en comité, et la **décision** écrite d'accepter le risque résiduel. Le reste est le moyen d'y arriver."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Atelier 4 : connaître, rentrer, trouver, exploiter, avec une vraisemblance pour chaque scénario.\n- Atelier 5 : des mesures avec un responsable et une échéance, un risque résiduel accepté par la direction.\n- Tout se reporte au registre des risques, et l'analyse se revoit quand le périmètre change."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Pour aller plus loin avec EBIOS RM",
+              "markdown": "L'ANSSI publie le guide de la méthode, des fiches pratiques et un cas d'étude complet. Le Club EBIOS, association d'utilisateurs, partage des retours d'expérience. La norme ISO/IEC 27005 décrit la gestion des risques de sécurité de l'information de façon plus générale ; EBIOS RM est compatible avec elle et avec ISO 27001.",
+              "references": [
+                "ebios-rm"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ateliers-dans-l-ordre",
+          "type": "ordre",
+          "titre": "Les étapes de l'analyse, dans l'ordre",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Remettez dans l'ordre les étapes de l'analyse du portail de suivi des colis.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Choisir le périmètre : le portail, avant son ouverture aux destinataires"
+            },
+            {
+              "id": "e2",
+              "texte": "Recenser valeurs métier, biens supports et événements redoutés, et vérifier le socle"
+            },
+            {
+              "id": "e3",
+              "texte": "Retenir les couples source de risque / objectif visé pertinents"
+            },
+            {
+              "id": "e4",
+              "texte": "Évaluer les parties prenantes et décrire les scénarios stratégiques"
+            },
+            {
+              "id": "e5",
+              "texte": "Détailler les scénarios opérationnels les plus graves et estimer leur vraisemblance"
+            },
+            {
+              "id": "e6",
+              "texte": "Décider des mesures, puis faire accepter le risque résiduel par la direction"
+            }
+          ],
+          "explication": "C'est l'enchaînement des cinq ateliers d'EBIOS RM, précédé du choix du périmètre."
+        },
+        {
+          "id": "tp-registre-des-risques",
+          "type": "pratique",
+          "titre": "TP : remettre en ordre le registre des risques",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **relire un registre des risques** avant un comité : calculer le niveau de chaque risque avec les échelles de l'entreprise, repérer les **gravités mal notées**, les **décisions qui ne respectent pas les règles** et les **mesures sans suivi**, et préparer les décisions à demander.",
+          "environnement": "- Un tableur ou un éditeur de texte.\n- `echelles-logivia.txt` : les échelles de gravité et de vraisemblance, la règle de calcul du niveau, et les règles du registre, adoptées par le comité de direction.\n- `registre-risques.csv` : le registre des risques de Logivia, tel qu'Hugo l'a trouvé le 1er décembre 2026.\n- La date du jour, pour le TP : **1er décembre 2026**.\n- Logivia et ses risques sont fictifs.",
+          "fichiers": [
+            {
+              "nom": "echelles-logivia.txt",
+              "langage": "texte",
+              "description": "Les échelles, le calcul du niveau et les règles du registre.",
+              "contenu": "ECHELLES DE RISQUE DE LOGIVIA (comite de direction, 15 janvier 2026)\n\nGravite (G)\n  1 Mineure        gene de quelques heures, sans consequence client\n  2 Significative  retards d'une journee, reclamations, penalites\n  3 Grave          plusieurs jours d'arret, fuite de donnees personnelles,\n                   sanctions possibles\n  4 Critique       survie de l'entreprise en jeu\n\nVraisemblance (V)\n  1 Peu vraisemblable   jamais vu dans le secteur\n  2 Vraisemblable       deja arrive a d'autres\n  3 Tres vraisemblable  arrive regulierement dans le secteur\n  4 Quasi certain       deja arrive chez nous, ou tentatives observees\n\nNiveau de risque\n  G + V >= 6          ELEVE    : traitement obligatoire ; seul le comite\n                                 de direction peut l'accepter, par ecrit\n  G + V = 5           MOYEN    : traitement planifie ; le proprietaire\n                                 du risque peut l'accepter, par ecrit\n  G + V <= 4          FAIBLE   : acceptable, revu chaque annee\n\nRegles du registre\n  - chaque risque a un proprietaire (une personne, pas un service)\n  - chaque mesure a un responsable et une echeance\n  - un risque accepte porte la reference de la decision ecrite\n  - le registre est revu en comite de securite chaque trimestre\n"
+            },
+            {
+              "nom": "registre-risques.csv",
+              "langage": "texte",
+              "description": "Le registre des risques de Logivia au 1er décembre 2026.",
+              "contenu": "id;risque;proprietaire;G;V;decision;mesures;responsable;echeance;statut;reference decision\nR01;Rancongiciel par le VPN;Bertrand Muller;4;3;reduire;Double facteur sur le VPN, sauvegardes hors ligne;Julien Roche;2026-03-31;fait;\nR02;Fraude au faux RIB;Sophie Lambert;2;4;reduire;Rappel systematique du fournisseur avant tout changement de RIB;Sophie Lambert;2026-06-30;fait;\nR03;Vol des donnees des destinataires du portail;Direction des operations;1;3;reduire;Retirer l'ancienne interface du portail;Lea Fontaine;2026-09-30;en cours;\nR04;Statuts de livraison falsifies par un compte de sous-traitant;Service exploitation;3;3;accepter;;;;;\nR05;Panne de l'imprimante d'etiquettes de Macon;Karim Haddad;1;2;accepter;;;;;CODIR-2026-04\nR06;Portail indisponible chez l'hebergeur;Lea Fontaine;2;2;reduire;Test de restauration des sauvegardes;Julien Roche;;a faire;\nR07;Postes d'entrepot sous Windows non maintenu;Karim Haddad;3;3;reduire;Isoler le reseau des postes, remplacer en 2027;Julien Roche;2027-06-30;en cours;\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Calculer le niveau de chaque risque",
+              "markdown": "Ouvrez `registre-risques.csv` dans un tableur (séparateur `;`). Ajoutez une colonne **niveau** : additionnez G et V, et traduisez le total avec la règle de `echelles-logivia.txt`.",
+              "resultat": "R01 : élevé (7). R02 : élevé (6). R03 : faible (4). R04 : élevé (6). R05 : faible (3). R06 : faible (4). R07 : élevé (6)."
+            },
+            {
+              "titre": "Vérifier les gravités",
+              "markdown": "Relisez chaque risque à la lumière de l'échelle de gravité. Une note vous paraît-elle incohérente avec la définition des niveaux ?",
+              "resultat": "R03 est noté G1 (« gêne de quelques heures »), alors qu'un vol de données personnelles est explicitement **grave** (G3) dans l'échelle. Corrigé, R03 passe à G3 + V3 = 6 : **élevé**."
+            },
+            {
+              "titre": "Contrôler les décisions et les propriétaires",
+              "markdown": "Pour chaque risque, appliquez les règles du registre : propriétaire nommé, décision compatible avec le niveau, référence de la décision écrite pour un risque accepté.",
+              "resultat": "R03 et R04 ont un service pour propriétaire, pas une personne. R04 est **accepté** alors qu'il est élevé, **sans référence** de décision du comité de direction. R05 est accepté correctement (faible, décision référencée)."
+            },
+            {
+              "titre": "Repérer les mesures sans suivi",
+              "markdown": "Pour les risques à réduire, vérifiez le responsable, l'échéance et le statut, au 1er décembre 2026.",
+              "resultat": "R03 : échéance du 30 septembre **dépassée**, toujours en cours. R06 : **aucune échéance**. R07 : échéance lointaine, à garder en tête avec une mesure intermédiaire déjà prévue (isolement)."
+            },
+            {
+              "titre": "Préparer le comité",
+              "markdown": "Rédigez en quelques lignes les **décisions à demander** au prochain comité de sécurité, et au comité de direction si nécessaire.",
+              "resultat": "Une courte liste : chaque point dit le risque, le problème, et la décision attendue de qui."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai calculé le niveau des sept risques"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai corrigé la gravité du vol des données des destinataires, et son niveau"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai repéré le risque élevé accepté sans décision du comité de direction"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai repéré les deux risques dont le propriétaire n'est pas une personne"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai repéré l'échéance dépassée et la mesure sans échéance"
+            }
+          ],
+          "solution": {
+            "titre": "Les points à porter au comité",
+            "markdown": "| Risque | Problème | Décision à demander |\n|---|---|---|\n| R03 Vol des données des destinataires | Gravité sous-estimée (G1 au lieu de G3) : le risque est **élevé** ; échéance du 30 septembre dépassée ; propriétaire = un service | Nommer le directeur des opérations comme propriétaire ; fixer une nouvelle échéance courte pour retirer l'ancienne interface, et la tenir |\n| R04 Statuts falsifiés | Risque **élevé** accepté sans décision écrite du comité de direction ; propriétaire = un service | Nommer le directeur des opérations comme propriétaire. Puis, soit le comité de direction l'accepte par écrit, en connaissance de cause, soit (recommandé) on le **réduit** : comptes nominatifs avec second facteur pour les chauffeurs des sous-traitants |\n| R06 Portail indisponible | Mesure sans échéance | Fixer une date pour le test de restauration (l'hébergeur et Julien Roche) |\n| R07 Postes d'entrepôt | Élevé, remplacement en 2027 | Confirmer que l'isolement du réseau est fait d'ici là ; c'est lui qui rend le délai acceptable |\n| R01, R02 | Mesures faites | Réévaluer la vraisemblance après mesures, et inscrire le risque résiduel |\n\n**Pourquoi R03 compte le plus** : c'est un risque grave mal noté, donc invisible dans le haut de la grille, et dont la mesure a pris du retard. C'est exactement ce que la relecture d'un registre doit faire remonter.\n\n**R01 et R02** : leur colonne de décision est juste, mais le registre ne montre que le risque d'avant mesures. Une fois les mesures faites, on note le risque résiduel, et la direction l'accepte."
+          },
+          "nettoyage": "Rien à remettre en état : les fichiers sont fictifs.",
+          "references": [
+            "ebios-rm"
+          ]
+        },
+        {
+          "id": "fiches-g2",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Périmètre d'une analyse",
+              "verso": "Il correspond à une décision à prendre ; on n'analyse pas « tout »."
+            },
+            {
+              "recto": "Événement redouté",
+              "verso": "Ce qui ferait mal à une valeur métier, et sa gravité, sans dire comment."
+            },
+            {
+              "recto": "Le socle",
+              "verso": "Les règles de base qui s'appliquent de toute façon ; les écarts se traitent d'abord."
+            },
+            {
+              "recto": "Source de risque / objectif visé",
+              "verso": "Qui attaquerait, et pour quoi faire ; on ne retient que les couples pertinents."
+            },
+            {
+              "recto": "Partie prenante dangereuse",
+              "verso": "Beaucoup d'accès, forte dépendance, faible maturité en sécurité."
+            },
+            {
+              "recto": "Scénario opérationnel",
+              "verso": "Connaître, rentrer, trouver, exploiter ; une vraisemblance par scénario."
+            },
+            {
+              "recto": "Risque résiduel",
+              "verso": "Le risque qui reste après mesures, accepté formellement par la direction."
+            },
+            {
+              "recto": "Registre des risques",
+              "verso": "Chaque risque : un propriétaire nommé, un niveau, une décision, des mesures suivies."
+            }
+          ]
+        },
+        {
+          "id": "quiz-g2",
+          "type": "quiz",
+          "titre": "Quiz du module 2",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Comment choisir le périmètre d'une analyse de risque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Il correspond à une décision à prendre, par exemple ouvrir le portail aux destinataires"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il couvre toujours toute l'entreprise"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il se limite aux serveurs"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il est fixé par l'hébergeur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un périmètre précis permet d'aboutir à une décision ; « tout analyser » n'aboutit à rien."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Lequel est un événement redouté ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Vol des données des destinataires"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une ancienne interface sans authentification"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un cybercriminel"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le serveur de la base de suivi"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les autres sont une vulnérabilité, une source de risque et un bien support."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Dans EBIOS RM, on vérifie le socle de sécurité avant d'étudier des scénarios d'attaque.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Les écarts aux règles de base se traitent d'abord ; les scénarios servent ensuite pour les risques les plus graves."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Pourquoi étudier les parties prenantes de l'écosystème ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les attaquants passent souvent par un tiers moins protégé qui a accès au système"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour choisir le moins cher"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que la CNIL l'exige"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour leur transférer tous les risques"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Chez Logivia, les comptes partagés des sous-traitants transporteurs étaient le point faible que personne ne regardait."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Quelle partie prenante est la plus dangereuse ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Celle qui a beaucoup d'accès au système et peu de maturité en sécurité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Celle qui a le plus gros contrat"
+                },
+                {
+                  "id": "c",
+                  "texte": "Celle qui est la plus éloignée"
+                },
+                {
+                  "id": "d",
+                  "texte": "Celle qui n'a aucun accès au système"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On croise dépendance, accès et maturité."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Quelles sont les quatre étapes d'un scénario opérationnel dans EBIOS RM ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Connaître, rentrer, trouver, exploiter"
+                },
+                {
+                  "id": "b",
+                  "texte": "Prévenir, détecter, réagir, reprendre"
+                },
+                {
+                  "id": "c",
+                  "texte": "Identifier, protéger, détecter, répondre"
+                },
+                {
+                  "id": "d",
+                  "texte": "Planifier, faire, vérifier, agir"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les autres listes sont la défense en profondeur, une partie d'un cadre de cybersécurité et la roue de Deming."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Un vol de données personnelles est noté gravité 1 (« gêne de quelques heures »). Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Corriger la note selon l'échelle : la fuite de données personnelles y est grave"
+                },
+                {
+                  "id": "b",
+                  "texte": "Laisser la note, le risque est déjà dans le registre"
+                },
+                {
+                  "id": "c",
+                  "texte": "Baisser la vraisemblance pour compenser"
+                },
+                {
+                  "id": "d",
+                  "texte": "Supprimer le risque"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une gravité sous-estimée cache le risque en bas de la grille."
+            },
+            {
+              "id": "q8",
+              "type": "choix_multiple",
+              "enonce": "Que doit porter chaque ligne du registre des risques ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un propriétaire nommé"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une décision de traitement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Des mesures avec responsable et échéance, ou la référence de la décision d'acceptation"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le nom de la personne qui a découvert le risque"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Ce sont les éléments qui permettent de suivre et de rendre compte."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Un risque élevé est noté « accepté », sans référence de décision. Qu'en dire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Il n'est pas accepté tant que l'autorité prévue ne l'a pas décidé par écrit"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il est accepté, c'est écrit dans le registre"
+                },
+                {
+                  "id": "c",
+                  "texte": "La RSSI peut l'accepter à la place"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il faut le supprimer du registre"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Chez Logivia, seul le comité de direction peut accepter un risque élevé, par écrit."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Quand faut-il refaire l'analyse de risque du portail ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Quand le périmètre change (ouverture aux destinataires, nouvel hébergeur), et régulièrement"
+                },
+                {
+                  "id": "b",
+                  "texte": "Jamais, une fois suffit"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seulement après un incident"
+                },
+                {
+                  "id": "d",
+                  "texte": "À chaque mise à jour du portail"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les scénarios opérationnels se revoient plus souvent que les stratégiques ; un changement de périmètre déclenche une revue."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g3-iso-27001",
+      "titre": "Un système de management : ISO 27001",
+      "resume": "Ce que demande ISO/IEC 27001 : un système de management de la sécurité sur un périmètre, les chapitres 4 à 10, la roue de l'amélioration continue. Les 93 mesures de l'annexe A et la déclaration d'applicabilité. La certification, l'audit interne, les non-conformités, l'action corrective et la revue de direction. TP : relire une déclaration d'applicabilité et classer les constats d'un audit.",
+      "objectifs": [
+        "Expliquer ce qu'est un SMSI et ce que demandent les chapitres 4 à 10 d'ISO 27001",
+        "Relire une déclaration d'applicabilité et repérer une exclusion injustifiée",
+        "Classer les constats d'un audit et rédiger une action corrective qui agit sur la cause",
+        "Décrire le cycle de certification et le rôle de la revue de direction"
+      ],
+      "dureeEstimeeMinutes": 64,
+      "activites": [
+        {
+          "id": "smsi-et-amelioration",
+          "type": "lecon",
+          "titre": "Un système de management de la sécurité",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Un gros client de Logivia, un distributeur, ajoute une clause à son appel d'offres : « Le prestataire est certifié ISO/IEC 27001, ou s'engage à l'être dans les dix-huit mois. » Bertrand Muller demande à Nadia ce que cela représente.\n\n### Ce que demande la norme\n\nISO/IEC 27001 ne dit pas **quelles** mesures prendre : elle demande de mettre en place un **[[SMSI]]**, un système de management de la sécurité de l'information. C'est une façon organisée de décider, d'agir, de vérifier et de s'améliorer, qui s'appuie sur ce que vous avez vu aux modules 1 et 2. Ses exigences se lisent dans les chapitres 4 à 10 :\n\n| Chapitre | Ce qu'il demande |\n|---|---|\n| 4 Contexte | Comprendre l'entreprise, ses parties intéressées et leurs attentes ; fixer le **périmètre** du SMSI |\n| 5 Leadership | Engagement de la direction, politique de sécurité, rôles et responsabilités |\n| 6 Planification | Apprécier et traiter les risques ; fixer des **objectifs** de sécurité mesurables |\n| 7 Support | Ressources, compétences, sensibilisation, communication, documentation |\n| 8 Fonctionnement | Appliquer ce qui a été planifié, refaire l'appréciation des risques quand il le faut |\n| 9 Évaluation des performances | Mesurer, mener des **audits internes**, tenir la **revue de direction** |\n| 10 Amélioration | Traiter les **non-conformités** par des actions correctives ; s'améliorer en continu |\n\n**Schéma : la roue de l'amélioration continue, sur laquelle repose le SMSI.**\n\n```text\n\n PLANIFIER (ch. 4 à 7)\n risques, objectifs\n      │\n      ▼\n FAIRE (ch. 8)\n appliquer les mesures\n      │\n      ▼\n VÉRIFIER (ch. 9)\n mesurer, auditer, revue\n      │\n      ▼\n AMÉLIORER (ch. 10)\n actions correctives\n      │\n      └──► on recommence\n           à PLANIFIER\n```\n\n### La famille ISO 27000\n\nAutour de 27001, d'autres normes aident sans être certifiables elles-mêmes : **ISO/IEC 27002** détaille chaque mesure de sécurité, **27005** la gestion des risques, **27017** et **27018** le cloud, **27701** étend le système à la protection de la vie privée.\n\n### La certification\n\nUn organisme de certification **accrédité** (en France, par le COFRAC) audite le SMSI sur son **périmètre**. Le cycle dure **trois ans** : un audit initial en deux temps (documentation, puis mise en œuvre), un audit de **surveillance** chaque année, puis un audit de renouvellement. Le certificat ne vaut que pour le périmètre déclaré : « le portail de suivi des colis et son exploitation » n'est pas « tout Logivia ». Lisez toujours le périmètre d'un certificat qu'un fournisseur vous présente."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Le choix de Logivia",
+              "markdown": "Nadia propose un premier périmètre limité au **portail de suivi des colis**, à son exploitation et à ses fournisseurs : c'est ce qu'attend le client, et l'analyse de risque du module 2 est déjà faite. Le périmètre s'élargira ensuite. Elle estime le chantier à un an, avec Hugo à mi-temps et l'appui de Léa et Julien."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- ISO 27001 demande un système de management (SMSI), pas une liste d'outils.\n- Chapitres 4 à 10 : contexte, leadership, planification, support, fonctionnement, évaluation, amélioration.\n- Certification par un organisme accrédité, sur un **périmètre** ; cycle de trois ans avec une surveillance annuelle."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "iso-27001",
+                "iso-27002"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "annexe-a-et-applicabilite",
+          "type": "lecon",
+          "titre": "L'annexe A et la déclaration d'applicabilité",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Les 93 mesures de l'annexe A\n\nL'annexe A de la norme (version 2022) liste **93 mesures** de référence, rangées en quatre thèmes :\n\n| Thème | Nombre | Exemples |\n|---|---|---|\n| Organisationnelles (5.x) | 37 | Politiques, inventaire des actifs, contrôle d'accès, relations avec les fournisseurs, services en nuage, gestion des incidents, continuité |\n| Liées aux personnes (6.x) | 8 | Vérifications à l'embauche, sensibilisation, télétravail, signalement des événements |\n| Physiques (7.x) | 14 | Périmètres et accès physiques, matériel, mise au rebut |\n| Technologiques (8.x) | 34 | Authentification, droits à privilèges, programmes malveillants, vulnérabilités, sauvegardes, journalisation, développement sécurisé |\n\nCe n'est pas une liste à appliquer en bloc : c'est une **liste de contrôle**, pour vérifier qu'on n'a rien oublié en traitant les risques.\n\n### La déclaration d'applicabilité\n\nLa **[[déclaration d'applicabilité]]** (DdA, en anglais *statement of applicability*) est le document central d'un SMSI. Pour **chacune** des 93 mesures, elle indique :\n\n- si la mesure est **applicable** ou non ;\n- la **justification** : le risque qu'elle traite, une obligation légale ou contractuelle, ou la raison de l'exclusion ;\n- si elle est **mise en œuvre**, et où en trouver la preuve.\n\nUne exclusion doit être **vraie** et **justifiée**. « Pas de développement chez nous » n'est pas recevable si l'entreprise développe son portail ; « pas de cloud » ne l'est pas si la messagerie est en ligne. L'auditeur lit la déclaration d'applicabilité en premier, puis vérifie sur le terrain."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Quelques lignes de la déclaration de Logivia",
+              "markdown": "| Mesure | Applicable | Justification | Mise en œuvre |\n|---|---|---|---|\n| 5.19 Sécurité dans les relations avec les fournisseurs | Oui | Hébergeur du portail ; risque R06 | Clauses de sécurité au contrat, revue annuelle |\n| 7.4 Surveillance de la sécurité physique | Non | Aucun local dans le périmètre : le portail est hébergé, et l'hébergeur est certifié ISO 27001 sur son centre de données | — |\n| 8.25 Cycle de développement sécurisé | Oui | Le portail est développé par Logivia ; risque R03 | En cours : revue de code et tests de sécurité avant chaque mise en production |"
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- 93 mesures en quatre thèmes : une liste de contrôle, pas un catalogue à appliquer en bloc.\n- La déclaration d'applicabilité : pour chaque mesure, applicable ou non, pourquoi, et où en est la mise en œuvre.\n- Une exclusion doit être vraie et justifiée."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "iso-27001",
+                "iso-27002"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "audits-et-revue",
+          "type": "lecon",
+          "titre": "Audits, non-conformités et revue de direction",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### L'audit interne\n\nAvant l'organisme de certification, l'entreprise s'audite elle-même (chapitre 9.2), au moins une fois par cycle, par une personne **indépendante** de ce qu'elle audite : Hugo n'audite pas les procédures qu'il a écrites. L'auditeur part d'une **exigence** (de la norme, de la PSSI, de la déclaration d'applicabilité) et cherche des **preuves** : un compte rendu, un ticket, un journal, un entretien, une observation.\n\n### Les constats\n\n| Constat | Ce que c'est | Exemple |\n|---|---|---|\n| **[[Non-conformité]] majeure** | Une exigence n'est pas remplie du tout, ou de façon qui remet en cause le système | Aucune revue de direction tenue depuis la mise en place |\n| **Non-conformité mineure** | Une exigence est remplie en partie, ponctuellement | Une revue des accès faite, mais sans trace de la décision pour une application |\n| **Observation** (ou point de vigilance) | Rien n'est manqué, mais une faiblesse pourrait le devenir | Une seule personne sait faire la restauration |\n| **Piste d'amélioration** | Une idée pour faire mieux | Automatiser l'export de la revue des accès |\n\nÀ la certification, une non-conformité majeure empêche en général la délivrance du certificat tant qu'elle n'est pas corrigée ; les mineures demandent un plan d'action.\n\n### L'action corrective\n\nUne non-conformité se traite en trois temps (chapitre 10.2) : **corriger** le cas (faire la revue manquante), chercher la **cause** (pourquoi elle n'a pas été faite : personne n'était désigné, l'outil ne sortait pas la liste), et **agir sur la cause** pour que cela ne se reproduise pas. Corriger sans chercher la cause, c'est retrouver la même non-conformité l'année suivante.\n\n### La revue de direction\n\nAu moins une fois par an, la direction **revoit** le SMSI (chapitre 9.3) : résultats des audits, indicateurs, incidents, état des risques, retours des parties intéressées, avancement des actions. Elle **décide** : objectifs, ressources, changements. La **[[revue de direction]]** est souvent la réunion que les auditeurs regardent en premier : elle montre si la direction pilote vraiment."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Audit interne par une personne indépendante : une exigence, des preuves.\n- Non-conformité majeure, mineure, observation, piste d'amélioration.\n- Action corrective : corriger, chercher la cause, agir sur la cause.\n- Revue de direction annuelle : la direction regarde les résultats et décide."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "iso-27001"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quel-chapitre",
+          "type": "association",
+          "titre": "Quel chapitre de la norme ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque activité de Logivia au chapitre d'ISO 27001 qui la demande.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Fixer le périmètre du SMSI : le portail et son exploitation",
+              "droite": "4 Contexte"
+            },
+            {
+              "id": "p2",
+              "gauche": "Faire signer la politique de sécurité par le directeur général",
+              "droite": "5 Leadership"
+            },
+            {
+              "id": "p3",
+              "gauche": "Apprécier les risques et rédiger la déclaration d'applicabilité",
+              "droite": "6 Planification"
+            },
+            {
+              "id": "p4",
+              "gauche": "Former l'équipe du portail au développement sécurisé",
+              "droite": "7 Support"
+            },
+            {
+              "id": "p5",
+              "gauche": "Mener un audit interne et tenir la revue de direction",
+              "droite": "9 Évaluation des performances"
+            },
+            {
+              "id": "p6",
+              "gauche": "Traiter une non-conformité en agissant sur sa cause",
+              "droite": "10 Amélioration"
+            }
+          ],
+          "explication": "Les chapitres suivent la roue : planifier (4 à 7), faire (8), vérifier (9), améliorer (10)."
+        },
+        {
+          "id": "tp-preparer-l-audit",
+          "type": "pratique",
+          "titre": "TP : relire la déclaration d'applicabilité et classer les constats d'audit",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **relire une déclaration d'applicabilité** pour y repérer les exclusions injustifiées, **classer les constats** d'un audit interne (non-conformité majeure, mineure, observation, piste d'amélioration) et rédiger une **action corrective** qui agit sur la cause.",
+          "environnement": "- Un tableur ou un éditeur de texte.\n- `declaration-applicabilite.csv` : un extrait de la déclaration d'applicabilité du SMSI du portail (dix mesures sur 93).\n- `constats-audit-interne.txt` : les notes de terrain de l'auditrice interne, avant classement.\n- Ce que vous savez de Logivia : messagerie et suite bureautique **en ligne**, portail **développé** par Léa Fontaine et **hébergé** chez un prestataire.\n- Logivia, ses documents et l'auditrice sont fictifs.",
+          "fichiers": [
+            {
+              "nom": "declaration-applicabilite.csv",
+              "langage": "texte",
+              "description": "Extrait de la déclaration d'applicabilité.",
+              "contenu": "mesure;intitule;applicable;justification;mise en oeuvre;preuve\n5.1;Politiques de securite de l'information;oui;Exigence de la norme;fait;PSSI v2 signee le 12/03/2026\n5.15;Controle d'acces;oui;Risques R03, R04;fait;Regles d'acces du portail\n5.19;Securite dans les relations avec les fournisseurs;oui;Hebergeur du portail, risque R06;fait;Contrat d'hebergement, annexe securite\n5.23;Securite de l'utilisation de services en nuage;non;Logivia n'utilise pas de cloud;;\n5.24;Preparation de la gestion des incidents;oui;Exigence contractuelle du client;fait;Procedure de gestion des incidents\n6.3;Sensibilisation et formation;oui;Risques R03, R04;fait;Plan de formation 2026\n7.4;Surveillance de la securite physique;non;Portail heberge ; hebergeur certifie ISO 27001;;Certificat de l'hebergeur\n8.8;Gestion des vulnerabilites techniques;oui;Risque R03;fait;Rapports d'analyse mensuels\n8.13;Sauvegarde des informations;oui;Risque R06;fait;Contrat d'hebergement\n8.25;Cycle de developpement securise;non;Pas de developpement chez Logivia;;\n"
+            },
+            {
+              "nom": "constats-audit-interne.txt",
+              "langage": "texte",
+              "description": "Notes de terrain de l'audit interne.",
+              "contenu": "AUDIT INTERNE DU SMSI - perimetre : portail de suivi des colis\nAuditrice : cabinet externe (Marion Leroy), 24 et 25 novembre 2026\nNotes de terrain, a classer\n\nN1  Le contrat d'hebergement contient une annexe securite. Elle ne prevoit\n    aucun delai pour que l'hebergeur previenne Logivia d'un incident.\n\nN2  Analyses de vulnerabilites : les rapports de juillet a octobre sont\n    presents. Celui de septembre signale une faille critique sur le\n    serveur du portail ; aucun ticket ni correction n'apparait.\n    La faille est toujours presente dans le rapport d'octobre.\n\nN3  Revue de direction : aucune ne s'est tenue depuis la mise en place\n    du SMSI en mars 2026. Les objectifs de securite n'ont jamais ete\n    revus par la direction.\n\nN4  Sauvegardes : le contrat prevoit des sauvegardes quotidiennes.\n    Aucun test de restauration n'a ete fait. Une seule personne chez\n    l'hebergeur connait la procedure.\n\nN5  Plan de formation 2026 : suivi par 38 personnes sur 41 prevues.\n    Les trois absents sont des developpeurs arrives en octobre.\n\nN6  Les revues des acces du portail sont faites chaque trimestre.\n    L'export est construit a la main par Hugo, ce qui prend une journee.\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Repérer les exclusions injustifiées",
+              "markdown": "Dans `declaration-applicabilite.csv`, relisez chaque mesure marquée **non applicable**. Sa justification est-elle vraie au regard de ce que vous savez de Logivia ?",
+              "resultat": "Deux exclusions sont fausses : **5.23** (le portail est hébergé chez un prestataire, la messagerie est en ligne) et **8.25** (Léa développe le portail). L'exclusion de **7.4** est recevable : aucun local dans le périmètre, et la preuve (certificat de l'hébergeur) est citée."
+            },
+            {
+              "titre": "Classer les six constats",
+              "markdown": "Pour chaque note de `constats-audit-interne.txt`, choisissez : non-conformité **majeure**, **mineure**, **observation** ou **piste d'amélioration**. Notez l'exigence concernée.",
+              "resultat": "Deux non-conformités majeures (N2, N3), deux mineures (N1, N4), une observation (N5) et une piste d'amélioration (N6). Le classement de N2 se discute : voir la solution."
+            },
+            {
+              "titre": "Rédiger une action corrective",
+              "markdown": "Choisissez le constat N2 et rédigez son traitement en trois temps : **corriger** le cas, trouver la **cause**, **agir sur la cause**.",
+              "resultat": "Trois lignes : la correction immédiate, une cause plausible, et une action qui empêche la répétition."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai repéré les deux exclusions injustifiées (services en nuage, développement sécurisé)"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai classé l'absence de revue de direction en non-conformité majeure"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai classé l'export manuel de la revue des accès en piste d'amélioration"
+            },
+            {
+              "id": "v4",
+              "texte": "Mon action corrective pour N2 agit sur la cause, pas seulement sur la faille"
+            }
+          ],
+          "solution": {
+            "titre": "Le classement attendu",
+            "markdown": "**Déclaration d'applicabilité** : 5.23 et 8.25 sont applicables. Les exclure est une non-conformité en soi (chapitre 6.1.3 : la déclaration doit justifier les exclusions), et l'auditrice de certification la relèvera en premier.\n\n| Note | Classement | Pourquoi |\n|---|---|---|\n| N1 | Non-conformité mineure | Mesure 5.19 appliquée en partie : l'annexe existe, mais il manque une clause essentielle (délai de notification d'un incident) |\n| N2 | Non-conformité **majeure** ou mineure selon l'organisme ; ici majeure | Mesure 8.8 : on détecte, mais on ne traite pas ; une faille critique reste ouverte deux mois, sur l'actif principal du périmètre |\n| N3 | Non-conformité **majeure** | Chapitre 9.3 : aucune revue de direction ; le pilotage par la direction n'est pas démontré |\n| N4 | Non-conformité mineure, avec une observation | Mesure 8.13 : sauvegardes faites, jamais testées ; la dépendance à une seule personne est un point de vigilance |\n| N5 | Observation | Le plan est suivi ; les nouveaux arrivants doivent être formés à l'arrivée, à vérifier au prochain audit |\n| N6 | Piste d'amélioration | L'exigence est remplie ; automatiser l'export libérerait du temps |\n\n**Action corrective pour N2** :\n\n1. **Corriger** : corriger la faille du serveur du portail dès cette semaine, et vérifier dans les journaux qu'elle n'a pas été exploitée.\n2. **Cause** : les rapports arrivent par e-mail chez Hugo, sans ticket ni responsable de traitement ; personne n'est chargé de les suivre.\n3. **Agir sur la cause** : chaque vulnérabilité critique crée automatiquement un ticket assigné à Julien Roche, avec un délai de correction fixé par la règle (par exemple sept jours) ; le taux de failles critiques corrigées dans le délai devient un indicateur suivi en comité.\n\nUne action qui se contenterait de corriger la faille laisserait la prochaine faille critique dans la même situation."
+          },
+          "nettoyage": "Rien à remettre en état : les fichiers sont fictifs.",
+          "references": [
+            "iso-27001",
+            "iso-27002"
+          ]
+        },
+        {
+          "id": "fiches-g3",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "SMSI",
+              "verso": "Un système de management : décider, agir, vérifier, s'améliorer, sur un périmètre."
+            },
+            {
+              "recto": "Chapitres 4 à 10",
+              "verso": "Contexte, leadership, planification, support, fonctionnement, évaluation, amélioration."
+            },
+            {
+              "recto": "Annexe A",
+              "verso": "93 mesures en quatre thèmes : organisationnelles, personnes, physiques, technologiques."
+            },
+            {
+              "recto": "Déclaration d'applicabilité",
+              "verso": "Pour chaque mesure : applicable ou non, pourquoi, et où en est la mise en œuvre."
+            },
+            {
+              "recto": "Certification",
+              "verso": "Organisme accrédité, sur un périmètre ; cycle de trois ans avec surveillance annuelle."
+            },
+            {
+              "recto": "Non-conformité majeure",
+              "verso": "Une exigence pas remplie du tout, ou de façon qui remet en cause le système."
+            },
+            {
+              "recto": "Action corrective",
+              "verso": "Corriger, chercher la cause, agir sur la cause."
+            },
+            {
+              "recto": "Revue de direction",
+              "verso": "Au moins une fois par an : la direction regarde les résultats et décide."
+            }
+          ]
+        },
+        {
+          "id": "quiz-g3",
+          "type": "quiz",
+          "titre": "Quiz du module 3",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Que demande d'abord ISO/IEC 27001 ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un système de management de la sécurité de l'information, sur un périmètre"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'achat d'outils de sécurité précis"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le chiffrement de toutes les données"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un audit par l'ANSSI"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La norme ne prescrit pas d'outils : elle demande une démarche organisée."
+            },
+            {
+              "id": "q2",
+              "type": "vrai_faux",
+              "enonce": "Les 93 mesures de l'annexe A doivent toutes être appliquées.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "C'est une liste de contrôle ; chaque exclusion se justifie dans la déclaration d'applicabilité."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Que contient la déclaration d'applicabilité ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour chaque mesure de l'annexe A : applicable ou non, la justification, l'état de mise en œuvre"
+                },
+                {
+                  "id": "b",
+                  "texte": "La liste des incidents de l'année"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le contrat avec l'organisme de certification"
+                },
+                {
+                  "id": "d",
+                  "texte": "La politique de mots de passe"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est le document que l'auditeur lit en premier."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Logivia exclut la mesure « cycle de développement sécurisé » au motif qu'elle ne développe pas. Qu'en dire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Exclusion injustifiée : Logivia développe son portail"
+                },
+                {
+                  "id": "b",
+                  "texte": "Exclusion recevable"
+                },
+                {
+                  "id": "c",
+                  "texte": "La mesure ne concerne que les éditeurs de logiciels"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il suffit de ne pas en parler"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une exclusion doit être vraie ; l'auditeur vérifiera sur le terrain."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Un fournisseur présente son certificat ISO 27001. Que vérifiez-vous d'abord ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le périmètre du certificat couvre-t-il le service qu'il vous rend ?"
+                },
+                {
+                  "id": "b",
+                  "texte": "La couleur du logo"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le nombre de salariés certifiés"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien, le certificat suffit"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un certificat ne vaut que pour son périmètre, et la date de validité compte aussi."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Aucune revue de direction n'a été tenue depuis la mise en place du SMSI. Comment classer ce constat ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Non-conformité majeure"
+                },
+                {
+                  "id": "b",
+                  "texte": "Observation"
+                },
+                {
+                  "id": "c",
+                  "texte": "Piste d'amélioration"
+                },
+                {
+                  "id": "d",
+                  "texte": "Non-conformité mineure"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une exigence entière n'est pas remplie, et le pilotage par la direction n'est pas démontré."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Quelles sont les trois étapes d'une action corrective ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Corriger le cas, chercher la cause, agir sur la cause"
+                },
+                {
+                  "id": "b",
+                  "texte": "Constater, archiver, oublier"
+                },
+                {
+                  "id": "c",
+                  "texte": "Prévenir, détecter, réagir"
+                },
+                {
+                  "id": "d",
+                  "texte": "Planifier, faire, vérifier"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans agir sur la cause, la même non-conformité revient."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Qui peut mener l'audit interne des procédures d'Hugo ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une personne indépendante de ce qu'elle audite, pas Hugo"
+                },
+                {
+                  "id": "b",
+                  "texte": "Hugo lui-même"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seulement l'organisme de certification"
+                },
+                {
+                  "id": "d",
+                  "texte": "La CNIL"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "L'indépendance de l'auditeur est une exigence de la norme."
+            },
+            {
+              "id": "q9",
+              "type": "choix_multiple",
+              "enonce": "Que regarde la direction en revue de direction ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les résultats des audits et les indicateurs"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les incidents et l'état des risques"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'avancement des actions"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le détail de la configuration des pare-feu"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Elle regarde les résultats et décide des objectifs, des ressources et des changements."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Combien de temps dure un cycle de certification ISO 27001 ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Trois ans, avec un audit de surveillance chaque année"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un an, sans audit intermédiaire"
+                },
+                {
+                  "id": "c",
+                  "texte": "Dix ans"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il est valable à vie"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Audit initial, deux audits de surveillance, puis renouvellement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g4-nis2-rgpd-fournisseurs",
+      "titre": "NIS 2, RGPD et fournisseurs",
+      "resume": "NIS 2 en pratique : entités essentielles et importantes, responsabilité de la direction, dix domaines de mesures, notification des incidents en 24 heures, 72 heures et un mois. Le RGPD côté sécurité : responsable de traitement et sous-traitant, sécurité appropriée, violations de données, analyse d'impact. La sécurité des fournisseurs, du choix à la sortie. TP : qualifier un incident et tenir les délais.",
+      "objectifs": [
+        "Situer une entreprise dans NIS 2 et décrire ses obligations",
+        "Appliquer les obligations de sécurité du RGPD et qualifier une violation de données",
+        "Calculer les échéances de notification d'un incident et répartir les rôles",
+        "Maîtriser la sécurité des fournisseurs à chaque étape du contrat"
+      ],
+      "dureeEstimeeMinutes": 66,
+      "activites": [
+        {
+          "id": "nis2-en-pratique",
+          "type": "lecon",
+          "titre": "NIS 2 en pratique",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Le service juridique a rendu son avis : Logivia entre dans le champ de [[NIS 2]]. La directive vise des secteurs listés dans ses annexes, et les entreprises de taille moyenne ou grande de ces secteurs. Logivia, 450 salariés, y figure au titre des **services postaux et d'expédition**.\n\n### Entité essentielle ou importante\n\nLa directive distingue deux catégories, selon le secteur et la taille :\n\n| | [[Entité essentielle]] | [[Entité importante]] |\n|---|---|---|\n| Qui | En général, les grandes entreprises des secteurs les plus critiques (énergie, transports, santé, banque, eau, infrastructures numériques…), et certaines entités désignées quelle que soit leur taille | Les autres entreprises moyennes ou grandes des secteurs visés, dont les services postaux et d'expédition, la gestion des déchets, l'alimentation, la fabrication… |\n| Contrôle | **A priori** : l'autorité peut contrôler à tout moment | **A posteriori** : en cas d'indice ou d'incident |\n| Amendes maximales | 10 millions d'euros ou 2 % du chiffre d'affaires mondial | 7 millions d'euros ou 1,4 % du chiffre d'affaires mondial |\n\nLes **obligations** sont les mêmes pour les deux catégories. Logivia est une entité importante.\n\n### Les obligations\n\n**La direction est responsable** (article 20) : elle approuve les mesures, en supervise la mise en œuvre, se forme, et peut être tenue responsable des manquements.\n\n**Des mesures de gestion des risques** (article 21), proportionnées, qui couvrent au moins dix domaines. Le cursus les traite presque tous :\n\n| Domaine exigé | Où le travailler dans le cursus |\n|---|---|\n| Analyse des risques et politiques de sécurité | Ce module et les modules 1 et 2 |\n| Gestion des incidents | « Réponse aux incidents » |\n| Continuité : sauvegardes, reprise, gestion de crise | « Fondamentaux », « Réponse aux incidents » |\n| Sécurité de la chaîne d'approvisionnement | Ce module, plus bas |\n| Sécurité de l'acquisition, du développement et de la maintenance, dont la gestion des vulnérabilités | « Durcir les systèmes », « Applications web » |\n| Évaluation de l'efficacité des mesures | Module 5 |\n| Cyberhygiène et formation | « Fondamentaux » |\n| Cryptographie et chiffrement | « Cryptographie appliquée » |\n| Sécurité des ressources humaines, contrôle d'accès, gestion des actifs | « Identités et accès » |\n| Authentification multifacteur, communications sécurisées | « Identités et accès », « Réseaux et protocoles » |\n\n**La notification des incidents importants** (article 23) à l'autorité (en France, l'ANSSI) :\n\n**Schéma : les trois échéances de notification NIS 2, à compter de la prise de connaissance d'un incident important.**\n\n```text\n\n PRISE DE CONNAISSANCE\n        │\n        │ 24 heures au plus\n        ▼\n ALERTE PRÉCOCE\n malveillance ? effets\n sur d'autres pays ?\n        │\n        │ 72 heures au plus\n        ▼\n NOTIFICATION\n gravité, impact,\n premiers indicateurs\n        │\n        │ un mois après la\n        ▼ notification\n RAPPORT FINAL\n cause, mesures prises\n```\n\nUn incident est **important** s'il a causé, ou peut causer, une **perturbation grave** du service ou des **pertes financières** pour l'entité, ou des **dommages considérables** à d'autres personnes. La directive demande aussi, quand c'est utile, d'informer sans tarder les **destinataires du service** d'un incident qui les touche."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "Directive, loi, décrets",
+              "markdown": "Une directive européenne fixe des objectifs ; chaque pays la **transpose** dans sa loi, qui fixe les obligations exactes, puis des textes d'application en précisent les détails. Pour une entreprise française, c'est la loi de transposition et ses textes d'application qui font foi. L'ANSSI, autorité compétente, en publie l'état et propose un service en ligne, MonEspaceNIS2, pour savoir si l'on est concerné et s'enregistrer."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Entités essentielles et importantes : mêmes obligations, contrôle et amendes différents.\n- La direction approuve, supervise, se forme, et répond des manquements.\n- Dix domaines de mesures, proportionnées au risque.\n- Incident important : alerte précoce sous 24 heures, notification sous 72 heures, rapport final dans le mois."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "nis2",
+                "monespacenis2"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rgpd-et-securite",
+          "type": "lecon",
+          "titre": "Le RGPD, côté sécurité",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Élodie Marchand, la DPO, rappelle que le RGPD ne concerne pas que les juristes : plusieurs de ses obligations reposent sur la sécurité.\n\n### Qui est responsable de quoi\n\n- Le **responsable de traitement** décide pourquoi et comment les données sont traitées : pour le portail, c'est **Logivia**.\n- Le **[[sous-traitant]]** traite les données pour son compte : l'**hébergeur** du portail. Le RGPD (article 28) impose un **contrat** qui l'oblige notamment à assurer la sécurité, à n'agir que sur instruction, à ne pas faire appel à un autre sous-traitant sans autorisation, à aider Logivia en cas de violation, et à supprimer ou rendre les données à la fin.\n\n### Les obligations qui touchent la sécurité\n\n| Article | Obligation | Ce que cela demande |\n|---|---|---|\n| 25 | Protection des données dès la conception et par défaut | Ne collecter que le nécessaire ; penser la sécurité au début du projet |\n| 30 | Registre des activités de traitement | Savoir quelles données on traite, où, pour qui, combien de temps, et avec quelles mesures de sécurité |\n| 32 | Sécurité appropriée au risque | Pseudonymisation et chiffrement si besoin, confidentialité, intégrité, disponibilité, capacité à restaurer, tests réguliers |\n| 33 | Notification à la CNIL | Une violation qui présente un risque pour les personnes, dans les **72 heures** |\n| 34 | Communication aux personnes | Si le risque est **élevé**, prévenir les personnes concernées, en termes clairs |\n| 35 | Analyse d'impact | Pour un traitement susceptible d'engendrer un risque élevé pour les personnes |\n\n### La violation de données personnelles\n\nUne **[[violation de données personnelles]]** n'est pas qu'un vol : c'est toute atteinte à la sécurité qui entraîne la destruction, la perte, l'altération, la divulgation ou l'accès non autorisé à des données personnelles. Un e-mail contenant les adresses de 300 destinataires envoyé au mauvais client en est une ; un rançongiciel qui chiffre la base aussi, même sans vol.\n\nToutes les violations sont inscrites dans un **registre interne**, même celles qu'on ne notifie pas, avec le raisonnement qui a conduit à ne pas notifier. Ensuite, tout dépend du **risque pour les personnes** :\n\n- **pas de risque** (données chiffrées et clé intacte, par exemple) : registre seulement ;\n- **un risque** : notification à la CNIL dans les 72 heures ;\n- **un risque élevé** (données sensibles, données utilisables pour une fraude ou un hameçonnage, grand nombre de personnes) : notification à la CNIL **et** information des personnes.\n\n### L'analyse d'impact\n\nL'**[[analyse d'impact]]** relative à la protection des données (AIPD) est l'analyse de risque du RGPD, vue du côté des **personnes** et non de l'entreprise. Elle est obligatoire pour les traitements à risque élevé : surveillance systématique, données sensibles à grande échelle, croisement de fichiers… La CNIL publie la liste des cas où elle est exigée, et un outil gratuit pour la mener. Ouvrir le portail aux destinataires, avec leur position de livraison en temps réel, en relèvera sans doute : Élodie la mènera avec l'analyse EBIOS RM du module 2."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Logivia responsable de traitement, l'hébergeur sous-traitant, lié par un contrat (article 28).\n- Sécurité appropriée au risque (article 32), dès la conception (article 25).\n- Toute violation au registre interne ; un risque : CNIL sous 72 heures ; un risque élevé : CNIL et personnes.\n- Analyse d'impact pour les traitements à risque élevé pour les personnes."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les sanctions du RGPD",
+              "markdown": "Les amendes administratives du RGPD (article 83) vont jusqu'à **10 millions d'euros ou 2 %** du chiffre d'affaires mondial pour les manquements aux obligations du responsable de traitement et du sous-traitant (dont la sécurité et la notification), et jusqu'à **20 millions d'euros ou 4 %** pour les manquements aux principes fondamentaux et aux droits des personnes. La CNIL publie ses sanctions ; beaucoup portent sur une sécurité insuffisante : mots de passe faibles, absence de chiffrement, défaut de journalisation.",
+              "references": [
+                "rgpd",
+                "cnil-securite"
+              ]
+            },
+            {
+              "type": "references",
+              "ids": [
+                "rgpd",
+                "cnil-violation",
+                "cnil-aipd",
+                "cnil-securite"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fournisseurs-et-chaine",
+          "type": "lecon",
+          "titre": "La sécurité des fournisseurs",
+          "dureeEstimeeMinutes": 9,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "L'hébergeur du portail, le prestataire qui maintient le logiciel d'entrepôt, l'éditeur de la paie en ligne : une grande partie du système d'information de Logivia est chez d'autres. NIS 2, le RGPD et ISO 27001 demandent tous de maîtriser ces relations. Cela se fait à chaque étape du contrat.\n\n| Étape | Ce qu'on fait |\n|---|---|\n| **Choisir** | Un questionnaire **proportionné** au risque (dix questions pour un fournisseur de fournitures, une analyse sérieuse pour l'hébergeur) ; les certifications et leur **périmètre** (ISO 27001, et pour le cloud, la qualification SecNumCloud de l'ANSSI quand le besoin le justifie) |\n| **Contractualiser** | Un **plan d'assurance sécurité** ou une annexe de sécurité : mesures attendues, **délai de notification** d'un incident, droit d'audit, localisation des données, sous-traitance ultérieure, clauses de l'article 28 du RGPD, **réversibilité** |\n| **Suivre** | Une revue annuelle pour les fournisseurs importants, les incidents déclarés, les changements (rachat, nouveau sous-traitant) |\n| **Sortir** | Récupérer les données, obtenir leur suppression, fermer les accès |\n\nLe délai de notification d'un incident par le fournisseur est la clause la plus souvent oubliée, et la plus utile le jour où il se passe quelque chose : sans lui, Logivia ne peut pas tenir ses propres délais de 24 et 72 heures."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "L'annexe de sécurité de l'hébergeur",
+              "markdown": "Hugo relit le contrat de l'hébergeur avec Élodie. L'annexe de sécurité ne fixe aucun délai pour prévenir Logivia d'un incident, ne dit pas comment (un e-mail à une boîte que personne ne lit la nuit ?) et ne prévoit pas de test de restauration. L'avenant ajoute : notification sous 24 heures **par téléphone** à l'astreinte, puis par écrit ; un test de restauration par an, en présence de Julien ; un droit d'audit annuel."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Une exigence proportionnée au risque que représente chaque fournisseur.\n- Un certificat ne vaut que pour son périmètre.\n- Au contrat : délai et moyen de notification d'un incident, droit d'audit, localisation, sous-traitance, réversibilité.\n- Un suivi pendant la relation, et une sortie préparée."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-hygiene",
+                "iso-27002"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quel-texte",
+          "type": "association",
+          "titre": "Quel texte, quelle obligation ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque situation chez Logivia à l'obligation qui s'applique.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Un rançongiciel arrête l'expédition des colis pendant deux jours",
+              "droite": "Alerte précoce à l'ANSSI sous 24 heures (NIS 2)"
+            },
+            {
+              "id": "p2",
+              "gauche": "Un e-mail contenant 300 adresses de destinataires part chez le mauvais client",
+              "droite": "Inscription au registre des violations, et notification à la CNIL si risque (RGPD)"
+            },
+            {
+              "id": "p3",
+              "gauche": "Logivia confie l'hébergement du portail à un prestataire",
+              "droite": "Contrat de sous-traitance avec les clauses de l'article 28 (RGPD)"
+            },
+            {
+              "id": "p4",
+              "gauche": "Logivia ouvre le portail aux destinataires avec leur position en temps réel",
+              "droite": "Analyse d'impact relative à la protection des données (RGPD)"
+            },
+            {
+              "id": "p5",
+              "gauche": "Le directeur général doit approuver les mesures de sécurité et se former",
+              "droite": "Responsabilité de la direction (NIS 2, article 20)"
+            }
+          ],
+          "explication": "Un même incident peut déclencher plusieurs obligations : le rançongiciel qui touche des données personnelles relève aussi du RGPD."
+        },
+        {
+          "id": "tp-qualifier-un-incident",
+          "type": "pratique",
+          "titre": "TP : qualifier un incident et tenir les délais",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **qualifier un incident** au regard de NIS 2 et du RGPD : fixer le moment de la **prise de connaissance**, décider s'il faut notifier l'ANSSI, la CNIL et les personnes, **calculer les échéances** et répartir les rôles.",
+          "environnement": "- Un éditeur de texte et un calendrier.\n- `chronologie-incident.txt` : ce qui s'est passé autour du portail de suivi des colis, en novembre 2026.\n- `fiche-qualification.txt` : les faits utiles (statut NIS 2, contrat, assurance, procédure interne) et la fiche à remplir.\n- Logivia, l'incident et les personnes sont fictifs. Ce TP est un exercice : face à un cas réel, la qualification juridique se fait avec la DPO et le service juridique.",
+          "fichiers": [
+            {
+              "nom": "chronologie-incident.txt",
+              "langage": "texte",
+              "description": "La chronologie de l'incident.",
+              "contenu": "INCIDENT 2026-11-PORTAIL - chronologie (heure de Paris)\n\nmar. 17/11 14:05  L'hebergeur constate des milliers d'appels a une ancienne\n                  adresse de l'API du portail, /api/v1/colis/, depuis trois\n                  adresses IP inconnues.\nmar. 17/11 22:40  L'hebergeur previent Logivia par e-mail, a l'adresse\n                  generique de l'astreinte.\nmer. 18/11 08:30  Lea Fontaine lit l'e-mail et commence l'analyse.\nmer. 18/11 09:15  Lea confirme : l'ancienne API repond sans authentification.\n                  Entre le 12/11 et le 17/11, 12 480 fiches de colis ont ete\n                  telechargees : nom, adresse et telephone des destinataires,\n                  description du contenu du colis.\nmer. 18/11 09:40  Lea coupe l'ancienne API. Le portail fonctionne normalement.\nmer. 18/11 10:00  Nadia Benali et Elodie Marchand (DPO) sont prevenues.\njeu. 19/11 11:00  Premiers appels de clients : des destinataires recoivent des\n                  SMS \"Votre colis est en attente, reglez 1,99 EUR de frais\".\n"
+            },
+            {
+              "nom": "fiche-qualification.txt",
+              "langage": "texte",
+              "description": "Les faits utiles et la fiche à remplir.",
+              "contenu": "FICHE DE QUALIFICATION D'UN INCIDENT - Logivia (procedure GI-02)\n\nFaits utiles\n  - Logivia est une entite importante au sens de NIS 2\n    (avis du service juridique, mars 2026).\n  - Logivia est responsable du traitement des donnees du portail ;\n    l'hebergeur est son sous-traitant.\n  - Contrat d'hebergement : l'hebergeur previent Logivia d'un incident\n    \"dans les 24 heures\", sans preciser le moyen.\n  - Assurance cyber : l'indemnisation suppose un depot de plainte dans les\n    72 heures apres la connaissance de l'atteinte (code des assurances).\n  - Procedure GI-02 : en cas de doute sur le caractere important d'un\n    incident au sens de NIS 2, on fait l'alerte precoce.\n\nA remplir\n  1. Date et heure de prise de connaissance retenues, et pourquoi\n  2. Incident important au sens de NIS 2 ? Critere retenu\n  3. Violation de donnees personnelles ? Niveau de risque pour les personnes\n  4. Obligations et echeances (date et heure)\n  5. Qui fait quoi\n  6. Ce que l'on retient pour les contrats et l'astreinte\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Fixer la prise de connaissance",
+              "markdown": "Dans la chronologie, à quel moment Logivia sait-elle, avec une certitude raisonnable, qu'un incident a compromis des données personnelles ? Notez la date, l'heure et votre raisonnement.",
+              "resultat": "Le **mercredi 18 novembre à 9 h 15**, quand Léa confirme le téléchargement des fiches. L'e-mail de la veille au soir était un signal à vérifier, pas encore une certitude."
+            },
+            {
+              "titre": "Qualifier au regard de NIS 2 et du RGPD",
+              "markdown": "L'incident est-il **important** au sens de NIS 2 ? Est-ce une **violation de données personnelles**, et quel est le risque pour les personnes ?",
+              "resultat": "NIS 2 : des dommages considérables à d'autres personnes sont plausibles (données utilisées pour des fraudes par SMS) ; et en cas de doute, la procédure GI-02 impose l'alerte précoce. RGPD : oui, accès non autorisé à des données personnelles ; risque **élevé** (12 480 personnes, données utilisables pour l'hameçonnage, déjà exploitées)."
+            },
+            {
+              "titre": "Calculer les échéances",
+              "markdown": "À partir de la prise de connaissance, calculez la date et l'heure limites de chaque obligation : alerte précoce NIS 2, notification NIS 2, notification à la CNIL, dépôt de plainte pour l'assurance, information des personnes, rapport final NIS 2. Repérez celles qui tombent un week-end.",
+              "resultat": "Alerte précoce : **jeudi 19/11, 9 h 15**. Notification NIS 2, CNIL et plainte : **samedi 21/11, 9 h 15**, donc à préparer pour le vendredi. Information des personnes : sans tarder. Rapport final : un mois après la notification."
+            },
+            {
+              "titre": "Répartir les rôles et tirer les leçons",
+              "markdown": "Remplissez les rubriques 5 et 6 de la fiche : qui prépare chaque notification, qui décide, qui parle aux clients ; et ce qui doit changer dans le contrat et l'astreinte.",
+              "resultat": "Chaque notification a un responsable et un décideur ; deux corrections au moins pour le contrat et l'astreinte."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai retenu le 18 novembre à 9 h 15 comme prise de connaissance, et je sais l'expliquer"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai conclu à une violation de données à risque élevé, donc CNIL et personnes"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai fixé l'alerte précoce NIS 2 au 19 novembre, 9 h 15"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai vu que les échéances de 72 heures tombent un samedi"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai noté au moins une correction pour le contrat de l'hébergeur ou l'astreinte"
+            }
+          ],
+          "solution": {
+            "titre": "La fiche remplie",
+            "markdown": "**1. Prise de connaissance** : mercredi 18 novembre, 9 h 15. Le RGPD compte à partir du moment où le responsable a une certitude raisonnable qu'une violation s'est produite ; une courte vérification est admise, à condition d'être menée sans délai. Retenir 22 h 40 la veille serait plus prudent ; l'important est de noter le choix et sa raison.\n\n**2. NIS 2** : incident important retenu (dommages considérables possibles pour des personnes : fraudes par SMS déjà constatées) ; en tout état de cause, la procédure GI-02 l'impose en cas de doute.\n\n**3. RGPD** : violation de confidentialité ; risque **élevé** : nombre de personnes, données de contact et contenu des colis, exploitation déjà en cours.\n\n**4. Obligations et échéances**\n\n| Obligation | Échéance |\n|---|---|\n| Alerte précoce à l'ANSSI (NIS 2) | jeudi 19/11, 9 h 15 |\n| Notification d'incident à l'ANSSI (NIS 2) | samedi 21/11, 9 h 15 (à envoyer le vendredi 20) |\n| Notification à la CNIL (RGPD, article 33) | samedi 21/11, 9 h 15 (à envoyer le vendredi 20), complétée ensuite si besoin |\n| Dépôt de plainte (assurance cyber) | samedi 21/11, 9 h 15 |\n| Information des 12 480 destinataires (RGPD, article 34) | dès que possible : un SMS ou un e-mail clair (« Logivia ne demande jamais de frais par SMS ») |\n| Inscription au registre des violations | tout de suite |\n| Rapport final à l'ANSSI (NIS 2) | un mois après la notification, vers le 20 décembre |\n\n**5. Qui fait quoi** : Nadia prépare les notifications ANSSI et pilote l'incident ; Élodie prépare la notification à la CNIL et le message aux personnes ; Sophie Lambert dépose la plainte et prévient l'assureur ; le directeur général valide les messages ; le service client reçoit un texte de réponse aux clients.\n\n**6. Leçons** :\n\n- l'alerte de l'hébergeur a dormi dix heures dans une boîte générique : exiger au contrat une notification **par téléphone** à l'astreinte, puis par écrit ;\n- les accès frauduleux ont duré cinq jours : demander à l'hébergeur une alerte sur les volumes anormaux ;\n- l'ancienne API aurait dû être retirée le 30 septembre (risque R03 du module 2) : une mesure en retard dans le registre est un risque réel."
+          },
+          "nettoyage": "Rien à remettre en état : les fichiers sont fictifs.",
+          "references": [
+            "nis2",
+            "rgpd",
+            "cnil-violation"
+          ]
+        },
+        {
+          "id": "fiches-g4",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Entité essentielle ou importante",
+              "verso": "Mêmes obligations NIS 2 ; contrôle a priori ou a posteriori, amendes différentes."
+            },
+            {
+              "recto": "La direction et NIS 2",
+              "verso": "Elle approuve les mesures, en supervise la mise en œuvre, se forme, et répond des manquements."
+            },
+            {
+              "recto": "Délais NIS 2",
+              "verso": "Alerte précoce sous 24 h, notification sous 72 h, rapport final dans le mois."
+            },
+            {
+              "recto": "Responsable de traitement, sous-traitant",
+              "verso": "Logivia décide ; l'hébergeur traite pour son compte, sous contrat (article 28)."
+            },
+            {
+              "recto": "Violation de données personnelles",
+              "verso": "Destruction, perte, altération, divulgation ou accès non autorisé ; pas seulement un vol."
+            },
+            {
+              "recto": "Selon le risque pour les personnes",
+              "verso": "Aucun : registre ; un risque : CNIL sous 72 h ; élevé : CNIL et personnes."
+            },
+            {
+              "recto": "Analyse d'impact (AIPD)",
+              "verso": "L'analyse de risque vue des personnes, obligatoire pour un traitement à risque élevé."
+            },
+            {
+              "recto": "Clause oubliée des contrats",
+              "verso": "Le délai et le moyen de notification d'un incident par le fournisseur."
+            }
+          ]
+        },
+        {
+          "id": "quiz-g4",
+          "type": "quiz",
+          "titre": "Quiz du module 4",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qui distingue une entité essentielle d'une entité importante dans NIS 2 ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le régime de contrôle et le montant des amendes, pas les obligations"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les entités importantes n'ont pas d'obligations"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seules les entités essentielles notifient leurs incidents"
+                },
+                {
+                  "id": "d",
+                  "texte": "La langue de la notification"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les obligations sont les mêmes ; le contrôle est a priori pour les essentielles, a posteriori pour les importantes."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Dans quel délai faut-il adresser l'alerte précoce d'un incident important (NIS 2) ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "24 heures après en avoir pris connaissance"
+                },
+                {
+                  "id": "b",
+                  "texte": "72 heures"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un mois"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une semaine"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Puis la notification sous 72 heures et le rapport final dans le mois."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Avec NIS 2, la direction peut déléguer entièrement la sécurité au RSSI et ne plus en répondre.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "La direction approuve, supervise, se forme et peut être tenue responsable des manquements."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Pour le portail de Logivia hébergé par un prestataire, qui est le sous-traitant au sens du RGPD ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'hébergeur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Logivia"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les destinataires"
+                },
+                {
+                  "id": "d",
+                  "texte": "La CNIL"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Logivia décide des finalités et des moyens : elle est responsable de traitement."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Un e-mail contenant les adresses de 300 destinataires part chez le mauvais client. Est-ce une violation de données personnelles ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Oui : une divulgation non autorisée"
+                },
+                {
+                  "id": "b",
+                  "texte": "Non : il n'y a pas eu de piratage"
+                },
+                {
+                  "id": "c",
+                  "texte": "Non : ce sont des adresses, pas des données sensibles"
+                },
+                {
+                  "id": "d",
+                  "texte": "Seulement si le client se plaint"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une violation n'est pas qu'un vol ; ensuite, le niveau de risque décide de la notification."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Une violation de données présente un risque élevé pour les personnes. Que faut-il faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La notifier à la CNIL et informer les personnes concernées"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'inscrire au registre seulement"
+                },
+                {
+                  "id": "c",
+                  "texte": "La notifier à la CNIL seulement"
+                },
+                {
+                  "id": "d",
+                  "texte": "Attendre la fin de l'enquête"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Articles 33 et 34 du RGPD."
+            },
+            {
+              "id": "q7",
+              "type": "vrai_faux",
+              "enonce": "Une violation qui ne présente aucun risque pour les personnes n'a pas à être documentée.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Toutes les violations vont au registre interne, avec le raisonnement qui a conduit à ne pas notifier."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Quand une analyse d'impact relative à la protection des données (AIPD) est-elle obligatoire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour un traitement susceptible d'engendrer un risque élevé pour les personnes"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour tous les traitements"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seulement après une violation"
+                },
+                {
+                  "id": "d",
+                  "texte": "Jamais, elle est facultative"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La CNIL publie la liste des cas où elle est exigée."
+            },
+            {
+              "id": "q9",
+              "type": "choix_multiple",
+              "enonce": "Que faut-il prévoir dans le contrat d'un hébergeur ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le délai et le moyen de notification d'un incident"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un droit d'audit"
+                },
+                {
+                  "id": "c",
+                  "texte": "La réversibilité en fin de contrat"
+                },
+                {
+                  "id": "d",
+                  "texte": "La liste des mots de passe des administrateurs de l'hébergeur"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Avec la localisation des données, la sous-traitance ultérieure et les clauses de l'article 28 du RGPD."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Un fournisseur vous montre son certificat ISO 27001 pour justifier sa sécurité. Que vérifier ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Que son périmètre couvre le service qu'il vous rend, et sa validité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Rien de plus : il est certifié"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le prix de la certification"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le nom de l'auditeur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un certificat ne vaut que pour son périmètre."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g5-mesurer-et-ameliorer",
+      "titre": "Mesurer, décider et s'améliorer",
+      "resume": "Des indicateurs qui disent quelque chose : couverture, efficacité, risque, et ceux qu'il faut éviter. Le tableau de bord de la direction. L'homologation de sécurité avant une mise en service, la boucle annuelle de pilotage et la présentation du budget comme des décisions sur des risques. Une revue de direction à mener, puis la suite du cursus.",
+      "objectifs": [
+        "Choisir et définir des indicateurs de sécurité utiles à la direction",
+        "Expliquer l'homologation de sécurité et le contenu de son dossier",
+        "Présenter un état de la sécurité et un budget qui conduisent à des décisions"
+      ],
+      "dureeEstimeeMinutes": 44,
+      "activites": [
+        {
+          "id": "mesurer",
+          "type": "lecon",
+          "titre": "Mesurer ce qui compte",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Revenons à la question de Bertrand Muller : « Est-ce qu'on est mieux protégés qu'il y a un an ? » Pour y répondre, il faut des **indicateurs**. Mais tous ne se valent pas.\n\n### Des indicateurs qui disent quelque chose\n\nUn bon [[indicateur de sécurité]] répond à une question que la direction se pose, et peut conduire à une décision. On en distingue trois sortes :\n\n| Sorte | Question | Exemple chez Logivia |\n|---|---|---|\n| **Couverture** | La mesure est-elle en place partout où elle doit l'être ? | Part des comptes avec double authentification : 97 % (objectif 100 %) |\n| **Efficacité** | La mesure fonctionne-t-elle ? | Failles critiques corrigées dans le délai de sept jours : 71 % ; dernière restauration testée avec succès : il y a 2 mois |\n| **Risque** | Le risque augmente-t-il ou baisse-t-il ? | Risques élevés au registre : 4 (6 il y a un an) ; dérogations en cours : 9, dont 3 échues |\n\nChaque indicateur a une **définition** précise (qu'est-ce qu'on compte, et sur quel ensemble), une **source**, une **fréquence**, un **responsable** et une **cible**. Sans définition, le chiffre change quand la personne qui le calcule change.\n\n### Les indicateurs qui ne disent rien\n\n- **Les indicateurs de volume** : « 1,2 million d'attaques bloquées par le pare-feu ce mois-ci ». Le chiffre impressionne, mais il ne dit pas si Logivia est mieux protégée, ni quelle décision prendre.\n- **Les indicateurs toujours verts** : un indicateur qui n'a jamais bougé ne sert plus à piloter.\n- **Les indicateurs détournés** : mesurer le nombre de tickets fermés pousse à fermer des tickets, pas à corriger des failles.\n- **Les classements de personnes** : « les dix salariés qui ont le plus cliqué sur l'exercice d'hameçonnage ». Ils découragent le signalement, qui est la vraie défense ; on mesure plutôt le **taux de signalement** de l'exercice.\n\n### Le tableau de bord de la direction\n\nPour le comité de direction, Nadia retient **six à huit indicateurs**, toujours les mêmes, avec leur **tendance** sur quatre trimestres, et une page de **décisions demandées**. Le détail technique reste dans les comités de l'équipe."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Trois sortes d'indicateurs : couverture, efficacité, risque.\n- Une définition, une source, une fréquence, un responsable, une cible.\n- Pas d'indicateurs de volume, toujours verts, détournés, ni de classements de personnes.\n- Pour la direction : six à huit indicateurs, leur tendance, et les décisions demandées."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "iso-27001"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ameliorer-et-homologuer",
+          "type": "lecon",
+          "titre": "Décider de mettre en service : l'homologation",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### L'homologation de sécurité\n\nAvant d'ouvrir le portail aux destinataires, qui décide qu'il est **assez sûr** ? L'**[[homologation de sécurité]]** répond à cette question : c'est la décision, prise par une **autorité** désignée (un membre de la direction, ici le directeur des opérations), d'**accepter les risques résiduels** d'un système avant sa mise en service, au vu d'un dossier.\n\nLe dossier rassemble ce que vous avez vu dans cette formation : le périmètre, l'analyse de risque, les mesures prises et prévues, les résultats des tests (audit, test d'intrusion), les risques résiduels et le plan d'action. L'autorité peut **homologuer**, homologuer **avec réserves** (sous conditions, pour une durée courte), ou **refuser**.\n\nL'homologation est **obligatoire** pour les systèmes de l'administration ; elle est un **bon outil** pour une entreprise. Elle a une **durée** (souvent trois ans au plus) et se revoit quand le système change. L'ANSSI propose une démarche en neuf étapes, et un service en ligne gratuit, **MonServiceSécurisé**, pour homologuer simplement un service numérique.\n\n### Le cycle d'amélioration\n\nLes modules de cette formation forment une boucle, qui recommence chaque année :\n\n**Schéma : la boucle annuelle de pilotage de la sécurité chez Logivia.**\n\n```text\n\n ANALYSER LES RISQUES\n registre à jour\n        │\n        ▼\n DÉCIDER\n plan d'action, budget,\n homologations\n        │\n        ▼\n FAIRE\n mesures, fournisseurs\n        │\n        ▼\n MESURER\n indicateurs, audits,\n incidents, exercices\n        │\n        ▼\n REVUE DE DIRECTION\n on recommence\n```\n\n### Le budget\n\nLa question finit toujours par arriver : combien ? Il n'existe pas de bon pourcentage universel. Nadia présente le budget comme une suite de **décisions sur des risques** : « Pour faire passer le risque R03 de élevé à faible, il faut deux semaines de développement et un test d'intrusion ; sans cela, nous acceptons de pouvoir perdre les données de nos destinataires. » La direction arbitre en connaissance de cause, et la décision est écrite."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- L'homologation : une autorité accepte les risques résiduels d'un système avant sa mise en service, au vu d'un dossier.\n- Homologuer, avec réserves, ou refuser ; pour une durée limitée, à revoir quand le système change.\n- Une boucle annuelle : analyser, décider, faire, mesurer, revoir.\n- Le budget se présente comme des décisions sur des risques."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-homologation",
+                "monservicesecurise"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quelle-sorte",
+          "type": "association",
+          "titre": "Quelle sorte d'indicateur ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque indicateur proposé à Nadia à ce qu'il mesure vraiment.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Part des comptes avec double authentification",
+              "droite": "Couverture"
+            },
+            {
+              "id": "p2",
+              "gauche": "Failles critiques corrigées dans le délai fixé",
+              "droite": "Efficacité"
+            },
+            {
+              "id": "p3",
+              "gauche": "Nombre de risques élevés au registre, trimestre par trimestre",
+              "droite": "Risque"
+            },
+            {
+              "id": "p4",
+              "gauche": "Nombre de connexions bloquées par le pare-feu",
+              "droite": "Volume, sans décision possible"
+            },
+            {
+              "id": "p5",
+              "gauche": "Nombre de tickets de sécurité fermés dans le mois",
+              "droite": "Détourné : pousse à fermer, pas à corriger"
+            }
+          ],
+          "explication": "Le volume de connexions bloquées ne dit rien de la protection : le pare-feu bloque ce qu'il bloque, quel que soit le niveau de risque. Compter les tickets fermés pousse à les fermer vite, pas à corriger les failles."
+        },
+        {
+          "id": "logivia-revue-annuelle",
+          "type": "scenario",
+          "titre": "Logivia : la revue de direction annuelle",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Décembre 2026. Nadia présente la première revue de direction de la sécurité au comité de direction de Logivia. Bertrand Muller préside ; Sophie Lambert suit le budget ; Élodie Marchand est présente. Vous préparez et accompagnez Nadia.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Comment ouvrez-vous la présentation ?",
+              "choix": [
+                {
+                  "texte": "Par les chiffres du pare-feu : 14 millions d'attaques bloquées cette année",
+                  "points": 0,
+                  "retour": "Impressionnant, mais cela ne répond pas à la question du directeur général, et n'appelle aucune décision.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Par la réponse à la question posée il y a un an : les risques élevés sont passés de six à quatre, voici lesquels restent, et les décisions attendues aujourd'hui",
+                  "points": 2,
+                  "retour": "Vous partez de la question de la direction, avec un indicateur de risque, et vous annoncez ce qu'on attend d'elle.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Par la liste complète des 48 actions menées dans l'année",
+                  "points": 1,
+                  "retour": "Le travail est réel, mais la direction veut savoir ce que ça a changé, et ce qu'elle doit décider.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Bertrand Muller demande : « Donc, on est conformes à NIS 2 ? »",
+              "choix": [
+                {
+                  "texte": "« Oui, entièrement »",
+                  "points": 0,
+                  "retour": "C'est faux, et la direction en répond : deux domaines (chaîne d'approvisionnement, efficacité des mesures) ne sont pas couverts.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "« Huit domaines sur dix sont couverts ; voici les deux qui restent, le plan pour les couvrir, et le risque d'ici là »",
+                  "points": 2,
+                  "retour": "Une réponse vraie, précise, avec un plan : la direction peut approuver les mesures et en superviser la mise en œuvre, comme NIS 2 le lui demande.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "« Ce n'est pas vraiment mon sujet, c'est celui du service juridique »",
+                  "points": 0,
+                  "retour": "Le juridique dit si Logivia est concernée ; la RSSI dit où en sont les mesures. Les deux ensemble répondent.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Sophie Lambert indique que le budget 2027 ne permet pas de financer à la fois le remplacement des postes d'entrepôt (risque R07) et le test d'intrusion du portail avant son ouverture aux destinataires. Que proposez-vous ?",
+              "choix": [
+                {
+                  "texte": "Présenter les deux risques côte à côte (gravité, vraisemblance, mesure compensatoire possible) et demander au comité de trancher, par écrit",
+                  "points": 2,
+                  "retour": "C'est à la direction d'arbitrer entre deux risques. Vous lui donnez de quoi le faire, et la décision écrite rend l'acceptation du risque restant explicite.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Insister pour obtenir les deux, sinon la sécurité ne peut rien garantir",
+                  "points": 0,
+                  "retour": "La sécurité ne garantit jamais tout. Un refus d'arbitrer laisse la décision se prendre par défaut.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Choisir vous-même le test d'intrusion, et repousser le remplacement des postes sans le dire",
+                  "points": 0,
+                  "retour": "Ce n'est pas à la RSSI d'accepter le risque R07 : il doit être accepté par la direction, en connaissance de cause.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : vous répondez à la question posée, vous dites la vérité sur la conformité, et vous faites décider la direction."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez « Mesurer ce qui compte » et la partie sur le budget."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "et-maintenant",
+          "type": "lecon",
+          "titre": "Et maintenant : la suite du cursus",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vous savez maintenant répartir les rôles de la gouvernance, écrire une politique et gérer ses exceptions, mener une analyse de risque avec EBIOS RM, comprendre ce que demande ISO 27001, situer les obligations de NIS 2 et du RGPD, maîtriser vos fournisseurs, et mesurer ce qui compte.\n\nCette formation éclaire tout le reste du cursus : chaque mesure technique que vous y verrez répond à un risque, à une exigence ou à une obligation que vous savez maintenant situer. Deux formations la prolongent directement :\n\n- **Détection et supervision** : les journaux et les alertes qui alimentent les indicateurs d'efficacité ;\n- **Réponse aux incidents et gestion de crise** : la conduite d'un incident, avec les notifications que vous avez appris à préparer.\n\nLogivia continue : le portail sera homologué avant son ouverture aux destinataires, et l'audit de certification est prévu pour l'automne prochain."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Trois vérifications à faire cette semaine",
+              "markdown": "1. Retrouver qui, chez vous, est propriétaire du risque de l'application sur laquelle vous travaillez.\n2. Vérifier que la procédure de gestion des incidents donne les délais de notification (24 h, 72 h) et le numéro à appeler.\n3. Relire le contrat d'un fournisseur important : délai et moyen de notification d'un incident y figurent-ils ?"
+            }
+          ]
+        },
+        {
+          "id": "fiches-g5",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Trois sortes d'indicateurs",
+              "verso": "Couverture, efficacité, risque."
+            },
+            {
+              "recto": "Un indicateur bien défini",
+              "verso": "Une définition, une source, une fréquence, un responsable, une cible."
+            },
+            {
+              "recto": "Indicateurs à éviter",
+              "verso": "Volume, toujours vert, détourné, classement de personnes."
+            },
+            {
+              "recto": "Tableau de bord de la direction",
+              "verso": "Six à huit indicateurs, leur tendance, et les décisions demandées."
+            },
+            {
+              "recto": "Homologation de sécurité",
+              "verso": "Une autorité accepte les risques résiduels d'un système avant sa mise en service, au vu d'un dossier."
+            },
+            {
+              "recto": "Issues d'une homologation",
+              "verso": "Homologuer, homologuer avec réserves, refuser ; pour une durée limitée."
+            },
+            {
+              "recto": "Présenter un budget",
+              "verso": "Comme des décisions sur des risques, que la direction arbitre par écrit."
+            }
+          ]
+        },
+        {
+          "id": "quiz-g5",
+          "type": "quiz",
+          "titre": "Quiz du module 5",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quel indicateur aide le mieux la direction à savoir si Logivia est mieux protégée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le nombre de risques élevés au registre, trimestre par trimestre"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le nombre de connexions bloquées par le pare-feu"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le nombre de pages de la PSSI"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le nombre d'outils de sécurité achetés"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est un indicateur de risque, qui mesure ce que la direction veut savoir."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Que mesure la part des comptes avec double authentification ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La couverture d'une mesure"
+                },
+                {
+                  "id": "b",
+                  "texte": "Son efficacité"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le niveau de risque"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un volume"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle dit si la mesure est en place partout où elle doit l'être."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Publier la liste des salariés qui ont le plus cliqué lors d'un exercice d'hameçonnage améliore la sécurité.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Cela décourage le signalement ; on suit plutôt le taux de signalement."
+            },
+            {
+              "id": "q4",
+              "type": "choix_multiple",
+              "enonce": "Que faut-il préciser pour chaque indicateur ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Sa définition"
+                },
+                {
+                  "id": "b",
+                  "texte": "Sa source et sa fréquence"
+                },
+                {
+                  "id": "c",
+                  "texte": "Son responsable et sa cible"
+                },
+                {
+                  "id": "d",
+                  "texte": "Sa couleur dans le tableau de bord"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Sans définition, le chiffre change quand la personne qui le calcule change."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce que l'homologation de sécurité ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La décision d'une autorité d'accepter les risques résiduels d'un système avant sa mise en service"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une certification ISO 27001"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un test d'intrusion"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un contrat avec l'hébergeur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle s'appuie sur un dossier : analyse de risque, mesures, tests, risques résiduels."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Qui prononce l'homologation du portail ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une autorité désignée dans la direction, ici le directeur des opérations"
+                },
+                {
+                  "id": "b",
+                  "texte": "La RSSI"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le développeur du portail"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'hébergeur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La RSSI prépare et conseille ; l'autorité décide et accepte les risques."
+            },
+            {
+              "id": "q7",
+              "type": "vrai_faux",
+              "enonce": "Une homologation est valable sans limite de durée.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Elle a une durée (souvent trois ans au plus) et se revoit quand le système change."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Le directeur général demande si l'entreprise est conforme à NIS 2. Huit domaines sur dix sont couverts. Que répondre ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La vérité : huit sur dix, les deux qui restent, le plan et le risque d'ici là"
+                },
+                {
+                  "id": "b",
+                  "texte": "« Oui » pour le rassurer"
+                },
+                {
+                  "id": "c",
+                  "texte": "« Non » sans plus de détails"
+                },
+                {
+                  "id": "d",
+                  "texte": "Que ce n'est pas le sujet de la sécurité"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La direction répond des manquements : elle a besoin d'une réponse vraie et d'un plan."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Le budget ne permet pas de financer deux mesures. Que fait la RSSI ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Elle présente les deux risques et fait trancher la direction, par écrit"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle choisit seule"
+                },
+                {
+                  "id": "c",
+                  "texte": "Elle refuse le budget"
+                },
+                {
+                  "id": "d",
+                  "texte": "Elle répartit la moitié du budget à chacune"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le budget est une décision sur des risques, prise par ceux qui les portent."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Dans quel ordre se déroule la boucle annuelle de pilotage ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Analyser les risques, décider, faire, mesurer, revue de direction"
+                },
+                {
+                  "id": "b",
+                  "texte": "Faire, analyser, décider, mesurer"
+                },
+                {
+                  "id": "c",
+                  "texte": "Mesurer, faire, décider, analyser"
+                },
+                {
+                  "id": "d",
+                  "texte": "Décider, faire, analyser, revue"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est la roue de l'amélioration continue appliquée à la sécurité."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

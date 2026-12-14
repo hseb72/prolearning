@@ -1,0 +1,2888 @@
+{
+  "format": "3s-formation",
+  "formatVersion": "1.1",
+  "id": "cyber-identites",
+  "version": "1.0.0",
+  "langue": "fr",
+  "titre": "Identités et accès",
+  "sousTitre": "Cursus Cybersécurité, étape 2",
+  "theme": "Cybersécurité",
+  "resume": "Authentification forte, SSO, moindre privilège : qui accède à quoi, et comment on le prouve. Cinq modules pour distinguer authentification et autorisation et tenir le cycle de vie des identités, déployer une authentification forte qui résiste aux contournements, comprendre l'authentification unique, OAuth, OpenID Connect et les jetons, organiser les droits, la séparation des tâches et les comptes à privilèges, puis repérer et traiter un compte compromis. Trois travaux pratiques sans installation : rapprocher la liste du personnel et l'annuaire, décoder et juger deux jetons d'identité, revoir les droits d'un module financier. Le fil rouge : Logivia, le transporteur fictif du cursus, qui reprend la main sur ses comptes.",
+  "public": "Équipes techniques (développement, exploitation, architecture), référents sécurité, et responsables d'applications qui accordent ou revoient des accès",
+  "prerequis": "La formation « Fondamentaux de la cybersécurité » est conseillée (mots de passe, double authentification). Aucune connaissance préalable des protocoles d'identité n'est exigée. Pour les travaux pratiques : un tableur ou un éditeur de texte, et un terminal (PowerShell sous Windows, Terminal sous macOS ou Linux), sans droits d'administrateur.",
+  "objectifs": [
+    "Distinguer identification, authentification, autorisation et traçabilité",
+    "Tenir le cycle de vie des identités et repérer comptes orphelins et droits accumulés",
+    "Déployer une authentification forte qui résiste aux contournements, avec un enrôlement et une récupération sûrs",
+    "Expliquer l'authentification unique, OAuth 2.0 et OpenID Connect, et vérifier un jeton JWT",
+    "Organiser les droits par rôles, appliquer la séparation des tâches et gérer les comptes à privilèges",
+    "Repérer les signaux d'un compte compromis et y réagir complètement"
+  ],
+  "dureeEstimeeMinutes": 262,
+  "niveau": "intermediaire",
+  "motsCles": [
+    "cybersécurité",
+    "identités",
+    "IAM",
+    "authentification",
+    "MFA",
+    "FIDO2",
+    "SSO",
+    "OpenID Connect",
+    "OAuth",
+    "JWT",
+    "RBAC",
+    "séparation des tâches",
+    "PAM"
+  ],
+  "auteurs": [
+    {
+      "nom": "3S - Pro Learning",
+      "role": "Conception pédagogique"
+    }
+  ],
+  "dateRevision": "2026-12-11",
+  "prochaineRevision": "2027-06-11",
+  "droits": "Formation interne 3S - Pro Learning, rédigée avec ses propres mots à partir des publications officielles (ANSSI, NIST, IETF, OpenID Foundation, MITRE) citées en référence. Logivia, ses salariés, ses comptes, ses jetons et les incidents décrits sont fictifs ; les exemples utilisent l'extension réservée `.example`. Les noms de protocoles, de produits et d'organismes cités appartiennent à leurs détenteurs.",
+  "progression": {
+    "deblocage": "sequentiel",
+    "seuilReussite": 0.75
+  },
+  "references": [
+    {
+      "id": "anssi-hygiene",
+      "titre": "Guide d'hygiène informatique",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/guide-dhygiene-informatique",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Les 42 mesures de base, dont la gestion des arrivées, des départs et des droits.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "scim",
+      "titre": "RFC 7644 : System for Cross-domain Identity Management: Protocol",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc7644",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le protocole de propagation des identités entre un annuaire et des applications.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-authentification",
+      "titre": "Recommandations relatives à l'authentification multifacteur et aux mots de passe",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-relatives-lauthentification-multifacteur-et-aux-mots-de-passe",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Facteurs, robustesse, enrôlement et récupération.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "nist-800-63b",
+      "titre": "SP 800-63B : Authentication and Authenticator Management",
+      "source": "NIST",
+      "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Lignes directrices sur les mots de passe, les authentifiants et la résistance à l'hameçonnage.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "mitre-attack",
+      "titre": "MITRE ATT&CK",
+      "source": "MITRE",
+      "url": "https://attack.mitre.org/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Tactiques et techniques des attaquants, dont celles qui visent les comptes et l'authentification.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "oidc-core",
+      "titre": "OpenID Connect Core 1.0",
+      "source": "OpenID Foundation",
+      "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "La spécification d'OpenID Connect et du jeton d'identité.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc7519",
+      "titre": "RFC 7519 : JSON Web Token (JWT)",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le format JWT et ses champs standard (iss, sub, aud, exp, iat).",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc8725",
+      "titre": "RFC 8725 : JSON Web Token Best Current Practices",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc8725",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les attaques connues sur les JWT et les vérifications à faire.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc9700",
+      "titre": "RFC 9700 : Best Current Practice for OAuth 2.0 Security",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les bonnes pratiques de sécurité actuelles d'OAuth 2.0, dont le code d'autorisation avec PKCE.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "nist-rbac",
+      "titre": "Role Based Access Control",
+      "source": "NIST",
+      "url": "https://csrc.nist.gov/projects/role-based-access-control",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le modèle de contrôle d'accès par rôle et la séparation des tâches.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-admin",
+      "titre": "Recommandations relatives à l'administration sécurisée des systèmes d'information",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-relatives-ladministration-securisee-des-si",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Comptes d'administration, environnement dédié, bastions, traçabilité.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cybermalveillance-piratage",
+      "titre": "Piratage de compte : fiche réflexe",
+      "source": "Cybermalveillance.gouv.fr",
+      "url": "https://www.cybermalveillance.gouv.fr/tous-nos-contenus/fiches-reflexes/piratage-de-compte",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Que faire quand un compte est piraté, et où le signaler.",
+      "consulteLe": "2026-12-11"
+    }
+  ],
+  "glossaire": [
+    {
+      "terme": "Accès conditionnel",
+      "definition": "Décision d'accès prise au cas par cas par le fournisseur d'identité, selon l'appareil, le lieu ou le risque : autoriser, exiger un facteur plus fort, ou refuser."
+    },
+    {
+      "terme": "Accès juste-à-temps",
+      "definition": "Élévation de droits demandée pour une durée limitée, avec un motif, au lieu de droits permanents."
+    },
+    {
+      "terme": "Authentification unique",
+      "definition": "Mécanisme par lequel des applications délèguent l'authentification à un fournisseur d'identité (*SSO*, *single sign-on*)."
+    },
+    {
+      "terme": "Compte à privilèges",
+      "definition": "Compte qui peut modifier le système lui-même : administrateur d'un annuaire, d'un serveur, d'un service en ligne, ou administrateur fonctionnel d'une application.",
+      "references": [
+        "anssi-admin"
+      ]
+    },
+    {
+      "terme": "Compte de secours",
+      "definition": "Compte d'administration de dernier recours (*bris de glace*), rangé au coffre et surveillé, pour se connecter si le fournisseur d'identité bloque tout le monde."
+    },
+    {
+      "terme": "Compte orphelin",
+      "definition": "Compte resté actif alors que la personne ou le besoin qui le justifiait a disparu."
+    },
+    {
+      "terme": "Fournisseur d'identité",
+      "definition": "Service qui authentifie les personnes et transmet leur identité aux applications sous forme d'assertion ou de jeton signé."
+    },
+    {
+      "terme": "Hameçonnage par consentement",
+      "definition": "Attaque où une application malveillante obtient, par un simple clic « Accepter », un accès durable aux données d'un compte, qui survit au changement de mot de passe."
+    },
+    {
+      "terme": "Identité numérique",
+      "definition": "Représentation d'une personne ou d'un logiciel dans le système d'information, qui porte des comptes dans plusieurs applications."
+    },
+    {
+      "terme": "JWT",
+      "definition": "JSON Web Token : jeton en trois parties (en-tête, contenu, signature), encodé mais pas chiffré, utilisé notamment par OpenID Connect.",
+      "references": [
+        "rfc7519"
+      ]
+    },
+    {
+      "terme": "OAuth 2.0",
+      "definition": "Protocole qui permet à une application d'accéder à une ressource au nom d'un utilisateur, avec son consentement, sans connaître son mot de passe.",
+      "references": [
+        "rfc9700"
+      ]
+    },
+    {
+      "terme": "OpenID Connect",
+      "definition": "Couche d'identité bâtie sur OAuth 2.0 : elle ajoute un jeton d'identité qui dit à l'application qui s'est connecté.",
+      "references": [
+        "oidc-core"
+      ]
+    },
+    {
+      "terme": "Pulvérisation de mots de passe",
+      "definition": "Attaque qui essaie un mot de passe courant sur un grand nombre de comptes, lentement, pour ne déclencher aucun verrouillage."
+    },
+    {
+      "terme": "RBAC",
+      "definition": "Contrôle d'accès par rôle : les droits sont regroupés par rôle métier, et les personnes reçoivent des rôles.",
+      "references": [
+        "nist-rbac"
+      ]
+    },
+    {
+      "terme": "Revue des accès",
+      "definition": "Vérification périodique, par le propriétaire d'une application, de la liste des personnes qui y ont accès, pour confirmer ou retirer chaque accès."
+    },
+    {
+      "terme": "Séparation des tâches",
+      "definition": "Principe qui interdit à une même personne de cumuler des droits qui lui permettraient de commettre et de dissimuler une fraude."
+    },
+    {
+      "terme": "Voyage impossible",
+      "definition": "Alerte levée quand un même compte se connecte depuis deux lieux trop éloignés pour le temps écoulé entre les deux connexions."
+    }
+  ],
+  "modules": [
+    {
+      "id": "i1-identites-et-cycle-de-vie",
+      "titre": "Les identités et leur cycle de vie",
+      "resume": "Identification, authentification, autorisation et traçabilité : quatre étapes à ne pas confondre. L'annuaire comme référence, et le cycle de vie des identités : arrivée, mobilité, départ, prestataires. TP : rapprocher la liste du personnel et l'annuaire pour trouver les comptes orphelins et les droits accumulés.",
+      "objectifs": [
+        "Distinguer identification, authentification, autorisation et traçabilité",
+        "Expliquer le rôle d'un annuaire central et d'un fournisseur d'identité",
+        "Décrire ce qui doit se passer à l'arrivée, à la mobilité et au départ d'une personne",
+        "Repérer comptes orphelins, comptes partagés, comptes d'essai et droits accumulés"
+      ],
+      "dureeEstimeeMinutes": 55,
+      "activites": [
+        {
+          "id": "identifier-authentifier-autoriser",
+          "type": "lecon",
+          "titre": "Identifier, authentifier, autoriser, tracer",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Logivia, quatrième chantier",
+              "markdown": "Vous retrouvez **Logivia**, le transporteur fictif du cursus. Le réseau est cloisonné, les serveurs sont durcis. Reste la question que Nadia Benali, la responsable de la sécurité, juge la plus importante : **qui accède à quoi ?** Car les attaques récentes ne forcent presque plus de porte : elles **se connectent**, avec un compte valide.\n\n- **Julien Roche**, administrateur systèmes et réseaux, gère l'annuaire et l'authentification unique.\n- **Hugo Perrin**, alternant, l'aide à écrire les procédures.\n- **Claire Dubois**, responsable des ressources humaines, sait qui arrive, qui change de poste et qui part.\n- **Sophie Lambert**, directrice administrative et financière, gère les droits les plus sensibles : fournisseurs, virements, paie.\n- **Léa Fontaine** développe le portail de suivi des colis, qui doit reconnaître les salariés et les clients."
+            },
+            {
+              "type": "texte",
+              "markdown": "Quand Hugo ouvre le logiciel de gestion de Logivia, quatre opérations s'enchaînent, que l'on confond souvent :\n\n| Étape | La question | Chez Logivia |\n|---|---|---|\n| **Identification** | Qui dites-vous être ? | Hugo saisit `hugo.perrin` |\n| **Authentification** | Le prouvez-vous ? | Mot de passe et clé d'accès sur son téléphone |\n| **Autorisation** | Qu'avez-vous le droit de faire ? | Consulter les commandes, pas les modifier |\n| **Traçabilité** | Qu'avez-vous fait ? | Chaque consultation est journalisée à son nom |\n\nL'**authentification** prouve une identité ; l'**autorisation** décide de ce que cette identité peut faire. Une authentification parfaite ne sert à rien si chaque compte a tous les droits, et des droits bien réglés ne servent à rien si n'importe qui peut prendre le compte.\n\n### Une identité, plusieurs comptes\n\nUne **[[identité numérique]]** représente une personne (ou un logiciel) dans le système d'information. Elle porte des **comptes** dans plusieurs applications : messagerie, logiciel de gestion, VPN, portail. Tout le défi est de garder ces comptes **cohérents** avec la réalité : la personne est-elle toujours là ? Dans quel service ? Avec quel besoin ?\n\n### L'annuaire, référence des identités\n\nPlutôt que de gérer des comptes séparés dans chaque application, on tient les identités dans un **annuaire** (Active Directory, Microsoft Entra ID, un annuaire LDAP, Keycloak…). Les applications s'y adossent : elles délèguent l'authentification à un **fournisseur d'identité** (module 3) et reçoivent avec l'identité quelques informations utiles (service, rôles). Un compte désactivé dans l'annuaire ne peut plus se connecter **nulle part**."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Identification, authentification, autorisation, traçabilité : quatre étapes distinctes, toutes nécessaires.\n- Une identité porte des comptes dans plusieurs applications ; ils doivent rester cohérents avec la réalité.\n- Un annuaire central et un fournisseur d'identité permettent de tout couper en un seul geste."
+            }
+          ]
+        },
+        {
+          "id": "cycle-de-vie",
+          "type": "lecon",
+          "titre": "Le cycle de vie des identités : arrivée, mobilité, départ",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Les droits d'accès ne sont pas un réglage qu'on fait une fois. Ils suivent la vie de la personne dans l'organisation, en trois moments.\n\n### L'arrivée\n\nLe compte est créé **à partir d'une information fiable**, venue des ressources humaines (un contrat signé) ou de l'acheteur (un contrat de prestation), pas d'un e-mail « peux-tu créer un compte pour mon stagiaire ? ». Il reçoit les droits **du poste**, définis à l'avance par des rôles (module 4), pas une copie des droits d'un collègue.\n\n### La mobilité\n\nQuand Aurélie passe de la paie à la logistique, elle reçoit les droits de la logistique… et garde souvent ceux de la paie, « au cas où ». Changement après changement, les droits s'**accumulent** : c'est l'un des défauts les plus fréquents des audits. À chaque mobilité, on **retire** les droits de l'ancien poste, éventuellement après une courte période de recouvrement, datée.\n\n### Le départ\n\nLe jour du départ, le compte est **désactivé**, et les accès qui ne passent pas par l'annuaire (comptes locaux, accès à des services en ligne, badges, clés de sécurité, téléphones) sont retirés. Le compte est supprimé plus tard, après la période de conservation prévue. Un départ conflictuel se traite **avant** l'annonce, pas après.\n\nUn compte resté actif après un départ est un **[[compte orphelin]]** : personne ne le surveille, personne ne remarquera qu'il se connecte.\n\n**Schéma : le cycle de vie d'une identité, piloté par les ressources humaines.**\n\n```text\n\n  Ressources humaines\n  (contrat, mobilité,\n   départ)\n        │ informe\n        ▼\n  Annuaire ── crée, modifie,\n        │      désactive\n        ▼\n  Applications : messagerie,\n  gestion, VPN, portail…\n```\n\n### Les prestataires et les comptes techniques\n\nLes prestataires, intérimaires et stagiaires ne sont pas toujours connus des ressources humaines. Leurs comptes reçoivent **systématiquement une date de fin**, et un **responsable interne** qui confirme le besoin. Les comptes d'essai et les comptes partagés n'ont pas leur place : on ne saurait pas qui s'en sert."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : le premier rapprochement",
+              "markdown": "Hugo compare la liste des salariés fournie par Claire Dubois et la liste des comptes de l'annuaire. Sur 512 comptes actifs pour 450 salariés : 23 anciens salariés, 14 prestataires dont le contrat est fini, 9 comptes d'essai, 6 comptes partagés, et une dizaine de comptes que personne ne sait expliquer. L'un des anciens salariés s'est connecté au VPN trois semaines après son départ."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Arrivée : un compte créé à partir d'une source fiable, avec les droits du poste.\n- Mobilité : on retire les droits de l'ancien poste, sinon ils s'accumulent.\n- Départ : désactivation le jour même, sur l'annuaire et partout ailleurs.\n- Prestataires : une date de fin et un responsable interne. Pas de comptes d'essai ni partagés.\n- Un rapprochement régulier entre les ressources humaines et l'annuaire révèle les comptes orphelins."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Automatiser le cycle de vie",
+              "markdown": "Les organisations de taille moyenne automatisent souvent le cycle de vie : le logiciel des ressources humaines alimente l'annuaire, qui crée, modifie et désactive les comptes, puis propage ces changements aux applications. Le protocole **SCIM** (*System for Cross-domain Identity Management*, RFC 7644) standardise cette propagation entre un annuaire et des applications en ligne.\n\nL'automatisation ne dispense pas du **rapprochement** : une application qui n'est pas reliée à l'annuaire, un compte créé à la main pour dépanner, et l'écart réapparaît. Le guide d'hygiène de l'ANSSI fait de la gestion des arrivées, des départs et des changements de fonction l'une de ses premières mesures.",
+              "references": [
+                "scim",
+                "anssi-hygiene"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "depart-d-un-salarie",
+          "type": "ordre",
+          "titre": "Le départ d'un salarié, dans l'ordre",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Marc, du service logistique, quitte Logivia vendredi soir. Remettez dans l'ordre ce qui doit se passer.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Les ressources humaines enregistrent la date de départ dans leur logiciel"
+            },
+            {
+              "id": "e2",
+              "texte": "L'information arrive à l'équipe informatique avant le départ"
+            },
+            {
+              "id": "e3",
+              "texte": "Vendredi soir, le compte est désactivé dans l'annuaire et ses sessions sont fermées"
+            },
+            {
+              "id": "e4",
+              "texte": "Les accès hors annuaire (comptes locaux, services en ligne, badge, clé de sécurité) sont retirés"
+            },
+            {
+              "id": "e5",
+              "texte": "Son responsable récupère les fichiers utiles et la messagerie est redirigée pour une durée limitée"
+            },
+            {
+              "id": "e6",
+              "texte": "Après la période de conservation prévue, le compte est supprimé"
+            }
+          ],
+          "explication": "Tout part d'une information fiable et à l'heure. La désactivation précède la suppression : elle coupe l'accès tout de suite, tout en gardant ce qui doit l'être le temps prévu."
+        },
+        {
+          "id": "tp-rapprochement-rh-annuaire",
+          "type": "pratique",
+          "titre": "TP : rapprocher la liste du personnel et l'annuaire",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **rapprocher** une liste du personnel et une liste de comptes, repérer les **comptes orphelins**, les **droits accumulés** après une mobilité, les **comptes partagés** et les **comptes d'essai**, et proposer pour chacun une action et une correction du processus.",
+          "environnement": "- Un tableur (ou un simple éditeur de texte). Les deux fichiers sont au format CSV, séparés par des points-virgules.\n- `rh-effectifs.csv` : un extrait de la liste du personnel fournie par Claire Dubois, au 1er décembre 2026.\n- `comptes-annuaire.csv` : un extrait des comptes de l'annuaire à la même date, avec leurs groupes.\n- Les groupes suivent le service : `GG-Paie` donne accès au logiciel de paie, `GG-VPN` à l'accès à distance, `GG-Admins-Serveurs` à l'administration des serveurs.\n- Toutes les personnes et données sont fictives.",
+          "fichiers": [
+            {
+              "nom": "rh-effectifs.csv",
+              "langage": "texte",
+              "description": "Extrait de la liste du personnel au 1er décembre 2026.",
+              "contenu": "matricule;nom;service;statut;date_sortie\n1024;Aurelie Masson;Logistique;present;\n1031;Marc Girard;Logistique;sorti;2026-09-30\n1047;Nina Royer;Comptabilite;present;\n1052;Paul Garnier;Entrepot Macon;present;\n1060;Ines Benoit;Paie;sorti;2026-11-15\n1068;Thomas Weber;Commercial;present;\n1075;Lucie Fabre;Paie;present;\n"
+            },
+            {
+              "nom": "comptes-annuaire.csv",
+              "langage": "texte",
+              "description": "Extrait des comptes de l'annuaire au 1er décembre 2026.",
+              "contenu": "identifiant;nom;actif;derniere_connexion;groupes;commentaire\naurelie.masson;Aurelie Masson;oui;2026-12-01;GG-Logistique,GG-Paie;\nmarc.girard;Marc Girard;oui;2026-10-14;GG-Logistique,GG-VPN;\nnina.royer;Nina Royer;oui;2026-12-01;GG-Comptabilite;\npaul.garnier;Paul Garnier;oui;2026-11-30;GG-Entrepot;\nines.benoit;Ines Benoit;non;2026-11-14;GG-Paie;\nthomas.weber;Thomas Weber;oui;2026-11-28;GG-Commercial,GG-VPN;\nlucie.fabre;Lucie Fabre;oui;2026-12-01;GG-Paie;\npresta.scanners;Prestataire scanners;oui;2026-06-02;GG-Entrepot,GG-VPN;contrat termine en juin\ntest.julien;Compte d'essai;oui;2025-03-18;GG-Admins-Serveurs;\naccueil;Accueil siege;oui;2026-12-01;GG-Bureaux;poste partage de l'accueil\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Ouvrir et relier les deux listes",
+              "markdown": "Ouvrez les deux fichiers dans un tableur (en précisant le séparateur **point-virgule** si on vous le demande). Pour chaque compte de l'annuaire, cherchez la personne correspondante dans la liste du personnel, par son nom.",
+              "resultat": "Sept comptes correspondent à une personne de la liste. Trois comptes n'ont **aucune** correspondance : `presta.scanners`, `test.julien` et `accueil`."
+            },
+            {
+              "titre": "Repérer les départs mal traités",
+              "markdown": "Pour les personnes au statut `sorti`, vérifiez que le compte est désactivé, et comparez la **dernière connexion** à la **date de sortie**.",
+              "resultat": "Le compte d'Inès Benoit est bien désactivé. Celui de **Marc Girard**, parti le 30 septembre, est **encore actif**, avec un accès VPN, et s'est connecté le **14 octobre**, deux semaines après son départ."
+            },
+            {
+              "titre": "Repérer les droits en trop",
+              "markdown": "Pour les personnes présentes, comparez les **groupes** du compte au **service** indiqué par les ressources humaines.",
+              "resultat": "Aurélie Masson est à la logistique mais garde `GG-Paie` : ses droits de l'ancien poste n'ont pas été retirés après sa mobilité. Les autres groupes correspondent au service."
+            },
+            {
+              "titre": "Décider et corriger le processus",
+              "markdown": "Pour chaque anomalie, écrivez une **action immédiate** (qui fait quoi), puis une **correction du processus** qui l'empêcherait de se reproduire.",
+              "resultat": "Votre tableau compte cinq anomalies : le compte de Marc Girard, le droit de paie d'Aurélie Masson, le compte du prestataire, le compte d'essai avec des droits d'administration, et le compte partagé de l'accueil. La connexion de Marc après son départ est traitée comme un **incident**."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai trouvé les trois comptes sans personne correspondante"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai repéré le compte de Marc Girard, actif et utilisé après son départ, et je le traite comme un incident"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai repéré le droit de paie conservé par Aurélie Masson après sa mobilité"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai proposé une action immédiate pour chaque anomalie"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai proposé une correction du processus pour chaque anomalie"
+            }
+          ],
+          "solution": {
+            "titre": "Les anomalies et leurs suites",
+            "markdown": "| Anomalie | Action immédiate | Correction du processus |\n|---|---|---|\n| `marc.girard` actif, connecté le 14 octobre après son départ | Désactiver le compte, fermer ses sessions ; **signaler un incident** : qui s'est connecté, d'où, pour faire quoi ? | Départs transmis par les ressources humaines **avant** la date, désactivation le jour même |\n| `aurelie.masson` garde `GG-Paie` | Retirer le groupe après accord de sa responsable | Toute mobilité retire les droits de l'ancien poste |\n| `presta.scanners`, contrat fini en juin | Désactiver, retirer le VPN | Date de fin obligatoire sur tout compte de prestataire, avec un responsable interne |\n| `test.julien` avec des droits d'administration | Supprimer après vérification qu'aucune tâche ne l'utilise | Pas de compte d'essai dans l'annuaire de production |\n| `accueil`, compte partagé | Prévoir des comptes nominatifs, ou une session d'accueil verrouillée, sans messagerie ni droits | Pas de compte partagé : on ne saurait pas qui fait quoi |\n\n**La connexion après le départ** peut être innocente (Marc a consulté ses anciens e-mails) ou non (son mot de passe a fuité, ou quelqu'un a utilisé son poste). Seule une analyse le dira : journaux du VPN, adresse d'origine, actions faites. On ne conclut pas avant.\n\n**Et ensuite** : refaire ce rapprochement chaque trimestre, ou mieux, l'automatiser (leçon « Le cycle de vie des identités »)."
+          },
+          "nettoyage": "Rien à remettre en état : les fichiers sont fictifs.",
+          "references": [
+            "anssi-hygiene"
+          ]
+        },
+        {
+          "id": "fiches-i1",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Identifier, authentifier, autoriser, tracer",
+              "verso": "Qui dites-vous être ? Le prouvez-vous ? Que pouvez-vous faire ? Qu'avez-vous fait ?"
+            },
+            {
+              "recto": "Authentification ou autorisation ?",
+              "verso": "L'authentification prouve l'identité ; l'autorisation décide des droits."
+            },
+            {
+              "recto": "L'annuaire",
+              "verso": "La référence des identités ; un compte désactivé ne se connecte plus nulle part."
+            },
+            {
+              "recto": "Arrivée",
+              "verso": "Un compte créé à partir d'une source fiable (RH, contrat), avec les droits du poste."
+            },
+            {
+              "recto": "Mobilité",
+              "verso": "On retire les droits de l'ancien poste, sinon ils s'accumulent."
+            },
+            {
+              "recto": "Départ",
+              "verso": "Désactivation le jour même, sur l'annuaire et ailleurs ; suppression plus tard."
+            },
+            {
+              "recto": "Compte orphelin",
+              "verso": "Compte resté actif sans personne derrière. Personne ne le surveille."
+            },
+            {
+              "recto": "Prestataires",
+              "verso": "Toujours une date de fin et un responsable interne."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i1",
+          "type": "quiz",
+          "titre": "Quiz du module 1",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Hugo saisit son mot de passe et valide une clé d'accès. De quelle étape s'agit-il ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'authentification"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'identification"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'autorisation"
+                },
+                {
+                  "id": "d",
+                  "texte": "La traçabilité"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il prouve l'identité qu'il a annoncée en saisissant son identifiant."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Hugo est connecté, mais ne peut pas modifier une commande. Quelle étape l'en empêche ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'autorisation"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'authentification"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'identification"
+                },
+                {
+                  "id": "d",
+                  "texte": "La journalisation"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "L'autorisation décide de ce qu'une identité authentifiée a le droit de faire."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Si l'authentification est très forte, le réglage des droits a peu d'importance.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Un compte volé malgré tout, ou une personne malveillante, dispose de tous les droits du compte. Les deux sont nécessaires."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Quel est l'intérêt d'un annuaire central auquel s'adossent les applications ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Désactiver une identité coupe l'accès à toutes les applications en un seul geste"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il rend les mots de passe inutiles"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il remplace les sauvegardes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il évite d'avoir à définir des droits"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est la condition d'un départ bien traité : un geste, partout."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Aurélie passe de la paie à la logistique. Que faire de ses droits de paie ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les retirer, éventuellement après une courte période de recouvrement datée"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les garder au cas où"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les donner à son remplaçant"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien, ils expireront seuls"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans retrait, les droits s'accumulent au fil des mobilités."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Quand désactiver le compte d'un salarié qui part vendredi ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Vendredi, à la fin de sa dernière journée"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le mois suivant"
+                },
+                {
+                  "id": "c",
+                  "texte": "Quand son responsable le demande"
+                },
+                {
+                  "id": "d",
+                  "texte": "À la prochaine revue annuelle"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le jour même. La suppression, elle, vient plus tard, après la période de conservation prévue."
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "Quels comptes posent problème ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un compte d'ancien salarié encore actif"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un compte d'accueil partagé par plusieurs personnes"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un compte d'essai avec des droits d'administration"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un compte nominatif d'un salarié présent, avec les droits de son poste"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Comptes orphelins, partagés ou d'essai échappent à la surveillance et à la traçabilité."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Que doit toujours porter le compte d'un prestataire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une date de fin et un responsable interne"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les droits d'un salarié du même service"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un mot de passe connu de son responsable"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un accès VPN"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les prestataires ne sont pas toujours connus des ressources humaines : la date de fin ferme le compte d'elle-même."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Un ancien salarié s'est connecté au VPN deux semaines après son départ. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Désactiver le compte et traiter la connexion comme un incident à analyser"
+                },
+                {
+                  "id": "b",
+                  "texte": "Supprimer le compte sans rien regarder"
+                },
+                {
+                  "id": "c",
+                  "texte": "Lui envoyer un e-mail de rappel"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien, il ne travaille plus là"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On coupe l'accès, puis on cherche qui s'est connecté, d'où et pour quoi faire."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "D'où doit venir l'information qui déclenche la création d'un compte de salarié ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Des ressources humaines (contrat signé), source fiable"
+                },
+                {
+                  "id": "b",
+                  "texte": "D'un e-mail du futur responsable"
+                },
+                {
+                  "id": "c",
+                  "texte": "D'un appel au support"
+                },
+                {
+                  "id": "d",
+                  "texte": "De la personne elle-même"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une source fiable évite les comptes créés pour de faux arrivants, et rend possible le rapprochement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i2-authentification-forte",
+      "titre": "L'authentification forte en pratique",
+      "resume": "Comment les attaquants contournent l'authentification (pulvérisation, hameçonnage en temps réel, bombardement de notifications, vol de session, faux appels au support), et comment l'organisation déploie l'authentification forte : priorités, enrôlement et récupération, accès conditionnel, mots de passe restants, comptes de secours. Cas pratique : un appel au support.",
+      "objectifs": [
+        "Décrire les principales techniques de contournement de l'authentification",
+        "Choisir une parade adaptée à chacune",
+        "Organiser le déploiement de l'authentification forte par priorité",
+        "Encadrer l'enrôlement et la récupération d'un compte",
+        "Expliquer l'accès conditionnel et le rôle des comptes de secours"
+      ],
+      "dureeEstimeeMinutes": 47,
+      "activites": [
+        {
+          "id": "contourner-l-authentification",
+          "type": "lecon",
+          "titre": "Comment les attaquants contournent l'authentification",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "La formation « Fondamentaux » a présenté les bons réflexes : un mot de passe long et unique, un gestionnaire, la double authentification, et les clés d'accès qui résistent à l'hameçonnage. Ce module se place du côté de **l'organisation** : comment les attaquants contournent ces protections, et comment les déployer pour qu'ils n'y arrivent pas.\n\n### Sur les mots de passe\n\n- **Le bourrage d'identifiants** réessaie, sur vos services, des couples adresse et mot de passe volés ailleurs.\n- **La [[pulvérisation de mots de passe]]** essaie **un** mot de passe courant (`Hiver2026!`) sur **tous** les comptes de l'organisation, lentement, pour ne bloquer aucun compte. Un verrouillage après cinq échecs par compte ne la voit pas.\n\n### Sur la double authentification\n\n- **L'hameçonnage en temps réel.** La fausse page relaie en direct vers la vraie : la victime saisit son mot de passe **et** son code, l'attaquant les rejoue aussitôt et récupère le **jeton de session**. Codes à usage unique, SMS et notifications simples n'y résistent pas ; les clés FIDO2 et les clés d'accès, liées à l'adresse exacte du site, si.\n- **Le bombardement de notifications.** L'attaquant, qui a le mot de passe, déclenche des dizaines de demandes de validation, souvent la nuit, jusqu'à ce que la victime valide pour avoir la paix. La parade : un **nombre à recopier** dans l'application, et un bouton « je n'ai pas fait cette demande » qui alerte.\n- **L'échange de carte SIM.** L'attaquant convainc l'opérateur de transférer le numéro de la victime sur sa propre carte : il reçoit les codes par SMS.\n\n### Après l'authentification\n\n- **Le vol de jeton de session.** Un logiciel espion (*infostealer*) copie les cookies de session du navigateur ; l'attaquant reprend la session **sans** s'authentifier. D'où l'intérêt de sessions de durée limitée, liées à l'appareil, et d'une réauthentification pour les actions sensibles.\n\n### À côté de l'authentification\n\n- **Le support.** « Bonjour, j'ai changé de téléphone, pouvez-vous réinitialiser ma double authentification ? » Plusieurs attaques très médiatisées ont commencé ainsi : un simple appel au support, avec quelques informations trouvées sur les réseaux sociaux. La procédure de **récupération** d'un compte est un chemin d'authentification comme un autre, et souvent le plus faible."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : la nuit de Karim",
+              "markdown": "Une nuit, Karim Haddad, chef d'équipe à l'entrepôt de Mâcon, reçoit quatorze demandes de validation en une heure. Depuis la formation « Fondamentaux », l'application exige un nombre à recopier : il ne peut rien valider par erreur. Il appuie sur « Je n'ai pas fait cette demande ». L'alerte part chez Julien, qui force le changement du mot de passe, fuité sur un site de petites annonces. Le lendemain, la journalisation montre la même adresse en train d'essayer `Hiver2026!` sur 300 comptes : une pulvérisation, que personne n'avait remarquée."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Pulvérisation : un mot de passe sur tous les comptes, lentement. Elle se voit globalement, pas compte par compte.\n- L'hameçonnage en temps réel contourne codes et notifications ; les clés FIDO2 et clés d'accès y résistent.\n- Bombardement de notifications : nombre à recopier, et un bouton pour signaler.\n- Le vol de jeton de session contourne toute authentification : sessions courtes, réauthentification pour le sensible.\n- La récupération de compte par le support est un chemin d'attaque à part entière."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les techniques dans MITRE ATT&CK",
+              "markdown": "La base MITRE ATT&CK décrit ces techniques et les moyens de les détecter : *Brute Force* et sa sous-technique *Password Spraying* (T1110.003), *Multi-Factor Authentication Request Generation* (T1621) pour le bombardement de notifications, *Steal Web Session Cookie* (T1539) pour le vol de jeton, et *Valid Accounts* (T1078) pour l'usage de comptes légitimes volés.\n\nLes recommandations de l'ANSSI sur l'authentification multifacteur classent les facteurs selon leur résistance, et insistent sur la sécurité de l'enrôlement et de la récupération.",
+              "references": [
+                "mitre-attack",
+                "anssi-authentification"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "deployer-l-authentification-forte",
+          "type": "lecon",
+          "titre": "Déployer l'authentification forte dans une organisation",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Par où commencer\n\nToutes les populations n'ont pas le même risque. Nadia a fixé l'ordre :\n\n1. **Les administrateurs**, l'annuaire et les outils d'administration : clés FIDO2 obligatoires.\n2. **La finance et la direction**, cibles de la fraude au virement : clés d'accès ou clés FIDO2.\n3. **Tout ce qui est accessible depuis Internet** (messagerie, VPN, portail) pour tous les salariés : notification avec nombre à recopier, puis clés d'accès au fil de l'eau.\n4. Les applications internes, en les branchant sur l'authentification unique (module 3) plutôt qu'une par une.\n\n### L'enrôlement et la récupération\n\nL'**enrôlement** (l'enregistrement d'un nouveau facteur) est un moment critique : quelqu'un qui connaît le mot de passe et enrôle **son** téléphone a gagné. On l'encadre :\n\n- premier enrôlement depuis le réseau de l'entreprise ou avec un code remis en main propre ;\n- tout ajout ou retrait de facteur **notifié** à l'utilisateur et journalisé ;\n- au moins **deux facteurs** enregistrés (une clé de secours, des codes de récupération imprimés), pour éviter les appels au support.\n\nLa **récupération**, quand tout est perdu, suit une procédure écrite : vérifier l'identité **autrement** que par ce que dit l'appelant (rappel sur le numéro connu de l'annuaire, présence physique, validation par le responsable), jamais sur la seule foi d'un appel entrant.\n\n### L'accès conditionnel\n\nAvec l'[[accès conditionnel]], les fournisseurs d'identité modernes décident **au cas par cas** : un appareil géré par l'entreprise, depuis la France, en semaine, passe avec la double authentification habituelle ; une connexion depuis un appareil inconnu, d'un pays inhabituel, ou un compte signalé à risque, demande un facteur résistant à l'hameçonnage, ou est refusée. Les actions sensibles (modifier un RIB, ajouter un administrateur) demandent une **réauthentification**.\n\n### Les mots de passe qui restent\n\nTant qu'il reste des mots de passe, l'organisation les encadre :\n\n- une **longueur** minimale plutôt que des règles de composition ;\n- une **liste de mots de passe interdits** (déjà fuités, nom de l'entreprise, saison et année), vérifiée à chaque changement ;\n- un **ralentissement** progressif après des échecs, plutôt qu'un blocage qui servirait à paralyser des comptes ;\n- **pas de changement périodique** imposé sans raison, mais un changement forcé en cas de fuite.\n\n### Les comptes de secours\n\nSi le fournisseur d'identité tombe, ou si l'accès conditionnel est mal réglé, plus personne ne peut se connecter, administrateurs compris. On garde un ou deux **comptes de secours** (*bris de glace*). Chaque [[compte de secours]] est exclu des règles qui pourraient le bloquer, protégé par une clé FIDO2 rangée au coffre, **surveillé** (toute connexion déclenche une alerte) et testé régulièrement."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- D'abord les administrateurs, puis la finance et la direction, puis tout ce qui est exposé à Internet.\n- Enrôlement encadré et notifié ; deux facteurs par personne ; récupération par une procédure qui vérifie l'identité autrement.\n- Accès conditionnel selon l'appareil, le lieu et le risque ; réauthentification pour les actions sensibles.\n- Mots de passe restants : longueur, liste interdite, ralentissement, pas de changement périodique sans raison.\n- Deux comptes de secours, au coffre, surveillés."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-authentification",
+                "nist-800-63b"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "attaque-et-parade",
+          "type": "association",
+          "titre": "Quelle parade pour quelle attaque ?",
+          "dureeEstimeeMinutes": 4,
+          "consigne": "Associez chaque attaque à la parade la plus efficace.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Pulvérisation de mots de passe",
+              "droite": "Liste de mots de passe interdits et surveillance des échecs sur tous les comptes"
+            },
+            {
+              "id": "p2",
+              "gauche": "Hameçonnage en temps réel",
+              "droite": "Clé FIDO2 ou clé d'accès, liée à l'adresse du site"
+            },
+            {
+              "id": "p3",
+              "gauche": "Bombardement de notifications",
+              "droite": "Nombre à recopier et bouton « je n'ai pas fait cette demande »"
+            },
+            {
+              "id": "p4",
+              "gauche": "Échange de carte SIM",
+              "droite": "Pas de code par SMS pour les comptes sensibles"
+            },
+            {
+              "id": "p5",
+              "gauche": "Vol de jeton de session",
+              "droite": "Sessions courtes, liées à l'appareil, réauthentification pour le sensible"
+            },
+            {
+              "id": "p6",
+              "gauche": "Faux appel au support",
+              "droite": "Procédure de récupération qui vérifie l'identité autrement"
+            }
+          ],
+          "explication": "Chaque parade ferme un chemin précis. Les clés liées à l'adresse du site en ferment plusieurs à la fois, ce qui en fait la cible à atteindre pour les comptes sensibles."
+        },
+        {
+          "id": "telephone-perdu",
+          "type": "ordre",
+          "titre": "Un téléphone perdu, dans l'ordre",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Thomas, commercial, a perdu le téléphone qui porte sa double authentification. Remettez dans l'ordre la procédure de Logivia.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Thomas prévient le support depuis le poste d'un collègue"
+            },
+            {
+              "id": "e2",
+              "texte": "Le support rappelle Thomas sur le numéro de son responsable inscrit dans l'annuaire, et le responsable confirme"
+            },
+            {
+              "id": "e3",
+              "texte": "Le support retire le téléphone perdu des facteurs de Thomas et ferme ses sessions ouvertes"
+            },
+            {
+              "id": "e4",
+              "texte": "Thomas se connecte avec sa clé de secours et enrôle son nouveau téléphone"
+            },
+            {
+              "id": "e5",
+              "texte": "Thomas reçoit la notification de l'ajout du facteur, et l'événement est journalisé"
+            }
+          ],
+          "explication": "L'identité est vérifiée par un canal que l'appelant ne contrôle pas. Le facteur perdu est retiré avant tout ajout, et les sessions ouvertes sont fermées : le téléphone pourrait les porter encore."
+        },
+        {
+          "id": "logivia-appel-au-support",
+          "type": "scenario",
+          "titre": "Logivia : un appel au support",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Hugo Perrin assure ce jour-là une permanence au support informatique. Un appel arrive, un vendredi à 17 h 40.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "« Bonjour, ici Sophie Lambert, la directrice financière. Je suis à l'aéroport, j'ai changé de téléphone et je ne peux plus valider ma connexion. J'ai un virement urgent à valider avant 18 h. Pouvez-vous désactiver ma double authentification juste ce soir ? » La voix est pressée, le numéro est masqué.",
+              "choix": [
+                {
+                  "texte": "Désactiver la double authentification jusqu'à lundi, c'est la directrice financière",
+                  "points": 0,
+                  "retour": "Urgence, autorité, numéro inconnu, demande de baisser la sécurité : c'est la combinaison classique de l'ingénierie sociale. Et le compte de la directrice financière est la cible idéale d'une fraude au virement.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Expliquer que la procédure impose de vérifier son identité, et la rappeler sur son numéro inscrit dans l'annuaire",
+                  "points": 2,
+                  "retour": "C'est la procédure : un canal que l'appelant ne contrôle pas. Si c'est bien elle, elle décrochera sur son ancien numéro, ou passera par son assistante, que vous connaissez.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Lui poser des questions : date de naissance, matricule, nom de son responsable",
+                  "points": 1,
+                  "retour": "Mieux que rien, mais ces informations se trouvent souvent en ligne ou dans un ancien bulletin de paie. Elles ne prouvent rien.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Au numéro de l'annuaire, la vraie Sophie Lambert décroche… depuis son bureau. Elle n'a pas changé de téléphone et n'a pas appelé. Que faites-vous ?",
+              "choix": [
+                {
+                  "texte": "Rien de plus : la tentative a échoué",
+                  "points": 0,
+                  "retour": "L'appelant connaissait le nom, la fonction et le fonctionnement du support : il prépare peut-être autre chose, ici ou chez un collègue.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Signaler l'incident à Nadia et prévenir l'équipe du support et la direction financière",
+                  "points": 2,
+                  "retour": "Une tentative est un incident : elle révèle une campagne en cours. Les collègues du support recevront peut-être le même appel, et la direction financière doit redoubler de vigilance sur les virements.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Demander à Sophie de changer immédiatement son mot de passe, sans en parler à personne",
+                  "points": 1,
+                  "retour": "Prudent si le mot de passe a fuité, mais le vrai risque est ailleurs : d'autres appels, d'autres cibles. Il faut prévenir.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Le lundi, Nadia vous demande ce qu'il faudrait changer dans la procédure de récupération.",
+              "choix": [
+                {
+                  "texte": "Ajouter une question secrète choisie par chaque salarié",
+                  "points": 0,
+                  "retour": "Les réponses aux questions secrètes se devinent ou se trouvent en ligne. Elles ajoutent peu.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Aucune réinitialisation sans rappel sur le numéro de l'annuaire et confirmation du responsable ; clés de secours pour la direction ; alerte à chaque retrait de facteur",
+                  "points": 2,
+                  "retour": "Vérification par un canal indépendant, double regard, moyens de secours qui évitent l'appel, et visibilité : la procédure ne dépend plus du sang-froid de la personne qui décroche.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Interdire toute réinitialisation par le support",
+                  "points": 1,
+                  "retour": "Les pertes de téléphone sont réelles : sans procédure de récupération, les salariés chercheront des contournements. Il faut une procédure sûre, pas une interdiction.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : vous avez vérifié, signalé, et rendu la procédure robuste."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez la partie sur la récupération dans « Déployer l'authentification forte »."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez la leçon « Comment les attaquants contournent l'authentification », puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "fiches-i2",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Pulvérisation de mots de passe",
+              "verso": "Un mot de passe courant essayé sur tous les comptes, lentement. Se voit globalement."
+            },
+            {
+              "recto": "Hameçonnage en temps réel",
+              "verso": "La fausse page relaie mot de passe et code vers la vraie, et vole la session."
+            },
+            {
+              "recto": "Ce qui résiste à l'hameçonnage",
+              "verso": "Les clés FIDO2 et les clés d'accès, liées à l'adresse exacte du site."
+            },
+            {
+              "recto": "Bombardement de notifications",
+              "verso": "Parade : nombre à recopier, bouton pour signaler."
+            },
+            {
+              "recto": "Vol de jeton de session",
+              "verso": "Reprise d'une session sans authentification. Sessions courtes, réauthentification."
+            },
+            {
+              "recto": "L'enrôlement",
+              "verso": "Moment critique : encadré, notifié, journalisé ; deux facteurs par personne."
+            },
+            {
+              "recto": "Récupération par le support",
+              "verso": "Vérifier l'identité par un canal que l'appelant ne contrôle pas."
+            },
+            {
+              "recto": "Accès conditionnel",
+              "verso": "Décision au cas par cas : appareil, lieu, risque."
+            },
+            {
+              "recto": "Comptes de secours",
+              "verso": "Un ou deux, au coffre, exclus des règles bloquantes, surveillés, testés."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i2",
+          "type": "quiz",
+          "titre": "Quiz du module 2",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Un attaquant essaie `Hiver2026!` sur les 450 comptes de Logivia, un essai par compte et par heure. Comment s'appelle cette attaque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une pulvérisation de mots de passe"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un bourrage d'identifiants"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un bombardement de notifications"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un échange de carte SIM"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un seul mot de passe sur beaucoup de comptes, lentement, pour ne déclencher aucun verrouillage."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Quelle méthode résiste à l'hameçonnage en temps réel ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une clé FIDO2 ou une clé d'accès"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un code reçu par SMS"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un code d'une application, valable 30 secondes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une notification simple à valider"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La clé vérifie l'adresse du site : sur la fausse page, elle ne répond pas."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Un attaquant qui vole le cookie de session d'un navigateur doit encore passer la double authentification.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "La session est déjà authentifiée : il la reprend telle quelle. D'où des sessions courtes et liées à l'appareil."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Quelle parade contre le bombardement de notifications ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un nombre à recopier dans l'application, et un bouton pour signaler la demande"
+                },
+                {
+                  "id": "b",
+                  "texte": "Désactiver les notifications la nuit"
+                },
+                {
+                  "id": "c",
+                  "texte": "Allonger le mot de passe"
+                },
+                {
+                  "id": "d",
+                  "texte": "Passer aux codes SMS"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On ne peut plus valider par lassitude, et la demande non sollicitée devient une alerte."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Pourquoi l'enrôlement d'un nouveau facteur est-il un moment critique ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Quelqu'un qui connaît le mot de passe et enrôle son propre téléphone prend le contrôle du compte"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il prend du temps"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il efface les anciens mots de passe"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il désactive l'accès conditionnel"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "D'où un enrôlement encadré, notifié et journalisé."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Un appelant demande au support de réinitialiser sa double authentification. Comment vérifier son identité ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le rappeler sur le numéro inscrit dans l'annuaire, et faire confirmer par son responsable"
+                },
+                {
+                  "id": "b",
+                  "texte": "Lui demander sa date de naissance"
+                },
+                {
+                  "id": "c",
+                  "texte": "Vérifier que sa voix semble sincère"
+                },
+                {
+                  "id": "d",
+                  "texte": "Lui demander son mot de passe"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il faut un canal que l'appelant ne contrôle pas. Les informations personnelles se trouvent souvent en ligne."
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "Quelles règles conviennent aux mots de passe qui restent ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une longueur minimale"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une liste de mots de passe interdits, dont ceux déjà fuités"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un changement forcé en cas de fuite"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un changement obligatoire tous les trois mois"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Le changement périodique pousse à des variantes prévisibles ; on change en cas de raison."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "À quoi servent les comptes de secours (bris de glace) ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À se connecter si le fournisseur d'identité ou l'accès conditionnel bloque tout le monde"
+                },
+                {
+                  "id": "b",
+                  "texte": "À dépanner les utilisateurs qui oublient leur mot de passe"
+                },
+                {
+                  "id": "c",
+                  "texte": "À tester les nouvelles applications"
+                },
+                {
+                  "id": "d",
+                  "texte": "À remplacer les comptes des prestataires"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Ils sont rares, au coffre, surveillés : toute connexion déclenche une alerte."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Dans quel ordre déployer l'authentification forte ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Administrateurs, puis finance et direction, puis ce qui est exposé à Internet pour tous"
+                },
+                {
+                  "id": "b",
+                  "texte": "Tous les salariés en même temps"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les stagiaires d'abord, pour tester"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les applications internes avant la messagerie"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On commence là où un compte volé ferait le plus de dégâts."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce que l'accès conditionnel ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une décision au cas par cas selon l'appareil, le lieu ou le risque, qui peut demander un facteur plus fort ou refuser"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un accès réservé aux heures ouvrées"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un mot de passe différent par application"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un accès accordé sous condition de formation"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le fournisseur d'identité adapte l'exigence au contexte de chaque connexion."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i3-sso-et-jetons",
+      "titre": "Authentification unique, fédération et jetons",
+      "resume": "Déléguer l'authentification à un fournisseur d'identité : ce qu'on y gagne, ce qu'on y risque. SAML, OpenID Connect et Kerberos ; OAuth 2.0 et la délégation ; les jetons d'identité, d'accès et de rafraîchissement ; le format JWT et ce qu'il faut vérifier ; l'hameçonnage par consentement. TP : décoder et juger deux jetons d'identité.",
+      "objectifs": [
+        "Expliquer le fonctionnement de l'authentification unique et le rôle du fournisseur d'identité",
+        "Distinguer SAML, OpenID Connect, OAuth 2.0 et Kerberos",
+        "Distinguer jeton d'identité, d'accès et de rafraîchissement",
+        "Décoder un JWT et dire ce qu'une application doit vérifier",
+        "Reconnaître l'hameçonnage par consentement et ses parades"
+      ],
+      "dureeEstimeeMinutes": 57,
+      "activites": [
+        {
+          "id": "authentification-unique",
+          "type": "lecon",
+          "titre": "L'authentification unique et la fédération",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Chez Logivia, chaque application avait autrefois ses propres comptes : un mot de passe pour la messagerie, un pour le logiciel de gestion, un pour le portail, un pour l'outil de tickets. Au départ d'un salarié, il fallait penser à tout fermer, et personne n'y pensait.\n\n### Le principe\n\nAvec l'**[[authentification unique]]** (*SSO*, *single sign-on*), les applications ne vérifient plus elles-mêmes les mots de passe. Elles **délèguent** l'authentification à un **[[fournisseur d'identité]]** (Keycloak, Microsoft Entra ID, Okta…) en qui elles ont confiance. Celui-ci authentifie la personne, puis renvoie à l'application une **assertion** ou un **jeton** signé qui dit : « c'est bien Hugo Perrin, du service exploitation ».\n\n**Schéma : une connexion par authentification unique.**\n\n```text\n\n 1. Navigateur ──▶ Application\n 2. Application : « allez\n    voir le fournisseur\n    d'identité »\n 3. Navigateur ◀─▶ Fournisseur\n    (mot de passe, clé…)\n 4. Fournisseur ──▶ jeton\n    signé, au navigateur\n 5. Navigateur ──▶ Application\n    avec le jeton\n 6. Application : vérifie la\n    signature, ouvre la\n    session de Hugo\n```\n\n### Ce qu'on y gagne\n\n- **Un seul endroit** pour exiger la double authentification et l'accès conditionnel (module 2).\n- **Un seul geste** pour couper tous les accès d'une personne qui part (module 1).\n- **Moins de mots de passe** à retenir, donc moins de réutilisation.\n- **Une seule source de journaux** pour toutes les connexions.\n\n### Ce qu'on y risque\n\nLe fournisseur d'identité devient le **point le plus sensible** du système d'information : celui qui le contrôle se connecte partout. Il relève du tiers 0 (formation « Durcir les systèmes ») : administrateurs dédiés avec clés FIDO2, configuration relue, journaux surveillés. Et s'il tombe, plus personne ne travaille : il lui faut une haute disponibilité et des comptes de secours.\n\n### Les protocoles\n\n- **SAML 2.0** : ancien et répandu dans les applications d'entreprise ; échange d'assertions au format XML.\n- **[[OpenID Connect]]** (OIDC) : plus récent, bâti sur OAuth 2.0, échange des **jetons JSON** (JWT) ; adapté aux applications web modernes et mobiles. La plateforme de formation que vous utilisez s'en sert.\n- **Kerberos** : le protocole d'authentification interne des domaines Active Directory.\n\nQuand l'organisation fait confiance au fournisseur d'identité d'une **autre** organisation (un client, un partenaire), on parle de **fédération** : les salariés du partenaire se connectent chez vous avec leur propre compte, géré chez eux."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : le portail de Léa",
+              "markdown": "Le portail de suivi des colis gérait ses propres comptes de salariés, avec des mots de passe stockés dans sa base. Léa le branche sur le fournisseur d'identité de Logivia en OpenID Connect : le portail ne voit plus aucun mot de passe, la double authentification s'applique d'office, et les comptes des anciens salariés disparaissent du portail en même temps que de l'annuaire. Les **clients**, eux, gardent un espace de comptes séparé : on ne mélange pas les identités internes et externes."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Authentification unique : les applications délèguent l'authentification à un fournisseur d'identité, qui renvoie un jeton signé.\n- Gains : un seul endroit pour la double authentification, un seul geste pour couper, une seule source de journaux.\n- Risque : le fournisseur d'identité est au tiers 0 ; il faut le protéger et le rendre disponible.\n- SAML (XML, entreprise), OpenID Connect (JWT, web et mobile), Kerberos (Active Directory)."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "oidc-core"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "jetons-et-delegation",
+          "type": "lecon",
+          "titre": "Jetons, délégation et consentement",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### OAuth 2.0 : déléguer un accès, pas prouver une identité\n\n**[[OAuth 2.0]]** permet à une application d'accéder à une ressource **au nom** d'un utilisateur, sans connaître son mot de passe : par exemple, un outil de planification qui lit votre agenda. L'utilisateur donne son **consentement**, et l'application reçoit un **jeton d'accès** limité à certaines permissions (*scopes*), comme `Calendars.Read`.\n\nOAuth 2.0 seul ne dit pas **qui** est l'utilisateur. **OpenID Connect** ajoute cette couche : un **jeton d'identité** destiné à l'application.\n\n| Jeton | Pour qui | Ce qu'il dit | Durée habituelle |\n|---|---|---|---|\n| Jeton d'identité | L'application | Qui s'est connecté, quand, comment | Quelques minutes |\n| Jeton d'accès | Une API | Ce que le porteur peut faire, pour qui | Quelques minutes à une heure |\n| Jeton de rafraîchissement | Le fournisseur d'identité | De quoi obtenir de nouveaux jetons | Des heures à des semaines |\n\nUn jeton d'accès est un **jeton au porteur** : celui qui le détient s'en sert. Le jeton de rafraîchissement, de longue durée, est le plus précieux : il se protège comme un mot de passe.\n\n### Le format JWT\n\nLes jetons d'OpenID Connect sont des **[[JWT]]** (*JSON Web Token*) : trois parties séparées par des points.\n\n```text\n\n en-tête . contenu . signature\n (algo)   (claims)\n```\n\nL'en-tête et le contenu sont seulement **encodés** en Base64URL, **pas chiffrés** : n'importe qui peut les lire. On n'y met donc jamais de secret. La **signature**, calculée par le fournisseur d'identité avec sa clé privée, garantit qu'ils n'ont pas été modifiés.\n\nUne application qui reçoit un jeton doit **tout** vérifier :\n\n- la **signature**, avec la clé publique du fournisseur, et un **algorithme attendu** (jamais `none`, jamais celui que le jeton choisit lui-même) ;\n- l'**émetteur** (`iss`) : le fournisseur d'identité attendu ;\n- l'**audience** (`aud`) : c'est bien **cette** application qui est visée ;\n- l'**expiration** (`exp`) : le jeton est encore valable.\n\nUne bibliothèque reconnue fait ces vérifications ; on ne les écrit pas soi-même."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Le piège du consentement\n\nAvec OAuth, un attaquant n'a plus besoin du mot de passe : il crée une application d'apparence honnête (« Lecteur de PDF sécurisé ») et envoie un lien qui demande à la victime de l'**autoriser** à lire sa messagerie. Un clic sur « Accepter », et l'application lit les e-mails, **même après un changement de mot de passe**, tant que le consentement n'est pas retiré. C'est l'**[[hameçonnage par consentement]]**.\n\nLes parades :\n\n- interdire aux utilisateurs de consentir seuls aux permissions sensibles (messagerie, fichiers) : une demande part vers un administrateur ;\n- revoir régulièrement les applications autorisées et leurs permissions ;\n- savoir que, lors d'un incident sur un compte, il faut **retirer les consentements** et **révoquer les jetons**, pas seulement changer le mot de passe (module 5)."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- OAuth 2.0 délègue un accès ; OpenID Connect y ajoute l'identité.\n- Jeton d'identité pour l'application, jeton d'accès pour l'API, jeton de rafraîchissement à protéger comme un mot de passe.\n- Un JWT se lit, il n'est pas chiffré ; il se **vérifie** : signature et algorithme attendu, émetteur, audience, expiration.\n- Hameçonnage par consentement : limiter le consentement des utilisateurs, revoir les applications autorisées."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les bonnes pratiques actuelles d'OAuth",
+              "markdown": "Le document de référence des bonnes pratiques de sécurité d'OAuth 2.0 (RFC 9700, publié en 2025) recommande le flux avec **code d'autorisation** et **PKCE** pour toutes les applications, y compris les applications web à page unique et les applications mobiles, et déconseille l'ancien flux « implicite », qui exposait les jetons dans l'adresse du navigateur. Il recommande aussi de restreindre chaque jeton à une audience précise et de lier, quand c'est possible, les jetons à leur client.\n\nLes bonnes pratiques propres aux JWT (RFC 8725) détaillent les attaques classiques : algorithme `none` accepté, confusion entre algorithmes symétriques et asymétriques, absence de vérification de l'audience.",
+              "references": [
+                "rfc9700",
+                "rfc8725",
+                "rfc7519"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "champs-d-un-jeton",
+          "type": "association",
+          "titre": "Les champs d'un jeton",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque champ d'un jeton d'identité à sa signification.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "`iss`",
+              "droite": "L'émetteur : le fournisseur d'identité qui a signé"
+            },
+            {
+              "id": "p2",
+              "gauche": "`sub`",
+              "droite": "Le sujet : l'identifiant stable de la personne"
+            },
+            {
+              "id": "p3",
+              "gauche": "`aud`",
+              "droite": "L'audience : l'application à qui le jeton est destiné"
+            },
+            {
+              "id": "p4",
+              "gauche": "`exp`",
+              "droite": "L'expiration : au-delà, le jeton n'est plus valable"
+            },
+            {
+              "id": "p5",
+              "gauche": "`iat`",
+              "droite": "La date d'émission"
+            },
+            {
+              "id": "p6",
+              "gauche": "`alg` (en-tête)",
+              "droite": "L'algorithme de signature annoncé, à comparer à celui attendu"
+            }
+          ],
+          "explication": "Une application vérifie la signature, puis `iss`, `aud` et `exp`. Elle ne fait jamais confiance à l'algorithme annoncé par le jeton lui-même."
+        },
+        {
+          "id": "tp-lire-un-jeton",
+          "type": "pratique",
+          "titre": "TP : lire et juger deux jetons d'identité",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **décoder un JWT** avec les outils de votre système, **lire** ses champs (émetteur, sujet, audience, dates, rôles), et dire **ce qu'une application doit vérifier** avant de lui faire confiance, et pourquoi le second jeton doit être refusé.",
+          "environnement": "- Un terminal : **PowerShell** sous Windows, **Terminal** sous macOS ou Linux. Aucun droit d'administrateur, aucun outil à installer. **Ne collez jamais un vrai jeton dans un site de décodage en ligne** : un jeton valide est un accès.\n- `jeton-1.txt` : un jeton d'identité que le portail de suivi des colis a reçu pour Hugo Perrin. `jeton-2.txt` : un jeton reçu par le même portail quelques minutes plus tard.\n- Les jetons sont fictifs : la signature du premier est un exemple et ne se vérifie avec aucune clé. Les dates sont en secondes depuis le 1er janvier 1970 (temps Unix).",
+          "fichiers": [
+            {
+              "nom": "jeton-1.txt",
+              "langage": "texte",
+              "description": "Jeton d'identité de Hugo Perrin, émis par le fournisseur d'identité de Logivia.",
+              "contenu": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImxvZ2l2aWEtMjAyNiJ9.eyJqdGkiOiJhN2MzMCIsImlzcyI6Imh0dHBzOi8vc3NvLmxvZ2l2aWEuZXhhbXBsZS9yZWFsbXMvbG9naXZpYSIsInN1YiI6IjVmMmI4YzFlLWh1Z28iLCJhdWQiOiJwb3J0YWlsLWNvbGlzIiwiaWF0IjoxNzk2OTc1ODgwLCJleHAiOjE3OTY5NzYxODAsIm5hbWUiOiJIdWdvIFBlcnJpbiIsImVtYWlsIjoiaHVnby5wZXJyaW5AbG9naXZpYS5leGFtcGxlIiwicm9sZXMiOlsiZXhwbG9pdGF0aW9uIl19.y91qFEpB3zjNC26YODIaWw5xXL3dowMfzeEhL5J8dwRvdcS0NVB2Jl2OC3cUHyzsBCWE3TbufbgOonF7g\n"
+            },
+            {
+              "nom": "jeton-2.txt",
+              "langage": "texte",
+              "description": "Un second jeton reçu par le portail.",
+              "contenu": "eyJhbGciOiJub25lIiwgInR5cCI6IkpXVCJ9.eyJqdGkiOiJhN2MzeDEiLCJpc3MiOiJodHRwczovL3Nzby5sb2dpdmlhLmV4YW1wbGUvcmVhbG1zL2xvZ2l2aWEiLCJzdWIiOiI1ZjJiOGMxZS1odWdvIiwiYXVkIjoicG9ydGFpbC1jb2xpcyIsImlhdCI6MTc5Njk3NTg4MCwiZXhwIjoxODI4NTExODgwLCJuYW1lIjoiSHVnbyBQZXJyaW4iLCJlbWFpbCI6Imh1Z28ucGVycmluQGxvZ2l2aWEuZXhhbXBsZSIsInJvbGVzIjpbImV4cGxvaXRhdGlvbiIsImFkbWluIl19.\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Repérer les trois parties",
+              "markdown": "Ouvrez `jeton-1.txt`. Repérez les deux points qui séparent l'**en-tête**, le **contenu** et la **signature**. Faites de même avec `jeton-2.txt` : que remarquez-vous à la fin ?",
+              "resultat": "Le premier jeton a trois parties non vides. Le second se termine par un point suivi de **rien** : il n'a pas de signature."
+            },
+            {
+              "titre": "Décoder l'en-tête et le contenu",
+              "markdown": "Placez-vous dans le dossier des fichiers, puis :\n\n**Windows PowerShell**\n\n```bash\n$parts = (Get-Content jeton-1.txt).Split('.')\n[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($parts[0]))\n[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($parts[1]))\n```\n\n**macOS et Linux**\n\n```bash\ncut -d. -f1 jeton-1.txt | base64 -d; echo\ncut -d. -f2 jeton-1.txt | base64 -d; echo\n```\n\nSur les anciennes versions de macOS, remplacez `base64 -d` par `base64 -D`. Recommencez avec `jeton-2.txt`.\n\nLes vrais jetons utilisent l'alphabet Base64URL, sans remplissage : il faut parfois remplacer `-` par `+`, `_` par `/`, et compléter avec des `=` avant de décoder. Ceux du TP ont été choisis pour s'en passer.",
+              "resultat": "Vous lisez du JSON. L'en-tête du premier jeton indique `\"alg\":\"RS256\"` et une clé `logivia-2026` ; celui du second, `\"alg\":\"none\"`. Le contenu donne l'émetteur, le sujet, l'audience, les dates, le nom, l'adresse et les rôles."
+            },
+            {
+              "titre": "Lire les dates",
+              "markdown": "Convertissez `iat` (émis le) et `exp` (expire le) des deux jetons en dates lisibles :\n\n**Windows PowerShell**\n\n```bash\n[DateTimeOffset]::FromUnixTimeSeconds(1796975880).LocalDateTime\n```\n\n**Linux**\n\n```bash\ndate -d @1796975880\n```\n\n**macOS**\n\n```bash\ndate -r 1796975880\n```\n\nRemplacez le nombre par chacune des valeurs lues.",
+              "resultat": "Le premier jeton est émis le 11 décembre 2026 à 8 h 58 (heure de Paris) et expire **cinq minutes** plus tard. Le second porte la même date d'émission, mais n'expire qu'**un an** plus tard."
+            },
+            {
+              "titre": "Juger chaque jeton",
+              "markdown": "Pour chacun des deux jetons, dites si le portail doit l'accepter, en passant en revue les vérifications de la leçon « Jetons, délégation et consentement » : signature et algorithme, émetteur, audience, expiration. Comparez aussi les **rôles**.",
+              "resultat": "Le premier jeton est acceptable **si** sa signature se vérifie avec la clé publique `logivia-2026` du fournisseur d'identité (dans ce TP fictif, elle ne se vérifierait pas). Le second doit être **refusé** : algorithme `none`, aucune signature, et un rôle `admin` en plus, avec une durée d'un an. N'importe qui peut fabriquer un tel jeton."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai décodé l'en-tête et le contenu des deux jetons avec les outils de mon système"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai identifié l'émetteur, le sujet et l'audience du premier jeton"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai converti les dates d'émission et d'expiration"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai expliqué pourquoi le second jeton doit être refusé"
+            },
+            {
+              "id": "v5",
+              "texte": "Je sais qu'un JWT se lit sans clé, et qu'on n'y met donc aucun secret"
+            }
+          ],
+          "solution": {
+            "titre": "Ce que montrent les deux jetons",
+            "markdown": "**Premier jeton** : en-tête `{\"alg\":\"RS256\",\"typ\":\"JWT\",\"kid\":\"logivia-2026\"}`. Contenu : `iss` = `https://sso.logivia.example/realms/logivia` (l'émetteur attendu), `sub` = l'identifiant stable de Hugo, `aud` = `portail-colis` (ce portail), `iat` et `exp` cinq minutes d'écart, le nom, l'adresse et le rôle `exploitation`. Le portail le vérifie ainsi :\n\n1. l'algorithme est celui configuré pour ce fournisseur (`RS256`), pas celui que le jeton annonce ;\n2. la signature se vérifie avec la clé publique `logivia-2026`, publiée par le fournisseur d'identité ;\n3. `iss` et `aud` sont ceux attendus ;\n4. l'heure actuelle est avant `exp` (avec une petite tolérance).\n\n**Second jeton** : quelqu'un a pris le contenu du premier, ajouté le rôle `admin`, allongé la durée à un an, mis l'algorithme `none` et retiré la signature. Une application qui ferait confiance à l'en-tête accepterait ce jeton fabriqué : c'est une attaque connue, décrite dans les bonnes pratiques des JWT (RFC 8725). Les bibliothèques reconnues la refusent si on leur impose l'algorithme attendu.\n\n**Ce que vous avez lu sans aucune clé** : le nom, l'adresse et les rôles de Hugo. Un JWT n'est pas chiffré : on n'y met jamais de mot de passe, de secret, ni de donnée sensible, et on le traite comme un accès (pas dans les journaux, pas dans les adresses, pas dans un site en ligne)."
+          },
+          "nettoyage": "Supprimez les deux fichiers de jetons si vous ne souhaitez pas les garder. Rien d'autre à remettre en état.",
+          "references": [
+            "rfc7519",
+            "rfc8725"
+          ]
+        },
+        {
+          "id": "fiches-i3",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Authentification unique",
+              "verso": "Les applications délèguent l'authentification à un fournisseur d'identité, qui renvoie un jeton signé."
+            },
+            {
+              "recto": "Le fournisseur d'identité",
+              "verso": "Point le plus sensible : celui qui le contrôle se connecte partout. Tiers 0."
+            },
+            {
+              "recto": "SAML, OpenID Connect, Kerberos",
+              "verso": "XML pour les applications d'entreprise ; JWT pour le web et le mobile ; le protocole interne d'Active Directory."
+            },
+            {
+              "recto": "OAuth 2.0 ou OpenID Connect ?",
+              "verso": "OAuth délègue un accès ; OpenID Connect ajoute l'identité (jeton d'identité)."
+            },
+            {
+              "recto": "Les trois jetons",
+              "verso": "Identité (pour l'application), accès (pour l'API), rafraîchissement (longue durée, à protéger)."
+            },
+            {
+              "recto": "Un JWT",
+              "verso": "En-tête, contenu, signature. Encodé, pas chiffré : lisible par tous."
+            },
+            {
+              "recto": "Vérifier un jeton",
+              "verso": "Signature avec l'algorithme attendu, émetteur, audience, expiration."
+            },
+            {
+              "recto": "`alg: none`",
+              "verso": "Jeton sans signature, fabricable par n'importe qui : toujours refusé."
+            },
+            {
+              "recto": "Hameçonnage par consentement",
+              "verso": "Une application malveillante obtient l'accès par un clic « Accepter » ; il survit au changement de mot de passe."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i3",
+          "type": "quiz",
+          "titre": "Quiz du module 3",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Avec l'authentification unique, qui vérifie le mot de passe de l'utilisateur ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le fournisseur d'identité"
+                },
+                {
+                  "id": "b",
+                  "texte": "Chaque application"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le navigateur"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le pare-feu"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les applications ne voient plus aucun mot de passe : elles reçoivent un jeton signé du fournisseur d'identité."
+            },
+            {
+              "id": "q2",
+              "type": "choix_multiple",
+              "enonce": "Quels sont les gains de l'authentification unique ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un seul endroit pour exiger la double authentification"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un seul geste pour couper les accès d'une personne"
+                },
+                {
+                  "id": "c",
+                  "texte": "Moins de mots de passe à retenir"
+                },
+                {
+                  "id": "d",
+                  "texte": "Plus besoin de protéger le fournisseur d'identité"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Au contraire, le fournisseur d'identité devient le point le plus sensible."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Quelle est la différence entre OAuth 2.0 et OpenID Connect ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "OAuth 2.0 délègue un accès à une ressource ; OpenID Connect y ajoute l'identité de l'utilisateur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Ce sont deux noms du même protocole"
+                },
+                {
+                  "id": "c",
+                  "texte": "OAuth 2.0 est réservé aux applications mobiles"
+                },
+                {
+                  "id": "d",
+                  "texte": "OpenID Connect remplace les mots de passe par des certificats"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "OpenID Connect ajoute le jeton d'identité, destiné à l'application."
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "Le contenu d'un JWT est chiffré : on peut y mettre des informations confidentielles.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il est seulement encodé en Base64URL : n'importe qui le lit. La signature protège l'intégrité, pas la confidentialité."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Un jeton annonce `\"alg\":\"none\"` et n'a pas de signature. Que doit faire l'application ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le refuser"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'accepter si l'émetteur est le bon"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'accepter s'il n'est pas expiré"
+                },
+                {
+                  "id": "d",
+                  "texte": "Demander une signature à l'utilisateur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "N'importe qui peut fabriquer un jeton sans signature. L'application impose l'algorithme attendu."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "À quoi sert la vérification de l'audience (`aud`) ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À s'assurer que le jeton a bien été émis pour cette application, et pas pour une autre"
+                },
+                {
+                  "id": "b",
+                  "texte": "À vérifier l'âge de l'utilisateur"
+                },
+                {
+                  "id": "c",
+                  "texte": "À compter les connexions"
+                },
+                {
+                  "id": "d",
+                  "texte": "À choisir la langue"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans elle, un jeton émis pour une application peu sensible pourrait être rejoué sur une autre."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Quel jeton faut-il protéger comme un mot de passe, en raison de sa longue durée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le jeton de rafraîchissement"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le jeton d'identité"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le jeton d'accès de cinq minutes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucun"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il permet d'obtenir de nouveaux jetons pendant des heures ou des semaines."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Une salariée autorise une application « Lecteur de PDF » à lire sa messagerie. L'application est malveillante. Changer son mot de passe suffit-il ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Non : il faut retirer le consentement et révoquer les jetons de l'application"
+                },
+                {
+                  "id": "b",
+                  "texte": "Oui, le consentement est lié au mot de passe"
+                },
+                {
+                  "id": "c",
+                  "texte": "Oui, si la double authentification est active"
+                },
+                {
+                  "id": "d",
+                  "texte": "Non, il faut supprimer la boîte de messagerie"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "L'application détient ses propres jetons, indépendants du mot de passe."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Comment limiter l'hameçonnage par consentement ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Interdire aux utilisateurs de consentir seuls aux permissions sensibles, et revoir les applications autorisées"
+                },
+                {
+                  "id": "b",
+                  "texte": "Interdire OAuth"
+                },
+                {
+                  "id": "c",
+                  "texte": "Allonger les mots de passe"
+                },
+                {
+                  "id": "d",
+                  "texte": "Désactiver la double authentification pour les applications"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une demande de consentement sensible part vers un administrateur qui la valide ou la refuse."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi ne faut-il jamais coller un vrai jeton dans un site de décodage en ligne ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un jeton valide est un accès : celui qui le reçoit peut s'en servir"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le site pourrait le chiffrer"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le jeton deviendrait invalide"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas un risque"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les jetons au porteur se protègent comme des mots de passe : ni dans les journaux, ni dans les adresses, ni dans des outils tiers."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i4-droits-et-privileges",
+      "titre": "Droits, séparation des tâches et privilèges",
+      "resume": "Organiser les droits par rôle (RBAC) et par attributs (ABAC), faire décider les propriétaires métiers, mener des revues d'accès utiles. Interdire les cumuls de droits qui permettent la fraude, ou les compenser. Gérer les comptes à privilèges (inventaire, coffre, juste-à-temps, sessions enregistrées) et les identités non humaines. TP : revoir les droits du module Finances.",
+      "objectifs": [
+        "Organiser des droits par rôles métiers et expliquer l'apport des attributs",
+        "Mener une revue des accès utile avec le propriétaire d'une application",
+        "Repérer les conflits de séparation des tâches et proposer une compensation",
+        "Décrire la gestion des comptes à privilèges et des identités non humaines"
+      ],
+      "dureeEstimeeMinutes": 56,
+      "activites": [
+        {
+          "id": "organiser-les-droits",
+          "type": "lecon",
+          "titre": "Organiser les droits : rôles, attributs et revues",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Une fois la personne authentifiée, reste à décider ce qu'elle peut faire. Chez Logivia, les droits ont longtemps été accordés « comme Untel » : on copiait les droits d'un collègue. Résultat : personne ne sait plus pourquoi tel salarié peut modifier les tarifs.\n\n### Des droits par rôle\n\nLe **contrôle d'accès par rôle** ([[RBAC]]) regroupe les droits par **métier** : « préparateur de commandes », « comptable fournisseurs », « responsable d'entrepôt ». Chaque personne reçoit un ou plusieurs rôles, et ce sont les rôles qui portent les droits.\n\n- On accorde des droits à des **groupes** ou des **rôles**, jamais nominativement : à l'arrivée, on donne le rôle ; au départ ou à la mobilité, on le retire, et tous les droits suivent.\n- Les rôles sont définis avec les **métiers** : c'est le responsable de la comptabilité qui sait ce dont un comptable a besoin, pas l'équipe informatique.\n- Gare à l'**explosion des rôles** : un rôle par personne revient à ne pas avoir de rôles. Une dizaine de rôles bien pensés vaut mieux que deux cents.\n\nLe **contrôle d'accès par attributs** (*ABAC*) va plus loin : la décision tient compte d'**attributs** de la personne, de la ressource et du contexte. « Un responsable d'entrepôt voit les commandes **de son site** » ; « un virement de plus de 10 000 € demande un second validateur ». Les applications combinent souvent les deux.\n\n### Le propriétaire décide, l'informatique applique\n\nChaque application ou ensemble de données a un **propriétaire** métier : Sophie Lambert pour la comptabilité, Claire Dubois pour la paie. C'est lui qui **valide** les demandes d'accès et qui **revoit** régulièrement qui a accès. L'équipe informatique applique et outille.\n\n### Les revues d'accès\n\nUne **[[revue des accès]]** consiste à présenter au propriétaire la liste des personnes qui ont accès à son application, pour qu'il **confirme** ou **retire** chaque accès. Elle rattrape tout ce que le cycle de vie a raté (module 1).\n\nPour qu'elle serve à quelque chose :\n\n- fréquence adaptée au risque : chaque trimestre pour la paie, les virements et les comptes à privilèges, chaque année pour le reste ;\n- une liste **lisible** : des noms, des services, des rôles parlants, et les anomalies mises en évidence (droits sans rôle, comptes inactifs depuis 90 jours, conflits) ;\n- une trace de la décision, et des retraits **effectivement appliqués**.\n\nLe piège : le propriétaire qui reçoit 400 lignes et clique « tout valider ». Mieux vaut lui présenter les **changements** depuis la dernière revue et les **anomalies**."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Des droits par rôle métier, accordés à des groupes, jamais copiés d'un collègue.\n- ABAC : la décision tient compte d'attributs (site, montant, contexte).\n- Le propriétaire métier valide et revoit ; l'informatique applique.\n- Revues d'accès régulières, lisibles, centrées sur les changements et les anomalies, suivies d'effet."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "nist-rbac",
+                "anssi-hygiene"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "privileges-et-separation",
+          "type": "lecon",
+          "titre": "Séparation des tâches et comptes à privilèges",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### La séparation des tâches\n\nCertaines combinaisons de droits permettent à une seule personne de commettre **et** de dissimuler une fraude. La **[[séparation des tâches]]** les interdit :\n\n| Droit A | Droit B | Ce qu'une seule personne pourrait faire |\n|---|---|---|\n| Modifier les coordonnées bancaires d'un fournisseur | Valider les paiements | Mettre son propre RIB, puis payer |\n| Saisir une facture | Valider son paiement | Payer une fausse facture |\n| Créer un salarié dans la paie | Valider la paie | Payer un salarié fictif |\n| Administrer l'application | Utiliser ses fonctions métier | Se donner n'importe quel droit, puis s'en servir |\n\nLes incompatibilités sont écrites, contrôlées à **l'attribution** (on ne peut pas accorder le second droit) et à **la revue** (on cherche les cumuls). Quand une petite équipe ne permet pas la séparation, on **compense** : double validation au-delà d'un montant, contrôle a posteriori par une autre personne, journal relu.\n\nVous avez vu dans « Fondamentaux » la fraude au faux fournisseur : elle réussit d'autant mieux que la même personne peut changer un RIB et valider le paiement.\n\n### Les comptes à privilèges\n\nUn **[[compte à privilèges]]** peut modifier le système lui-même : administrateur de l'annuaire, des serveurs, de la messagerie en ligne, du fournisseur d'identité, des sauvegardes ; mais aussi administrateur fonctionnel d'une application de paie. Ce sont les comptes que les attaquants cherchent. On les gère à part (*PAM*, *privileged access management*) :\n\n- un **inventaire** tenu à jour, y compris dans les services en ligne ;\n- des comptes **nominatifs** et séparés du compte de tous les jours (formation « Durcir les systèmes ») ;\n- l'authentification la plus forte (clés FIDO2) ;\n- les mots de passe des comptes partagés qui subsistent (comptes intégrés, équipements) dans un **coffre**, sortis pour une intervention et **changés** après ;\n- l'**[[accès juste-à-temps]]** : on n'est pas administrateur en permanence, on demande l'élévation pour une durée limitée, avec un motif, éventuellement une validation ;\n- les sessions d'administration passent par un **bastion** qui les enregistre (formation « Réseaux et protocoles »).\n\n### Les comptes de service et les secrets\n\nLes applications aussi ont des identités : un compte pour se connecter à la base, une clé pour appeler une API. Ces **identités non humaines** sont souvent plus nombreuses que les salariés, et moins surveillées. Chacune a un **propriétaire**, les droits minimaux, un secret rangé dans un coffre et **changé** régulièrement, et une date de revue. La formation « Cryptographie appliquée » détaille la gestion des secrets."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : douze administrateurs de la messagerie",
+              "markdown": "L'inventaire des comptes à privilèges de Nadia révèle douze administrateurs globaux de la messagerie en ligne, dont deux anciens prestataires et le compte d'un stagiaire « pour l'aider à configurer son téléphone ». Il en reste trois, avec des comptes d'administration dédiés, des clés FIDO2, et une élévation juste-à-temps de quatre heures au plus. Plus deux comptes de secours, au coffre."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Séparation des tâches : pas de cumul de droits qui permette de commettre et de cacher une fraude ; sinon, une compensation (double validation, contrôle a posteriori).\n- Comptes à privilèges : inventaire, comptes dédiés, clés FIDO2, coffre, juste-à-temps, sessions enregistrées.\n- Identités non humaines : un propriétaire, des droits minimaux, un secret au coffre et changé."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les recommandations sur l'administration",
+              "markdown": "Les recommandations de l'ANSSI relatives à l'administration sécurisée des systèmes d'information décrivent l'environnement d'administration dédié, les comptes d'administration, les bastions et la traçabilité des actions. Elles s'appliquent aussi aux consoles d'administration des services en ligne, souvent oubliées.\n\nLe modèle de contrôle d'accès par rôle a été formalisé par le NIST, qui en a fait une norme. Il distingue notamment la séparation des tâches **statique** (deux rôles ne peuvent jamais être attribués à la même personne) et **dynamique** (deux rôles ne peuvent pas être actifs dans la même session ou sur la même opération).",
+              "references": [
+                "anssi-admin",
+                "nist-rbac"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "demande-d-acces",
+          "type": "ordre",
+          "titre": "Une demande d'accès, dans l'ordre",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Nina, comptable, a besoin d'accéder au module des fournisseurs. Remettez dans l'ordre le circuit prévu chez Logivia.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Nina demande le rôle « comptable fournisseurs » dans l'outil de demandes, avec un motif"
+            },
+            {
+              "id": "e2",
+              "texte": "Sa responsable confirme le besoin"
+            },
+            {
+              "id": "e3",
+              "texte": "Sophie Lambert, propriétaire de l'application, valide, après le contrôle automatique des incompatibilités"
+            },
+            {
+              "id": "e4",
+              "texte": "Le rôle est attribué automatiquement par le groupe correspondant dans l'annuaire"
+            },
+            {
+              "id": "e5",
+              "texte": "Le rôle apparaîtra dans la prochaine revue des accès de Sophie Lambert"
+            }
+          ],
+          "explication": "Le besoin est confirmé par la responsable, l'accès accordé par la propriétaire, les incompatibilités contrôlées avant l'attribution, et la revue rattrape ce qui aurait changé depuis."
+        },
+        {
+          "id": "tp-separation-des-taches",
+          "type": "pratique",
+          "titre": "TP : revoir les droits du module Finances",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **mener la revue des accès** d'une application sensible : repérer les **conflits de séparation des tâches**, les **comptes qui n'ont plus lieu d'être** et les **droits excessifs** d'un compte de service, puis proposer pour chacun une décision argumentée et, si besoin, une compensation.",
+          "environnement": "- Un tableur ou un éditeur de texte.\n- `droits-finances.csv` : l'export des rôles du module Finances du logiciel de gestion de Logivia, au 1er décembre 2026.\n- `regles-separation.txt` : les règles d'incompatibilité validées par la propriétaire de l'application, Sophie Lambert.\n- Contexte : l'interface avec la banque n'a besoin que d'exporter les paiements validés. Julien Roche administre l'application ; il avait reçu un rôle de validation pour tester une mise à jour en mars.\n- Toutes les personnes et données sont fictives.",
+          "fichiers": [
+            {
+              "nom": "droits-finances.csv",
+              "langage": "texte",
+              "description": "Les rôles de chaque compte dans le module Finances.",
+              "contenu": "personne;service;roles\nSophie Lambert;Direction financiere;Valider paiements, Modifier fournisseurs (RIB)\nThomas Garnier;Comptabilite;Saisir factures, Valider paiements\nNina Royer;Comptabilite;Saisir factures\nLucas Martin;Comptabilite;Modifier fournisseurs (RIB)\nJulien Roche;Informatique;Administrer, Valider paiements\ninterface-banque;Compte de service;Modifier fournisseurs (RIB), Exporter paiements\nInes Benoit;Paie (partie le 15/11/2026);Saisir factures\n"
+            },
+            {
+              "nom": "regles-separation.txt",
+              "langage": "texte",
+              "description": "Les règles de séparation des tâches du module Finances.",
+              "contenu": "REGLES DE SEPARATION DES TACHES - logiciel de gestion, module Finances\n(validees par Sophie Lambert, proprietaire, le 3 novembre 2026)\n\nIncompatibilites : une meme personne ne peut pas cumuler\n  R1  Modifier fournisseurs (RIB)  et  Valider paiements\n  R2  Saisir factures              et  Valider paiements\n  R3  Administrer                  et  tout role metier\n\nCompensation acceptee quand l'effectif ne permet pas la separation :\n  - double validation des paiements de plus de 5 000 EUR par une seconde personne\n  - controle mensuel, par une autre personne, du journal des modifications de RIB\n\nComptes de service : droits strictement necessaires a l'interface,\npas de role de saisie ou de validation.\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Chercher les cumuls interdits",
+              "markdown": "Pour chaque ligne de `droits-finances.csv`, comparez les rôles aux incompatibilités R1, R2 et R3 de `regles-separation.txt`. Notez chaque conflit avec la règle enfreinte.",
+              "resultat": "Trois conflits : Sophie Lambert (R1 : RIB et validation), Thomas Garnier (R2 : saisie et validation), Julien Roche (R3 : administration et rôle métier)."
+            },
+            {
+              "titre": "Chercher les comptes qui ne devraient plus être là",
+              "markdown": "Repérez les comptes dont la situation de la personne ne justifie plus l'accès.",
+              "resultat": "Inès Benoit est partie le 15 novembre : son compte ne devrait plus avoir de rôle, et devrait être désactivé."
+            },
+            {
+              "titre": "Examiner le compte de service",
+              "markdown": "Comparez les rôles du compte `interface-banque` à son besoin réel, décrit dans la partie « Prérequis », et aux règles sur les comptes de service.",
+              "resultat": "`interface-banque` peut **modifier les RIB** des fournisseurs, alors qu'il n'a besoin que d'exporter les paiements. Si son secret fuitait, un attaquant pourrait changer un RIB sans passer par personne."
+            },
+            {
+              "titre": "Décider, et compenser quand il le faut",
+              "markdown": "Pour chaque anomalie, proposez une **décision** : retirer un rôle, désactiver, ou garder avec une **compensation** prévue par les règles. Justifiez en une phrase.",
+              "resultat": "Votre tableau compte six lignes : trois conflits, un ancien salarié, un compte de service, et, pour le conflit qu'on garde, la compensation qui l'accompagne."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai trouvé les trois conflits de séparation des tâches et la règle enfreinte pour chacun"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai repéré le compte de la personne partie"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai retiré au compte de service le droit de modifier les RIB"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai retiré à l'administrateur son rôle de validation, accordé pour un test"
+            },
+            {
+              "id": "v5",
+              "texte": "Pour le conflit que je garde, j'ai prévu la compensation qui l'accompagne"
+            }
+          ],
+          "solution": {
+            "titre": "Les décisions attendues",
+            "markdown": "| Compte | Anomalie | Décision |\n|---|---|---|\n| Thomas Garnier | R2 : saisit et valide | Retirer « Valider paiements » : Sophie Lambert valide, et la comptabilité saisit |\n| Julien Roche | R3 : administre et valide | Retirer « Valider paiements » : un droit de test se retire après le test, et un administrateur n'a pas de rôle métier |\n| Sophie Lambert | R1 : modifie les RIB et valide | Retirer « Modifier fournisseurs (RIB) », puisque Lucas Martin le tient déjà. Si elle doit le garder, appliquer les deux compensations : double validation au-delà de 5 000 €, contrôle mensuel du journal des RIB par une autre personne |\n| Inès Benoit | Partie le 15 novembre | Retirer le rôle, désactiver le compte ; vérifier qu'il n'a pas servi depuis son départ |\n| interface-banque | Peut modifier les RIB | Retirer « Modifier fournisseurs (RIB) » ; garder « Exporter paiements » seulement ; vérifier dans le journal qu'aucun RIB n'a été modifié par ce compte ; ranger son secret au coffre et le changer |\n| Nina Royer, Lucas Martin | Aucune | Confirmer |\n\n**Pourquoi Sophie et pas un autre ?** Une directrice financière a souvent besoin de voir et de corriger un RIB. Mais c'est justement le compte qu'un fraudeur viserait : le cumul se retire s'il n'est pas indispensable, et se compense s'il l'est.\n\n**Après la revue** : vérifier que les retraits ont été **appliqués** (un nouvel export), et ajouter au circuit de demande un contrôle automatique des incompatibilités pour que ces cumuls ne reviennent pas."
+          },
+          "nettoyage": "Rien à remettre en état : les fichiers sont fictifs.",
+          "references": [
+            "nist-rbac"
+          ]
+        },
+        {
+          "id": "fiches-i4",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "RBAC",
+              "verso": "Des droits regroupés par rôle métier, attribués à des groupes, jamais copiés d'un collègue."
+            },
+            {
+              "recto": "ABAC",
+              "verso": "Une décision qui tient compte d'attributs : site, montant, contexte."
+            },
+            {
+              "recto": "Qui décide des accès ?",
+              "verso": "Le propriétaire métier de l'application ; l'informatique applique."
+            },
+            {
+              "recto": "Une bonne revue des accès",
+              "verso": "Régulière, lisible, centrée sur les changements et les anomalies, suivie d'effet."
+            },
+            {
+              "recto": "Séparation des tâches",
+              "verso": "Interdire les cumuls qui permettent de commettre et de cacher une fraude."
+            },
+            {
+              "recto": "Si la séparation est impossible",
+              "verso": "Compenser : double validation, contrôle a posteriori par une autre personne."
+            },
+            {
+              "recto": "Compte à privilèges",
+              "verso": "Peut modifier le système : inventaire, compte dédié, FIDO2, coffre, juste-à-temps."
+            },
+            {
+              "recto": "Accès juste-à-temps",
+              "verso": "Une élévation demandée pour une durée limitée, avec un motif."
+            },
+            {
+              "recto": "Identités non humaines",
+              "verso": "Comptes de service, clés d'API : un propriétaire, des droits minimaux, un secret changé."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i4",
+          "type": "quiz",
+          "titre": "Quiz du module 4",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Une nouvelle comptable arrive. Comment lui attribuer ses droits ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Lui donner le rôle « comptable fournisseurs », défini avec le métier"
+                },
+                {
+                  "id": "b",
+                  "texte": "Copier les droits de sa collègue"
+                },
+                {
+                  "id": "c",
+                  "texte": "Lui donner tous les droits, puis retirer ce qui gêne"
+                },
+                {
+                  "id": "d",
+                  "texte": "Attendre qu'elle demande chaque droit"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Copier les droits d'un collègue recopie aussi ses droits accumulés."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "« Un responsable d'entrepôt ne voit que les commandes de son site » : de quel modèle relève cette règle ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Du contrôle par attributs (ABAC)"
+                },
+                {
+                  "id": "b",
+                  "texte": "Du contrôle par rôle seul (RBAC)"
+                },
+                {
+                  "id": "c",
+                  "texte": "De la séparation des tâches"
+                },
+                {
+                  "id": "d",
+                  "texte": "De l'authentification unique"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La décision dépend d'un attribut de la personne (son site) et de la ressource (le site de la commande)."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Qui doit valider une demande d'accès au logiciel de paie ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La propriétaire métier de la paie"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'équipe informatique seule"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le demandeur"
+                },
+                {
+                  "id": "d",
+                  "texte": "N'importe quel manager"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est le propriétaire qui sait qui a besoin de quoi ; l'informatique applique."
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "Une revue des accès est réussie quand le propriétaire a validé toutes les lignes.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Elle réussit quand les accès injustifiés sont retirés, et les retraits appliqués. Valider 400 lignes en un clic ne revoit rien."
+            },
+            {
+              "id": "q5",
+              "type": "choix_multiple",
+              "enonce": "Quels cumuls la séparation des tâches interdit-elle ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Modifier les RIB des fournisseurs et valider les paiements"
+                },
+                {
+                  "id": "b",
+                  "texte": "Saisir une facture et valider son paiement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Administrer l'application et valider les paiements"
+                },
+                {
+                  "id": "d",
+                  "texte": "Saisir des factures et consulter les fournisseurs"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Chacun de ces cumuls permet de commettre une fraude et de la cacher."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Une petite équipe ne permet pas de séparer saisie et validation. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Compenser : double validation au-delà d'un montant, contrôle a posteriori par une autre personne"
+                },
+                {
+                  "id": "b",
+                  "texte": "Accepter le risque sans rien faire"
+                },
+                {
+                  "id": "c",
+                  "texte": "Supprimer le contrôle des paiements"
+                },
+                {
+                  "id": "d",
+                  "texte": "Partager un compte entre deux personnes"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La compensation remet un second regard là où la séparation est impossible."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce que l'accès juste-à-temps ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une élévation de droits demandée pour une durée limitée, avec un motif"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un accès accordé à l'heure pile"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un mot de passe valable une minute"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un accès aux heures ouvrées"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On n'est pas administrateur en permanence : la fenêtre d'exposition se réduit."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Le compte de service d'une interface bancaire peut modifier les RIB des fournisseurs alors qu'il n'exporte que les paiements. Quel est le risque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Si son secret fuite, un attaquant change un RIB sans passer par personne"
+                },
+                {
+                  "id": "b",
+                  "texte": "Aucun, c'est un compte technique"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'interface sera plus lente"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le compte expirera plus vite"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les identités non humaines suivent aussi le moindre privilège."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Pourquoi un administrateur de l'application ne doit-il pas avoir de rôle métier ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Il pourrait se donner n'importe quel droit, puis s'en servir"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il n'en a pas le temps"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les rôles métier sont réservés aux managers"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas un problème"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Administrer et utiliser sont des tâches à séparer."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Que faut-il faire après une revue des accès ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Vérifier que les retraits décidés ont bien été appliqués"
+                },
+                {
+                  "id": "b",
+                  "texte": "Archiver le rapport et attendre la prochaine"
+                },
+                {
+                  "id": "c",
+                  "texte": "Supprimer les journaux"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une décision non appliquée ne protège rien : un nouvel export le vérifie."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "i5-surveiller-et-reagir",
+      "titre": "Surveiller les identités et réagir",
+      "resume": "Les signaux qui révèlent un compte compromis (échecs en masse, voyage impossible, nouveau facteur, règle de messagerie, consentement, élévation, compte de secours, compte qui se réveille), et les gestes pour réagir : confirmer, couper tous les accès, comprendre, prévenir, corriger. Cas pratique : une alerte « voyage impossible ».",
+      "objectifs": [
+        "Citer les signaux de compromission de compte et ce qu'ils peuvent révéler",
+        "Régler une alerte trop bavarde sans la couper",
+        "Réagir à un compte compromis sans se limiter au changement de mot de passe",
+        "Savoir quand prévenir les destinataires et évaluer une notification"
+      ],
+      "dureeEstimeeMinutes": 47,
+      "activites": [
+        {
+          "id": "signaux-sur-les-identites",
+          "type": "lecon",
+          "titre": "Les signaux à surveiller sur les identités",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Puisque les attaquants se **connectent** plutôt qu'ils ne forcent, leurs traces sont dans les **journaux d'authentification** : ceux du fournisseur d'identité, de la messagerie en ligne, de l'annuaire, du VPN. L'authentification unique (module 3) a un avantage ici : presque toutes les connexions passent au même endroit.\n\n### Les signaux qui comptent\n\n| Signal | Ce qu'il peut révéler |\n|---|---|\n| Échecs sur **beaucoup de comptes**, depuis peu d'adresses | Une pulvérisation de mots de passe |\n| Demandes de double authentification **refusées** ou signalées | Un mot de passe connu de l'attaquant |\n| Connexions du même compte depuis deux pays éloignés en une heure (**[[voyage impossible]]**) | Un jeton ou un mot de passe volé, utilisé ailleurs |\n| Connexion depuis un **appareil** ou un **pays** inhabituel | Idem, ou un déplacement : à confirmer |\n| **Ajout d'un facteur** d'authentification, surtout juste après une connexion inhabituelle | L'attaquant s'installe durablement |\n| **Règle de transfert** ou de suppression créée dans la messagerie | Préparation d'une fraude au virement, discrète |\n| **Consentement** accordé à une application inconnue | Hameçonnage par consentement |\n| Ajout à un **groupe d'administrateurs** | Élévation de privilèges |\n| Connexion d'un **compte de secours** | Toujours à expliquer |\n| Compte **inactif** depuis des mois qui se reconnecte | Compte orphelin réutilisé |\n\nAucun de ces signaux n'est une preuve. Chacun mérite une **question**, et leur **combinaison** (connexion inhabituelle, puis ajout d'un facteur, puis règle de transfert) dessine presque toujours une compromission.\n\n### Éviter le bruit\n\nLes fournisseurs d'identité proposent souvent un **score de risque** et des alertes toutes faites. Elles sont utiles à condition d'être **réglées** : un « voyage impossible » déclenché à chaque connexion par le VPN de l'entreprise, qui sort par un autre pays, finit ignoré. On documente les cas normaux (le VPN, les commerciaux qui voyagent) plutôt que de couper l'alerte.\n\nLa formation « Détection et supervision » montrera comment centraliser ces journaux avec ceux des réseaux et des systèmes, et écrire des règles de détection."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Les traces d'une compromission de compte sont dans les journaux d'authentification.\n- Signaux clés : échecs en masse, double authentification refusée, voyage impossible, nouveau facteur, règle de messagerie, consentement, ajout à un groupe d'administrateurs, compte de secours, compte inactif qui se réveille.\n- C'est la combinaison des signaux qui convainc ; les alertes se règlent plutôt qu'elles ne se coupent."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "mitre-attack"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reagir-a-un-compte-compromis",
+          "type": "lecon",
+          "titre": "Réagir à un compte compromis",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "L'erreur la plus fréquente face à un compte compromis : **changer le mot de passe, et s'arrêter là**. L'attaquant garde alors ses sessions ouvertes, ses jetons de rafraîchissement, le facteur qu'il a ajouté, l'application à laquelle il a fait consentir, et la règle de transfert qu'il a créée. Il n'a même pas besoin du nouveau mot de passe.\n\n### Confirmer\n\nJoindre la personne **par un autre canal** que le compte suspect (téléphone, en personne) : s'est-elle connectée depuis ce pays ? A-t-elle ajouté un téléphone ? Si elle ne reconnaît pas l'activité, on traite comme une compromission, sans attendre d'être sûr.\n\n### Contenir : tout ce qui donne accès\n\n- **Désactiver** le compte, ou bloquer la connexion, le temps de faire le ménage.\n- **Révoquer les sessions et les jetons** de rafraîchissement, partout.\n- **Retirer les facteurs** d'authentification inconnus.\n- **Retirer les consentements** aux applications suspectes.\n- **Supprimer les règles** de messagerie (transfert, suppression, déplacement) créées par l'attaquant, et les délégations d'accès à la boîte.\n- **Changer le mot de passe**, puis réactiver le compte avec un enrôlement contrôlé.\n\n### Comprendre ce qui a été fait\n\nAvec les journaux : depuis quand ? Quels e-mails envoyés ou lus, quels fichiers consultés ou partagés, quels droits modifiés ? Le compte a-t-il servi à hameçonner des collègues ou des clients ? A-t-il accès à des comptes à privilèges ?\n\n### Prévenir et corriger\n\n- Prévenir les **destinataires** des e-mails frauduleux (collègues, clients, fournisseurs), surtout en cas de faux RIB.\n- Si des données personnelles ont pu être lues, évaluer avec le délégué à la protection des données l'obligation de **notifier** la CNIL (formation « Fondamentaux »).\n- Corriger la **cause** : un facteur faible, une récupération trop facile, un consentement ouvert à tous.\n\nLa formation « Réponse aux incidents et gestion de crise » replace ces gestes dans la conduite d'un incident complet."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : le faux RIB qui n'est pas parti",
+              "markdown": "Une alerte signale qu'une règle de messagerie vient de déplacer dans un dossier « Archives RSS » tous les e-mails contenant « RIB » ou « virement » du compte de Nina, comptable. Dix minutes plus tôt, son compte s'était connecté depuis un appareil inconnu, et avait consenti à une application « PDF Viewer Pro ». Julien désactive le compte, révoque sessions et jetons, retire le consentement et la règle. Les journaux montrent deux e-mails préparés, pas envoyés, annonçant à un client un changement de coordonnées bancaires. Nina avait saisi son mot de passe et son code sur une fausse page la veille : elle passera à une clé d'accès."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Changer le mot de passe ne suffit pas.\n- Confirmer par un autre canal ; puis désactiver, révoquer sessions et jetons, retirer facteurs inconnus, consentements et règles de messagerie, changer le mot de passe.\n- Comprendre ce qui a été fait ; prévenir les destinataires ; corriger la cause."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les fiches réflexes",
+              "markdown": "Cybermalveillance.gouv.fr publie des fiches réflexes pour les victimes, dont une sur le piratage de compte, qui détaille les gestes à faire et les signalements possibles. Les éditeurs de messagerie en ligne publient des guides de réponse aux compromissions de compte, avec les commandes pour lister les règles, les délégations et les applications autorisées d'une boîte.",
+              "references": [
+                "cybermalveillance-piratage"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "signal-et-sens",
+          "type": "association",
+          "titre": "Que peut révéler ce signal ?",
+          "dureeEstimeeMinutes": 4,
+          "consigne": "Associez chaque signal à ce qu'il peut révéler.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Échecs sur 300 comptes depuis deux adresses",
+              "droite": "Une pulvérisation de mots de passe"
+            },
+            {
+              "id": "p2",
+              "gauche": "Connexions depuis Lyon puis Singapour en quarante minutes",
+              "droite": "Un jeton ou un mot de passe utilisé ailleurs"
+            },
+            {
+              "id": "p3",
+              "gauche": "Nouvelle règle qui déplace les e-mails contenant « RIB »",
+              "droite": "La préparation discrète d'une fraude au virement"
+            },
+            {
+              "id": "p4",
+              "gauche": "Consentement à « PDF Viewer Pro » pour lire la messagerie",
+              "droite": "Un hameçonnage par consentement"
+            },
+            {
+              "id": "p5",
+              "gauche": "Connexion du compte de secours un samedi",
+              "droite": "Une connexion toujours à expliquer"
+            },
+            {
+              "id": "p6",
+              "gauche": "Compte sans connexion depuis huit mois qui se reconnecte",
+              "droite": "Un compte orphelin réutilisé"
+            }
+          ],
+          "explication": "Un signal seul pose une question ; plusieurs signaux qui s'enchaînent sur le même compte décrivent une compromission."
+        },
+        {
+          "id": "compte-compromis",
+          "type": "ordre",
+          "titre": "Un compte compromis, dans l'ordre",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Une alerte signale une connexion inhabituelle sur le compte de Nina, suivie d'une règle de messagerie. Remettez les gestes dans l'ordre.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Joindre Nina par téléphone pour confirmer qu'elle ne reconnaît pas l'activité"
+            },
+            {
+              "id": "e2",
+              "texte": "Désactiver le compte et révoquer toutes ses sessions et ses jetons"
+            },
+            {
+              "id": "e3",
+              "texte": "Retirer le facteur inconnu, le consentement suspect et la règle de messagerie"
+            },
+            {
+              "id": "e4",
+              "texte": "Lire les journaux pour savoir ce qui a été lu, envoyé ou modifié"
+            },
+            {
+              "id": "e5",
+              "texte": "Prévenir les destinataires concernés, changer le mot de passe et réactiver le compte avec une clé d'accès"
+            }
+          ],
+          "explication": "On confirme vite, on coupe tous les accès (pas seulement le mot de passe), on comprend, puis on répare et on prévient."
+        },
+        {
+          "id": "logivia-voyage-impossible",
+          "type": "scenario",
+          "titre": "Logivia : une alerte « voyage impossible »",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Lundi, 9 h 12. Le fournisseur d'identité lève une alerte sur le compte de Thomas Weber, commercial : une connexion depuis Lyon à 8 h 30, puis une autre depuis un pays d'Asie à 9 h 05, sur la messagerie. Vous êtes avec Julien Roche, qui vous demande votre avis.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Par quoi commencez-vous ?",
+              "choix": [
+                {
+                  "texte": "Ignorer : les alertes « voyage impossible » se déclenchent souvent à tort",
+                  "points": 0,
+                  "retour": "Elles se déclenchent parfois à tort, mais on le vérifie ; on ne le suppose pas. Ce genre d'alerte ignorée est souvent le seul signal avant une fraude.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Regarder ce qui distingue les deux connexions (appareil, application, VPN de l'entreprise) et appeler Thomas sur son téléphone",
+                  "points": 2,
+                  "retour": "Deux gestes rapides : les détails de la connexion disent si c'est un cas connu (le VPN qui sort par un autre pays, par exemple), et Thomas confirme ou non.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Supprimer le compte de Thomas",
+                  "points": 0,
+                  "retour": "On ne supprime pas : on désactiverait au besoin, et on perdrait des traces utiles à l'analyse.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "La seconde connexion vient d'un navigateur inconnu, hors VPN. Thomas est au bureau à Lyon et ne reconnaît pas cette connexion. Il se souvient d'un e-mail « document partagé » vendredi. Que faites-vous ?",
+              "choix": [
+                {
+                  "texte": "Lui faire changer son mot de passe",
+                  "points": 0,
+                  "retour": "Insuffisant : l'attaquant a sans doute volé une session (hameçonnage en temps réel) et garde ses jetons. Le changement de mot de passe ne les révoque pas toujours.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Désactiver le compte, révoquer sessions et jetons, puis chercher facteurs ajoutés, règles de messagerie et consentements",
+                  "points": 2,
+                  "retour": "Vous coupez tous les accès de l'attaquant, pas seulement le mot de passe, et vous cherchez ce qu'il a pu installer pour revenir.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Bloquer le pays de la connexion dans l'accès conditionnel, et c'est tout",
+                  "points": 1,
+                  "retour": "Utile en complément, mais l'attaquant peut se connecter depuis un autre pays ; et ce qu'il a déjà installé reste en place.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Les journaux montrent que l'attaquant a lu des e-mails de clients et envoyé, depuis la boîte de Thomas, un message « document partagé » à quarante contacts externes. Que faites-vous ensuite ?",
+              "choix": [
+                {
+                  "texte": "Rien de plus : le compte est sécurisé",
+                  "points": 0,
+                  "retour": "Quarante contacts ont reçu un hameçonnage depuis une adresse de confiance : certains vont cliquer. Et des données de clients ont été lues.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Prévenir les quarante destinataires, signaler l'incident à Nadia, et évaluer avec le délégué à la protection des données la notification à la CNIL ; puis passer Thomas à une clé d'accès",
+                  "points": 2,
+                  "retour": "Vous limitez la propagation, vous faites porter la décision réglementaire par les bonnes personnes, et vous corrigez la cause : un facteur qui ne résistait pas à l'hameçonnage.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Envoyer à tous les clients de Logivia un message général d'alerte",
+                  "points": 1,
+                  "retour": "L'intention est bonne, mais un message ciblé aux destinataires concernés est plus clair et plus utile. Et la question de la notification reste entière.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : vérifié, contenu, compris, prévenu, corrigé."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez « Réagir à un compte compromis » : tout ce qui donne accès, pas seulement le mot de passe."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "et-maintenant",
+          "type": "lecon",
+          "titre": "Et maintenant : la suite du cursus",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vous savez maintenant distinguer authentification et autorisation, tenir le cycle de vie des identités, déployer une authentification forte qui résiste aux contournements, comprendre l'authentification unique et les jetons, organiser les droits et les privilèges, et réagir à un compte compromis.\n\nDeux formations du cursus Cybersécurité s'appuient directement sur celle-ci :\n\n- **Sécurité des applications web** : comment une application gère sessions, jetons et droits, et les failles les plus courantes quand elle s'y prend mal ;\n- **Sécurité du cloud et des conteneurs** : les identités des services et des charges de travail, les droits dans un cluster, les secrets.\n\nLogivia continue : Hugo prépare la prochaine revue des accès avec Sophie Lambert."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Trois vérifications à faire cette semaine",
+              "markdown": "1. Vérifier quels facteurs d'authentification sont enregistrés sur votre compte, et en ajouter un second de secours.\n2. Revoir les applications auxquelles vous avez donné accès à votre messagerie ou à vos fichiers, et retirer celles que vous n'utilisez plus.\n3. Si vous êtes propriétaire d'une application : demander la liste de ceux qui y ont accès, et la relire."
+            }
+          ]
+        },
+        {
+          "id": "fiches-i5",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Où sont les traces ?",
+              "verso": "Dans les journaux d'authentification : fournisseur d'identité, messagerie, annuaire, VPN."
+            },
+            {
+              "recto": "Voyage impossible",
+              "verso": "Deux connexions du même compte, trop éloignées pour le temps écoulé."
+            },
+            {
+              "recto": "Trois signaux qui s'enchaînent",
+              "verso": "Connexion inhabituelle, nouveau facteur, règle de messagerie : compromission probable."
+            },
+            {
+              "recto": "Une alerte trop bavarde",
+              "verso": "On documente les cas normaux et on la règle ; on ne la coupe pas."
+            },
+            {
+              "recto": "Changer le mot de passe suffit-il ?",
+              "verso": "Non : sessions, jetons, facteurs, consentements et règles restent."
+            },
+            {
+              "recto": "Contenir un compte compromis",
+              "verso": "Désactiver, révoquer sessions et jetons, retirer facteurs, consentements et règles, changer le mot de passe."
+            },
+            {
+              "recto": "Après la contention",
+              "verso": "Comprendre ce qui a été fait, prévenir les destinataires, évaluer la notification, corriger la cause."
+            }
+          ]
+        },
+        {
+          "id": "quiz-i5",
+          "type": "quiz",
+          "titre": "Quiz du module 5",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Des échecs de connexion sur 300 comptes différents, depuis deux adresses, en une nuit. Que soupçonner ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une pulvérisation de mots de passe"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une panne du fournisseur d'identité"
+                },
+                {
+                  "id": "c",
+                  "texte": "Des salariés qui ont oublié leur mot de passe"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une mise à jour en cours"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Peu d'essais par compte, beaucoup de comptes : la pulvérisation se voit globalement."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'une alerte « voyage impossible » ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Deux connexions du même compte depuis des lieux trop éloignés pour le temps écoulé"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un salarié en déplacement à l'étranger"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une connexion depuis un avion"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un compte qui se connecte la nuit"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle peut avoir une explication normale (VPN, relais), qu'on vérifie."
+            },
+            {
+              "id": "q3",
+              "type": "choix_multiple",
+              "enonce": "Quels événements doivent alerter sur un compte ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un nouveau facteur d'authentification ajouté juste après une connexion inhabituelle"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une règle de messagerie qui déplace les e-mails contenant « virement »"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un consentement à une application inconnue qui lit la messagerie"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une connexion habituelle depuis le poste de bureau"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Chacun peut être une étape d'une compromission ; leur enchaînement est très parlant."
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "Après une compromission, changer le mot de passe du compte suffit à couper l'accès de l'attaquant.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Sessions, jetons de rafraîchissement, facteurs ajoutés, consentements et règles de messagerie survivent au changement de mot de passe."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Comment confirmer qu'une connexion suspecte n'est pas celle de la personne ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "En la joignant par un autre canal que le compte suspect, par exemple au téléphone"
+                },
+                {
+                  "id": "b",
+                  "texte": "En lui envoyant un e-mail sur le compte suspect"
+                },
+                {
+                  "id": "c",
+                  "texte": "En attendant qu'elle se plaigne"
+                },
+                {
+                  "id": "d",
+                  "texte": "En regardant sa photo de profil"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le compte suspect peut être entre les mains de l'attaquant, qui répondrait à sa place."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Quel geste vient en premier une fois la compromission confirmée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Désactiver le compte et révoquer toutes ses sessions et ses jetons"
+                },
+                {
+                  "id": "b",
+                  "texte": "Lire tous les e-mails du compte"
+                },
+                {
+                  "id": "c",
+                  "texte": "Prévenir les clients"
+                },
+                {
+                  "id": "d",
+                  "texte": "Supprimer le compte"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On coupe d'abord l'accès, puis on comprend et on prévient."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "L'attaquant a envoyé un hameçonnage à quarante contacts depuis le compte compromis. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Prévenir ces destinataires, de façon ciblée"
+                },
+                {
+                  "id": "b",
+                  "texte": "Rien, ils sauront le reconnaître"
+                },
+                {
+                  "id": "c",
+                  "texte": "Supprimer les e-mails envoyés et ne rien dire"
+                },
+                {
+                  "id": "d",
+                  "texte": "Changer l'adresse e-mail du salarié"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un message venu d'une adresse de confiance trompe facilement : il faut les prévenir vite."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Une alerte se déclenche à chaque connexion par le VPN de l'entreprise, qui sort par un autre pays. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Documenter ce cas normal dans le réglage de l'alerte, sans la couper"
+                },
+                {
+                  "id": "b",
+                  "texte": "Couper l'alerte"
+                },
+                {
+                  "id": "c",
+                  "texte": "Supprimer le VPN"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ignorer toutes les alertes de ce type"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une alerte trop bavarde finit ignorée ; on la règle pour qu'elle reste utile."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Une connexion d'un compte de secours doit toujours être expliquée.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Ces comptes ne servent qu'en cas de panne : leur usage est exceptionnel et surveillé."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi une compromission de compte peut-elle imposer une notification à la CNIL ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Parce que des données personnelles ont pu être lues ou copiées"
+                },
+                {
+                  "id": "b",
+                  "texte": "Parce que tout incident se notifie à la CNIL"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que le mot de passe a changé"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est jamais le cas"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On évalue avec le délégué à la protection des données s'il y a violation de données personnelles et quel est le risque pour les personnes."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

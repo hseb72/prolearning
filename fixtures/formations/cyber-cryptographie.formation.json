@@ -1,0 +1,2916 @@
+{
+  "format": "3s-formation",
+  "formatVersion": "1.1",
+  "id": "cyber-cryptographie",
+  "version": "1.0.0",
+  "langue": "fr",
+  "titre": "Cryptographie appliquée",
+  "sousTitre": "Cursus Cybersécurité, étape 3",
+  "theme": "Cybersécurité",
+  "resume": "TLS, certificats, gestion des secrets : s'en servir correctement sans être cryptographe. Cinq modules pour choisir les bonnes briques (chiffrement, hachage, signature) sans jamais en inventer, configurer et vérifier TLS, lire et diagnostiquer un certificat et organiser son renouvellement, ranger et faire tourner les secrets et réagir à une fuite, puis stocker les mots de passe et chiffrer les données au repos sans perdre ses clés. Trois travaux pratiques : corriger la configuration TLS d'un serveur web, lire et vérifier des certificats avec OpenSSL, chasser les secrets dans un dépôt. Le fil rouge : Logivia, le transporteur fictif du cursus, qui prépare l'ouverture de son portail aux destinataires.",
+  "public": "Équipes techniques (développement, exploitation, architecture) et référents sécurité",
+  "prerequis": "La formation « Réseaux et protocoles, vus par la sécurité » est conseillée (ce que TLS protège, clés SSH). Aucune connaissance mathématique n'est exigée. Pour les travaux pratiques : un éditeur de texte et un terminal avec OpenSSL (Linux, macOS, ou Git Bash sous Windows), sans droits d'administrateur.",
+  "objectifs": [
+    "Associer chaque brique cryptographique à la garantie qu'elle apporte, et choisir des algorithmes recommandés",
+    "Configurer TLS sur un serveur à partir d'une référence, et le vérifier de l'extérieur",
+    "Lire et vérifier un certificat, et organiser le cycle de vie des certificats",
+    "Ranger, distribuer et faire tourner les secrets, et réagir à une fuite",
+    "Stocker les mots de passe et chiffrer les données au repos au bon niveau",
+    "Repérer les erreurs de cryptographie courantes lors d'une revue de code"
+  ],
+  "dureeEstimeeMinutes": 262,
+  "niveau": "intermediaire",
+  "motsCles": [
+    "cybersécurité",
+    "cryptographie",
+    "chiffrement",
+    "TLS",
+    "HTTPS",
+    "certificats",
+    "PKI",
+    "ACME",
+    "secrets",
+    "coffre",
+    "mots de passe",
+    "Argon2",
+    "KMS",
+    "post-quantique"
+  ],
+  "auteurs": [
+    {
+      "nom": "3S - Pro Learning",
+      "role": "Conception pédagogique"
+    }
+  ],
+  "dateRevision": "2026-12-11",
+  "prochaineRevision": "2027-06-11",
+  "droits": "Formation interne 3S - Pro Learning, rédigée avec ses propres mots à partir des publications officielles (ANSSI, NIST, IETF, OWASP, CNIL, Mozilla) citées en référence. Logivia, ses salariés, ses serveurs, ses certificats, ses secrets et les incidents décrits sont fictifs ; les exemples utilisent l'extension réservée `.example`, et les certificats du TP viennent d'une autorité de démonstration sans valeur. Les noms de protocoles, de produits et d'organismes cités appartiennent à leurs détenteurs.",
+  "progression": {
+    "deblocage": "sequentiel",
+    "seuilReussite": 0.75
+  },
+  "references": [
+    {
+      "id": "anssi-mecanismes",
+      "titre": "Mécanismes cryptographiques : guide de sélection d'algorithmes",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/mecanismes-cryptographiques",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Algorithmes, tailles de clés et durées d'usage recommandés.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-post-quantique",
+      "titre": "Avis de l'ANSSI sur la migration vers la cryptographie post-quantique",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/avis-de-lanssi-sur-la-migration-vers-la-cryptographie-post-quantique",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Calendrier et principe de la transition hybride.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "nist-pqc",
+      "titre": "Post-Quantum Cryptography",
+      "source": "NIST",
+      "url": "https://csrc.nist.gov/projects/post-quantum-cryptography",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le programme de normalisation et les normes FIPS 203, 204 et 205.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc8446",
+      "titre": "RFC 8446 : The Transport Layer Security (TLS) Protocol Version 1.3",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "La spécification de TLS 1.3 et de sa poignée de main.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc8996",
+      "titre": "RFC 8996 : Deprecating TLS 1.0 and TLS 1.1",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc8996",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "La dépréciation officielle de TLS 1.0 et 1.1, en 2021.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc6797",
+      "titre": "RFC 6797 : HTTP Strict Transport Security (HSTS)",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc6797",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "La spécification de l'en-tête Strict-Transport-Security.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "mozilla-tls",
+      "titre": "Générateur de configuration SSL/TLS",
+      "source": "Mozilla",
+      "url": "https://ssl-config.mozilla.org/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Configurations de référence (moderne, intermédiaire, ancienne) pour les serveurs courants.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "anssi-tls",
+      "titre": "Recommandations de sécurité relatives à TLS",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-de-securite-relatives-tls",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Versions, suites, paramètres et certificats recommandés.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "testssl",
+      "titre": "testssl.sh",
+      "source": "Projet testssl.sh",
+      "url": "https://testssl.sh/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Outil libre d'analyse de la configuration TLS d'un serveur.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc5280",
+      "titre": "RFC 5280 : Internet X.509 Public Key Infrastructure Certificate and CRL Profile",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le format des certificats X.509, de leurs extensions et des listes de révocation.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "rfc8555",
+      "titre": "RFC 8555 : Automatic Certificate Management Environment (ACME)",
+      "source": "IETF",
+      "url": "https://www.rfc-editor.org/rfc/rfc8555",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le protocole d'obtention et de renouvellement automatiques des certificats.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "lets-encrypt",
+      "titre": "Documentation de Let's Encrypt",
+      "source": "Let's Encrypt (ISRG)",
+      "url": "https://letsencrypt.org/docs/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Une autorité gratuite et automatisée : fonctionnement, durées, clients ACME.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "crt-sh",
+      "titre": "crt.sh : recherche dans les journaux de transparence des certificats",
+      "source": "Sectigo",
+      "url": "https://crt.sh/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Retrouver les certificats publics émis pour un nom de domaine.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-secrets",
+      "titre": "Secrets Management Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Stockage, distribution, rotation et détection des secrets.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "gitleaks",
+      "titre": "Gitleaks",
+      "source": "Projet Gitleaks",
+      "url": "https://github.com/gitleaks/gitleaks",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Outil libre de détection des secrets dans le code et l'historique Git.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-mots-de-passe",
+      "titre": "Password Storage Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Fonctions et paramètres recommandés pour stocker les mots de passe.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cnil-mots-de-passe",
+      "titre": "Mots de passe : une nouvelle recommandation pour maîtriser sa sécurité",
+      "source": "CNIL",
+      "url": "https://www.cnil.fr/fr/mots-de-passe-une-nouvelle-recommandation-pour-maitriser-sa-securite",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Recommandation de 2022, dont la conservation des mots de passe.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "owasp-stockage",
+      "titre": "Cryptographic Storage Cheat Sheet",
+      "source": "OWASP",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html",
+      "type": "article",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Chiffrement des données stockées, choix des algorithmes et gestion des clés.",
+      "consulteLe": "2026-12-11"
+    },
+    {
+      "id": "cnil-securite",
+      "titre": "Guide de la sécurité des données personnelles",
+      "source": "CNIL",
+      "url": "https://www.cnil.fr/fr/principes-cles/guide-de-la-securite-des-donnees-personnelles",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Fiches sur le chiffrement, le hachage et la gestion des clés.",
+      "consulteLe": "2026-12-11"
+    }
+  ],
+  "glossaire": [
+    {
+      "terme": "Autorité de certification",
+      "definition": "Organisme ou service qui vérifie une demande puis signe des certificats ; ses racines sont inscrites dans les magasins de confiance.",
+      "references": [
+        "rfc5280"
+      ]
+    },
+    {
+      "terme": "Certificat",
+      "definition": "Document signé par une autorité, qui lie une clé publique à des noms (champ SAN), pour une période donnée.",
+      "references": [
+        "rfc5280"
+      ]
+    },
+    {
+      "terme": "Chaîne de certification",
+      "definition": "Suite de certificats qui relie le certificat d'un serveur, par un ou plusieurs intermédiaires, à une racine de confiance."
+    },
+    {
+      "terme": "Chiffrement asymétrique",
+      "definition": "Chiffrement à deux clés : une publique, diffusée, et une privée, gardée ; sert à échanger une clé ou à signer."
+    },
+    {
+      "terme": "Chiffrement authentifié",
+      "definition": "Chiffrement qui garantit en une seule opération la confidentialité et l'intégrité des données (AES-GCM, ChaCha20-Poly1305)."
+    },
+    {
+      "terme": "Chiffrement symétrique",
+      "definition": "Chiffrement où la même clé sert à chiffrer et à déchiffrer ; rapide, il sert pour les données (AES, ChaCha20)."
+    },
+    {
+      "terme": "Coffre à secrets",
+      "definition": "Service qui stocke les secrets chiffrés, contrôle qui peut lire quoi et trace chaque lecture.",
+      "references": [
+        "owasp-secrets"
+      ]
+    },
+    {
+      "terme": "Confidentialité persistante",
+      "definition": "Propriété d'un échange dont les clés de session sont éphémères : le vol ultérieur de la clé privée du serveur ne permet pas de déchiffrer les échanges passés."
+    },
+    {
+      "terme": "Cryptographie post-quantique",
+      "definition": "Algorithmes conçus pour résister à un ordinateur quantique (ML-KEM, ML-DSA, SLH-DSA), déployés de préférence en combinaison avec les algorithmes classiques.",
+      "references": [
+        "nist-pqc",
+        "anssi-post-quantique"
+      ]
+    },
+    {
+      "terme": "Fonction de hachage",
+      "definition": "Fonction qui calcule une empreinte de taille fixe d'une donnée, sans retour possible, et pour laquelle il est impossible en pratique de trouver deux données de même empreinte (SHA-256)."
+    },
+    {
+      "terme": "HMAC",
+      "definition": "Code d'authentification de message : une empreinte calculée avec une clé secrète, qui prouve l'intégrité et l'origine entre ceux qui partagent la clé."
+    },
+    {
+      "terme": "HSTS",
+      "definition": "HTTP Strict Transport Security : en-tête qui impose au navigateur de n'utiliser que HTTPS pour un site, pendant une durée donnée.",
+      "references": [
+        "rfc6797"
+      ]
+    },
+    {
+      "terme": "Nonce",
+      "definition": "Valeur utilisée une seule fois avec une clé donnée, exigée par certains modes de chiffrement comme AES-GCM."
+    },
+    {
+      "terme": "Révocation",
+      "definition": "Annulation d'un certificat avant son terme, publiée par l'autorité dans une liste (CRL) ou par un service de vérification (OCSP).",
+      "references": [
+        "rfc5280"
+      ]
+    },
+    {
+      "terme": "Rotation",
+      "definition": "Remplacement régulier, de préférence automatique, d'un secret ou d'une clé par une nouvelle valeur."
+    },
+    {
+      "terme": "Sel",
+      "definition": "Valeur aléatoire propre à chaque compte, combinée au mot de passe avant le hachage et stockée avec l'empreinte.",
+      "references": [
+        "owasp-mots-de-passe"
+      ]
+    },
+    {
+      "terme": "Signature numérique",
+      "definition": "Valeur calculée avec une clé privée sur l'empreinte d'un document ; la clé publique permet à chacun de vérifier l'intégrité et l'origine."
+    },
+    {
+      "terme": "TLS",
+      "definition": "Transport Layer Security : protocole qui chiffre et authentifie une connexion ; il protège notamment HTTPS.",
+      "references": [
+        "rfc8446"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "c1-les-briques",
+      "titre": "Les briques de la cryptographie",
+      "resume": "Chiffrement symétrique et asymétrique, hachage, HMAC, signature, aléa : ce que chaque brique garantit et comment les protocoles les combinent. Choisir des algorithmes reconnus, ne jamais les inventer, distinguer encodage et chiffrement, éviter les pièges (ECB, MD5, SHA-1). Ce que change la cryptographie post-quantique. Fil rouge : Logivia, qui protège son portail de suivi des colis.",
+      "objectifs": [
+        "Associer chaque brique cryptographique à la garantie qu'elle apporte",
+        "Choisir des algorithmes recommandés et reconnaître ceux qui sont obsolètes",
+        "Distinguer encodage et chiffrement, et refuser une cryptographie « maison »",
+        "Expliquer pourquoi préparer la transition post-quantique"
+      ],
+      "dureeEstimeeMinutes": 43,
+      "activites": [
+        {
+          "id": "les-briques",
+          "type": "lecon",
+          "titre": "Les briques de la cryptographie",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Logivia et la cryptographie",
+              "markdown": "Logivia est le transporteur **fictif** qui sert de fil rouge au cursus. Son portail de suivi des colis doit bientôt s'ouvrir aux destinataires (formation « Gouvernance, risques et conformité »). L'analyse de risque a conclu : chiffrer les échanges, protéger les mots de passe des clients, ranger les secrets de l'application, et ne plus laisser expirer un certificat sans que personne s'en aperçoive.\n\n**Léa Fontaine**, qui développe le portail, et **Julien Roche**, administrateur systèmes et réseaux, s'y mettent avec **Hugo Perrin**, l'alternant de l'équipe sécurité. Aucun des trois n'est cryptographe ; ce n'est pas nécessaire. Il faut savoir **quelle brique** répond à quel besoin, **lesquelles** choisir, et surtout **comment ne pas mal s'en servir**."
+            },
+            {
+              "type": "texte",
+              "markdown": "### Quatre briques, quatre garanties\n\n| Brique | Ce qu'elle fait | Ce qu'elle garantit | Exemples |\n|---|---|---|---|\n| **[[Chiffrement symétrique]]** | Une même clé chiffre et déchiffre | Confidentialité ; avec le chiffrement authentifié, intégrité aussi | AES, ChaCha20 |\n| **[[Chiffrement asymétrique]]** | Une paire de clés : publique (diffusée) et privée (gardée) | Échanger une clé avec quelqu'un qu'on n'a jamais rencontré ; signer | RSA, courbes elliptiques (ECDH, ECDSA, Ed25519) |\n| **[[Fonction de hachage]]** | Calcule une empreinte de taille fixe ; impossible de revenir en arrière ou de trouver deux données de même empreinte | Intégrité (si l'empreinte vient d'une source sûre) | SHA-256, SHA-3 |\n| **[[Signature numérique]]** | La clé privée signe l'empreinte d'un document ; la clé publique vérifie | Intégrité **et** origine : seul le détenteur de la clé privée a pu signer | ECDSA, Ed25519, RSA-PSS |\n\nDeux compléments servent partout :\n\n- le **code d'authentification de message** (**[[HMAC]]**) : une empreinte calculée **avec une clé secrète**. Elle prouve que le message n'a pas été modifié par quelqu'un qui ne connaît pas la clé. Les jetons de session et les webhooks s'en servent ;\n- l'**aléa** : toutes les clés, tous les sels et tous les identifiants de session viennent d'un générateur d'aléa **cryptographique** (`crypto.randomBytes`, `secrets` en Python, `/dev/urandom`), jamais de `Math.random()` ou d'un horodatage.\n\n### Comment elles se combinent\n\nLe chiffrement asymétrique est lent ; le symétrique est rapide. Les protocoles les combinent : on se met d'accord sur une **clé de session** grâce à l'asymétrique, puis on chiffre les données avec le symétrique. C'est ce que fait TLS (module 2) à chaque connexion.\n\n**Schéma : comment deux parties qui ne se connaissent pas finissent par partager une clé secrète.**\n\n```text\n\n NAVIGATEUR        PORTAIL\n     │  ── part publique ──►  │\n     │  ◄── part publique ──  │\n     │  + certificat signé    │\n     │                        │\n chacun calcule, avec sa part\n privée, la MÊME clé de\n session, sans l'envoyer\n     │                        │\n     │ ◄═ données chiffrées ═►│\n     │    (AES ou ChaCha20)   │\n```\n\n### Ce que la cryptographie ne fait pas\n\nElle déplace le problème : protéger des données revient à protéger **des clés**. Une base chiffrée dont la clé est dans le même dossier n'est pas protégée. Et elle ne corrige ni un mot de passe faible, ni un poste compromis : un logiciel malveillant lit les données **avant** qu'elles soient chiffrées."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Symétrique : une clé, rapide, pour les données. Asymétrique : une paire, pour échanger une clé ou signer.\n- Hachage : une empreinte, pour l'intégrité. HMAC : une empreinte avec une clé, pour l'authenticité.\n- Signature : intégrité et origine, vérifiable par tous avec la clé publique.\n- L'aléa vient toujours d'un générateur cryptographique.\n- Chiffrer, c'est déplacer le problème vers la protection des clés."
+            }
+          ]
+        },
+        {
+          "id": "choisir-ses-algorithmes",
+          "type": "lecon",
+          "titre": "Choisir ses algorithmes, et ne jamais les inventer",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Ne pas inventer\n\nLe principe de **Kerckhoffs**, énoncé en 1883, tient toujours : un système doit rester sûr même si l'adversaire connaît tout de son fonctionnement, sauf la clé. Les algorithmes reconnus sont publics, et ont résisté à des années d'attaques par des spécialistes. Un « algorithme maison », gardé secret, n'a résisté à personne.\n\nDeux règles en découlent :\n\n- on n'invente **ni algorithme, ni protocole, ni assemblage** : on utilise une bibliothèque reconnue (celle du langage, OpenSSL, libsodium) et ses fonctions **de haut niveau** ;\n- l'**encodage n'est pas du chiffrement** : Base64, l'hexadécimal ou un « XOR avec une clé fixe » se décodent sans effort.\n\n### Les choix d'aujourd'hui\n\nLe guide de l'ANSSI sur la sélection des algorithmes cryptographiques et ses équivalents (NIST, BSI) convergent. Pour un nouveau projet :\n\n| Besoin | Recommandé | À ne plus utiliser |\n|---|---|---|\n| Chiffrer des données | **AES-GCM** (128 ou 256 bits) ou **ChaCha20-Poly1305** : du **[[chiffrement authentifié]]** | DES, 3DES, RC4 ; AES en mode ECB ; AES-CBC sans contrôle d'intégrité |\n| Hacher | SHA-256, SHA-384, SHA-3 | MD5, SHA-1 |\n| Échanger une clé | ECDH sur des courbes reconnues (X25519, P-256) | Échange RSA sans confidentialité persistante, Diffie-Hellman de moins de 2048 bits |\n| Signer | Ed25519, ECDSA P-256, RSA-PSS 3072 bits | RSA de moins de 2048 bits, signatures sur SHA-1 |\n| Stocker un mot de passe | Argon2id, scrypt, bcrypt, PBKDF2 (module 5) | Un simple hachage, même salé ; un chiffrement réversible |\n\nLe **chiffrement authentifié** compte plus qu'on ne le croit : sans lui, un attaquant qui ne peut pas lire les données peut souvent les **modifier** sans être détecté, ou se servir des messages d'erreur pour les déchiffrer petit à petit.\n\n### Le mode ECB, ou le pingouin\n\nLe mode ECB chiffre chaque bloc de 16 octets indépendamment : deux blocs identiques donnent deux blocs chiffrés identiques. Une image chiffrée en ECB laisse voir sa forme. C'est le premier piège des bibliothèques de bas niveau, où ECB est parfois le mode par défaut.\n\n### Les ordinateurs quantiques\n\nUn ordinateur quantique assez puissant casserait RSA et les courbes elliptiques ; il affaiblirait beaucoup moins AES et SHA-256 (on double la taille des clés). Personne ne sait quand il existera, mais un attaquant peut **enregistrer aujourd'hui** des échanges pour les déchiffrer plus tard. Le NIST a publié en 2024 les premières normes de **[[cryptographie post-quantique]]** (ML-KEM pour l'échange de clés, ML-DSA et SLH-DSA pour les signatures). L'ANSSI recommande une transition **hybride** : combiner un algorithme classique et un algorithme post-quantique, pour ne rien perdre si l'un des deux tombe. Les navigateurs récents utilisent déjà un échange de clés hybride avec de nombreux sites.\n\nPour une entreprise comme Logivia, le travail d'aujourd'hui est de **savoir où elle utilise quoi** (un inventaire cryptographique) et de choisir des produits capables de changer d'algorithme sans tout refaire : c'est la **crypto-agilité**."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "Les paramètres par défaut",
+              "markdown": "Une bibliothèque de bas niveau qui demande de choisir le mode, le vecteur d'initialisation et le remplissage laisse mille façons de se tromper. Préférez les fonctions qui choisissent pour vous (« secretbox » de libsodium, « Fernet » en Python, AES-GCM dans l'API Web Crypto) et lisez leur documentation jusqu'au bout."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- On n'invente rien : algorithmes publics, bibliothèques reconnues, fonctions de haut niveau.\n- Encoder n'est pas chiffrer.\n- Aujourd'hui : AES-GCM ou ChaCha20-Poly1305, SHA-256, ECDH et Ed25519 ou ECDSA ; plus de MD5, SHA-1, DES, RC4, ni de mode ECB.\n- Post-quantique : inventorier, viser la crypto-agilité, suivre la transition hybride."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les recommandations officielles",
+              "markdown": "L'ANSSI publie un guide de sélection d'algorithmes cryptographiques, avec les tailles de clés et les durées d'usage recommandées, et un avis sur la migration vers la cryptographie post-quantique. Le NIST publie les normes FIPS 203 (ML-KEM), 204 (ML-DSA) et 205 (SLH-DSA). Ces documents sont révisés régulièrement : vérifiez toujours la version en vigueur.",
+              "references": [
+                "anssi-mecanismes",
+                "anssi-post-quantique",
+                "nist-pqc"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quelle-brique",
+          "type": "association",
+          "titre": "Quelle brique pour quel besoin ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque besoin de Logivia à la brique cryptographique qui y répond.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Rendre illisibles les sauvegardes de la base de suivi",
+              "droite": "Chiffrement symétrique authentifié (AES-GCM)"
+            },
+            {
+              "id": "p2",
+              "gauche": "Prouver qu'une mise à jour des terminaux d'entrepôt vient bien de Logivia",
+              "droite": "Signature numérique"
+            },
+            {
+              "id": "p3",
+              "gauche": "Vérifier qu'un fichier téléchargé n'a pas été modifié, avec l'empreinte publiée sur le site",
+              "droite": "Fonction de hachage (SHA-256)"
+            },
+            {
+              "id": "p4",
+              "gauche": "Vérifier qu'une notification envoyée par un partenaire vient bien de lui, grâce à un secret partagé",
+              "droite": "HMAC"
+            },
+            {
+              "id": "p5",
+              "gauche": "Se mettre d'accord sur une clé de session avec un navigateur inconnu",
+              "droite": "Échange de clés (ECDH)"
+            }
+          ],
+          "explication": "Chaque brique répond à un besoin précis. La signature prouve l'origine à tout le monde ; le HMAC seulement à ceux qui partagent le secret."
+        },
+        {
+          "id": "logivia-chiffrement-maison",
+          "type": "scenario",
+          "titre": "Logivia : le chiffrement maison du prestataire",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Un prestataire livre à Logivia un module qui exporte chaque nuit la liste des colis vers un partenaire transporteur. Sa documentation annonce : « données protégées par notre algorithme de chiffrement propriétaire ». Léa vous montre un fichier exporté : il commence par « bm9tO2FkcmVzc2U7dGVs… ». Vous l'aidez à répondre.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Que pensez-vous de ce fichier ?",
+              "choix": [
+                {
+                  "texte": "Il a l'air illisible, la protection semble suffisante",
+                  "points": 0,
+                  "retour": "Illisible pour un humain ne veut pas dire chiffré. Cette suite de caractères ressemble beaucoup à du Base64.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Essayer de le décoder en Base64 avant toute chose",
+                  "points": 2,
+                  "retour": "Bon réflexe : décodé, il donne « nom;adresse;tel… ». Ce n'est pas du chiffrement, c'est un encodage.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Demander au prestataire le code de son algorithme pour l'auditer",
+                  "points": 1,
+                  "retour": "Utile, mais même un algorithme maison bien écrit n'a résisté à personne. Et ici, un simple essai suffisait.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Le prestataire répond : « C'est une première couche ; la vraie protection, c'est que personne ne connaît notre format. » Que demandez-vous ?",
+              "choix": [
+                {
+                  "texte": "Rien : le secret du format suffit",
+                  "points": 0,
+                  "retour": "C'est l'inverse du principe de Kerckhoffs : la sécurité ne doit reposer que sur la clé. Le format se devine en une minute.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Un échange sur un canal chiffré reconnu (SFTP ou HTTPS avec authentification du partenaire), et si les fichiers sont stockés, un chiffrement authentifié par une bibliothèque reconnue",
+                  "points": 2,
+                  "retour": "Vous remplacez l'invention par des briques éprouvées, sur le transport et au repos.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Qu'il passe en AES en mode ECB, c'est un standard",
+                  "points": 0,
+                  "retour": "AES, oui ; le mode ECB, non : il laisse voir les répétitions et ne protège pas l'intégrité.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Le prestataire accepte de passer en SFTP. Que faites-vous encore ?",
+              "choix": [
+                {
+                  "texte": "Vérifier qu'aucun export en clair des mois passés ne traîne sur le serveur d'échange, et ajouter au contrat les exigences cryptographiques",
+                  "points": 2,
+                  "retour": "Les anciens fichiers sont toujours exposés, et la clause évite que la question revienne au prochain module livré.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Rien, le problème est réglé",
+                  "points": 0,
+                  "retour": "Les exports déjà déposés restent lisibles par quiconque accède au serveur d'échange.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Chiffrer en plus le fichier avec un mot de passe envoyé dans le même e-mail que le lien",
+                  "points": 0,
+                  "retour": "Le mot de passe voyage avec ce qu'il protège : il ne protège rien.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : vous distinguez encodage et chiffrement, et vous remplacez l'invention par des briques reconnues."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez « Choisir ses algorithmes, et ne jamais les inventer »."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "fiches-c1",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Chiffrement symétrique",
+              "verso": "Une même clé chiffre et déchiffre ; rapide ; AES, ChaCha20."
+            },
+            {
+              "recto": "Chiffrement asymétrique",
+              "verso": "Clé publique diffusée, clé privée gardée ; pour échanger une clé ou signer."
+            },
+            {
+              "recto": "Fonction de hachage",
+              "verso": "Une empreinte de taille fixe, non réversible ; SHA-256."
+            },
+            {
+              "recto": "HMAC",
+              "verso": "Une empreinte calculée avec une clé secrète : intégrité et authenticité entre ceux qui partagent la clé."
+            },
+            {
+              "recto": "Signature numérique",
+              "verso": "La clé privée signe, la clé publique vérifie : intégrité et origine."
+            },
+            {
+              "recto": "Chiffrement authentifié",
+              "verso": "Confidentialité et intégrité en une seule opération : AES-GCM, ChaCha20-Poly1305."
+            },
+            {
+              "recto": "À ne plus utiliser",
+              "verso": "MD5, SHA-1, DES, 3DES, RC4, le mode ECB, RSA de moins de 2048 bits."
+            },
+            {
+              "recto": "Principe de Kerckhoffs",
+              "verso": "La sécurité ne repose que sur la clé, jamais sur le secret de l'algorithme."
+            },
+            {
+              "recto": "Post-quantique",
+              "verso": "ML-KEM, ML-DSA ; transition hybride ; inventaire et crypto-agilité."
+            }
+          ]
+        },
+        {
+          "id": "quiz-c1",
+          "type": "quiz",
+          "titre": "Quiz du module 1",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quelle brique permet de prouver à tout le monde qu'un fichier vient bien de Logivia ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une signature numérique"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un HMAC"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un chiffrement symétrique"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un encodage Base64"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La signature se vérifie avec la clé publique ; le HMAC ne se vérifie que par ceux qui partagent le secret."
+            },
+            {
+              "id": "q2",
+              "type": "vrai_faux",
+              "enonce": "Encoder des données en Base64 les protège contre la lecture.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Base64 est un encodage, réversible par n'importe qui, sans clé."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Pourquoi les protocoles combinent-ils chiffrement asymétrique et symétrique ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'asymétrique permet de s'accorder sur une clé, le symétrique chiffre ensuite rapidement les données"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour doubler la sécurité"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que le symétrique ne fonctionne pas seul"
+                },
+                {
+                  "id": "d",
+                  "texte": "Par habitude historique"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est exactement ce que fait TLS à chaque connexion."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Quel choix est recommandé pour chiffrer des données aujourd'hui ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "AES-GCM"
+                },
+                {
+                  "id": "b",
+                  "texte": "AES en mode ECB"
+                },
+                {
+                  "id": "c",
+                  "texte": "3DES"
+                },
+                {
+                  "id": "d",
+                  "texte": "RC4"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "AES-GCM est un chiffrement authentifié ; ECB laisse voir les répétitions ; 3DES et RC4 sont obsolètes."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Que garantit le chiffrement authentifié, en plus de la confidentialité ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'intégrité : une modification des données chiffrées est détectée"
+                },
+                {
+                  "id": "b",
+                  "texte": "L'identité de l'utilisateur"
+                },
+                {
+                  "id": "c",
+                  "texte": "La disponibilité"
+                },
+                {
+                  "id": "d",
+                  "texte": "La rapidité"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans lui, un attaquant peut souvent modifier les données sans être vu."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Comment générer une clé ou un identifiant de session ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Avec un générateur d'aléa cryptographique (crypto.randomBytes, secrets, /dev/urandom)"
+                },
+                {
+                  "id": "b",
+                  "texte": "Avec Math.random()"
+                },
+                {
+                  "id": "c",
+                  "texte": "À partir de l'heure courante"
+                },
+                {
+                  "id": "d",
+                  "texte": "À partir de l'identifiant de l'utilisateur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les autres sources sont prévisibles."
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "Lesquels ne doivent plus être utilisés dans un nouveau projet ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "MD5"
+                },
+                {
+                  "id": "b",
+                  "texte": "SHA-1"
+                },
+                {
+                  "id": "c",
+                  "texte": "DES"
+                },
+                {
+                  "id": "d",
+                  "texte": "SHA-256"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "SHA-256 reste recommandé."
+            },
+            {
+              "id": "q8",
+              "type": "vrai_faux",
+              "enonce": "Un algorithme de chiffrement gardé secret est plus sûr qu'un algorithme public.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Principe de Kerckhoffs : seule la clé doit être secrète. Les algorithmes publics ont résisté à des années d'attaques."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Pourquoi se préoccuper dès aujourd'hui de la cryptographie post-quantique ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un attaquant peut enregistrer des échanges maintenant et les déchiffrer plus tard"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les ordinateurs quantiques cassent déjà AES"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que RSA est interdit depuis 2024"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas un sujet pour les entreprises"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "D'où l'inventaire cryptographique, la crypto-agilité et la transition hybride."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Une base chiffrée a sa clé dans le même dossier que les fichiers. Qu'en dire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Elle n'est pas protégée : protéger des données, c'est protéger les clés"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle est protégée, puisqu'elle est chiffrée"
+                },
+                {
+                  "id": "c",
+                  "texte": "C'est la pratique recommandée"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il suffit de renommer la clé"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La cryptographie déplace le problème vers la gestion des clés (module 5)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c2-tls-en-pratique",
+      "titre": "TLS en pratique",
+      "resume": "Comment TLS 1.3 établit une connexion sûre en un aller-retour, ce qu'apporte la confidentialité persistante, quelles versions garder. Configurer un serveur à partir d'une référence (Mozilla, ANSSI), forcer HTTPS avec HSTS, vérifier de l'extérieur, chiffrer aussi en interne, et ne jamais désactiver la vérification des certificats. TP : corriger la configuration TLS du portail.",
+      "objectifs": [
+        "Décrire la poignée de main de TLS 1.3 et la confidentialité persistante",
+        "Configurer TLS sur un serveur web à partir d'une configuration de référence",
+        "Lire un rapport d'analyse TLS et corriger une configuration",
+        "Expliquer pourquoi on ne désactive jamais la vérification des certificats"
+      ],
+      "dureeEstimeeMinutes": 56,
+      "activites": [
+        {
+          "id": "tls-de-pres",
+          "type": "lecon",
+          "titre": "TLS de plus près",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Dans « Réseaux et protocoles », vous avez vu ce que [[TLS]] protège (le contenu des échanges, l'identité du serveur) et ce qu'il laisse voir (le nom du site, l'adresse, les volumes). Ici, on regarde **comment** il le fait, pour savoir le configurer.\n\n### La poignée de main de TLS 1.3\n\n**Schéma : la poignée de main de TLS 1.3, en un aller-retour.**\n\n```text\n\n CLIENT              SERVEUR\n   │ ClientHello          │\n   │ versions, suites,    │\n   │ part d'échange de clé│\n   ├─────────────────────►│\n   │                      │\n   │ ServerHello          │\n   │ suite choisie, part  │\n   │ d'échange de clé     │\n   │ + certificat signé   │\n   │ + preuve de clé      │\n   │   privée             │\n   │◄─────────────────────┤\n   │ vérifie le certificat│\n   │ et calcule la clé    │\n   │                      │\n   │◄═ données chiffrées ═►\n```\n\nEn un aller-retour, client et serveur :\n\n1. **s'accordent** sur une version et une suite d'algorithmes ;\n2. **échangent** chacun une part publique de clé éphémère (ECDH), dont ils tirent la même clé de session ;\n3. le serveur **prouve son identité** : il présente son certificat, et signe la conversation avec la clé privée qui correspond à ce certificat ;\n4. tout le reste est chiffré avec un **chiffrement authentifié** (AES-GCM ou ChaCha20-Poly1305).\n\n### La confidentialité persistante\n\nLes clés d'échange sont **éphémères** : jetées à la fin de la connexion. Un attaquant qui volerait plus tard la clé privée du serveur ne pourrait pas déchiffrer les échanges qu'il a enregistrés. C'est la **[[confidentialité persistante]]** (*forward secrecy*). TLS 1.3 l'impose ; avec TLS 1.2, elle dépend des suites choisies (celles qui commencent par ECDHE).\n\n### Les versions\n\n| Version | Statut |\n|---|---|\n| SSL 2, SSL 3 | Cassés, à désactiver partout |\n| TLS 1.0, TLS 1.1 | Officiellement dépréciés depuis 2021 (RFC 8996) ; à désactiver |\n| TLS 1.2 | Acceptable, avec des suites ECDHE et un chiffrement authentifié |\n| TLS 1.3 | Recommandé : plus simple, plus rapide, sans les options dangereuses |\n\n### Forcer HTTPS : HSTS\n\nUn utilisateur qui tape `portail.logivia.example` arrive d'abord en HTTP, en clair : un attaquant sur le même Wi-Fi peut intercepter cette première requête et le garder en HTTP. Deux mesures ferment cette porte :\n\n- le port 80 ne sert **qu'une redirection** vers HTTPS ;\n- l'en-tête **[[HSTS]]** (`Strict-Transport-Security`) dit au navigateur de n'utiliser **que** HTTPS pour ce site, pendant une durée donnée (un an, souvent). Le navigateur ne tentera plus jamais HTTP, et refusera de passer outre une erreur de certificat."
+            },
+            {
+              "type": "encadre",
+              "variante": "attention",
+              "titre": "Désactiver la vérification du certificat",
+              "markdown": "`curl -k`, `verify=False` en Python, `rejectUnauthorized: false` en Node.js, `InsecureSkipVerify` en Go : ces options chiffrent toujours, mais **sans vérifier à qui on parle**. N'importe qui au milieu peut se faire passer pour le serveur. Elles n'ont rien à faire dans du code qui part en production. Si un certificat interne n'est pas reconnu, on ajoute **l'autorité interne** au magasin de confiance de l'application, on ne coupe pas la vérification."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- TLS 1.3 : un aller-retour, un échange de clés éphémères, un certificat qui prouve l'identité du serveur, un chiffrement authentifié.\n- Confidentialité persistante : une clé privée volée plus tard ne déchiffre pas les échanges passés.\n- TLS 1.2 et 1.3 seulement ; plus de SSL, ni de TLS 1.0 ou 1.1.\n- Le port 80 redirige, HSTS impose HTTPS.\n- On ne désactive jamais la vérification du certificat."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "rfc8446",
+                "rfc8996",
+                "rfc6797"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "configurer-tls",
+          "type": "lecon",
+          "titre": "Configurer TLS sur un serveur",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Partir d'une configuration de référence\n\nPersonne ne choisit ses suites à la main. On part d'une **configuration de référence**, tenue à jour par des spécialistes :\n\n- le **générateur de configuration de Mozilla**, qui propose trois profils (moderne : TLS 1.3 seulement ; intermédiaire : TLS 1.2 et 1.3, pour la plupart des sites ; ancien : pour de très vieux clients) et produit la configuration de nginx, Apache, HAProxy et d'autres ;\n- les **recommandations de l'ANSSI** relatives à TLS, qui classent versions, suites et paramètres.\n\nPour le portail de Logivia, ouvert au grand public, Julien retient le profil **intermédiaire**.\n\n### Ce que doit contenir la configuration\n\n| Élément | Pourquoi |\n|---|---|\n| Versions TLS 1.2 et 1.3 | Les autres sont cassées ou dépréciées |\n| Suites ECDHE avec AES-GCM ou ChaCha20-Poly1305 pour TLS 1.2 | Confidentialité persistante et chiffrement authentifié |\n| La **chaîne complète** (certificat du serveur et intermédiaire) | Sans l'intermédiaire, certains clients ne peuvent pas vérifier le certificat (module 3) |\n| Redirection du port 80 vers 443 | Pas de contenu servi en clair |\n| En-tête HSTS | Le navigateur n'essaie plus HTTP |\n| Clé privée lisible par le seul service | Qui a la clé peut se faire passer pour le serveur |\n\n### Vérifier de l'extérieur\n\nUne configuration se **vérifie** depuis l'extérieur, comme un client la voit, avec un outil d'analyse : `testssl.sh` (libre, en ligne de commande), `openssl s_client` pour un test ponctuel, ou les services d'analyse en ligne pour un site public. On le fait à la mise en service, après chaque changement, et régulièrement : les recommandations évoluent.\n\n```bash\nopenssl s_client -connect portail.logivia.example:443 -servername portail.logivia.example -tls1_1 </dev/null\n```\n\nSi la connexion en TLS 1.1 échoue, c'est bon signe : la version est bien refusée.\n\n### TLS partout, pas seulement sur le site public\n\nLes échanges **internes** aussi : entre le portail et sa base, entre les terminaux d'entrepôt et le logiciel d'entrepôt, entre les services d'une application. Un réseau interne n'est pas un réseau de confiance. Entre deux services, TLS **mutuel** (*mTLS*) authentifie aussi le client par un certificat : chacun prouve son identité à l'autre."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "L'inspection TLS",
+              "markdown": "Certaines entreprises déchiffrent le trafic web de leurs salariés sur un proxy, pour y chercher des logiciels malveillants : le proxy présente au poste un certificat fabriqué à la volée par une autorité interne installée sur les postes. C'est un choix lourd : le proxy voit tout (mots de passe, données de santé, banque), devient une cible de choix, et doit lui-même vérifier correctement les certificats des sites. Il se décide avec le juridique et les représentants du personnel, avec des exceptions (banques, santé), et ne se fait jamais à l'insu des salariés."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- On part d'une configuration de référence (Mozilla, ANSSI), jamais d'un choix à la main.\n- Versions, suites, chaîne complète, redirection, HSTS, clé privée protégée.\n- On vérifie de l'extérieur, après chaque changement et régulièrement.\n- TLS aussi en interne ; mTLS entre services."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "mozilla-tls",
+                "anssi-tls",
+                "testssl"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "poignee-de-main",
+          "type": "ordre",
+          "titre": "La poignée de main, dans l'ordre",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Remettez dans l'ordre l'établissement d'une connexion TLS 1.3 au portail.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Le navigateur propose ses versions, ses suites et sa part d'échange de clé"
+            },
+            {
+              "id": "e2",
+              "texte": "Le serveur choisit une suite et envoie sa part d'échange de clé"
+            },
+            {
+              "id": "e3",
+              "texte": "Le serveur présente son certificat et signe la conversation avec sa clé privée"
+            },
+            {
+              "id": "e4",
+              "texte": "Le navigateur vérifie le certificat : chaîne, dates, nom du site"
+            },
+            {
+              "id": "e5",
+              "texte": "Les deux calculent la même clé de session, sans l'avoir envoyée"
+            },
+            {
+              "id": "e6",
+              "texte": "Les requêtes et les pages circulent, chiffrées et authentifiées"
+            }
+          ],
+          "explication": "On s'accorde, on échange les parts de clé, le serveur prouve son identité, le client vérifie, puis tout est chiffré."
+        },
+        {
+          "id": "tp-configurer-tls",
+          "type": "pratique",
+          "titre": "TP : corriger la configuration TLS du portail",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **lire un rapport d'analyse TLS**, relier chaque problème à une ligne de la configuration d'un serveur web, et écrire une **configuration corrigée** conforme au profil intermédiaire de Mozilla : versions, suites, chaîne complète, redirection, HSTS, droits sur la clé privée.",
+          "environnement": "- Un éditeur de texte. Aucun serveur n'est nécessaire : la configuration et le rapport sont fournis.\n- `portail.conf` : la configuration nginx du portail de suivi des colis, telle qu'elle est en production.\n- `rapport-tls.txt` : le résultat d'une analyse du portail par `testssl.sh`, résumé et traduit.\n- Facultatif : un accès au générateur de configuration TLS de Mozilla (voir les références), pour comparer.\n- Le portail, ses noms et son serveur sont fictifs.",
+          "fichiers": [
+            {
+              "nom": "portail.conf",
+              "langage": "texte",
+              "description": "La configuration nginx du portail, à corriger.",
+              "contenu": "# /etc/nginx/sites-enabled/portail.conf (extrait) - Logivia, fictif\n\nserver {\n    listen 80;\n    server_name portail.logivia.example suivi.logivia.example;\n\n    location / {\n        proxy_pass http://127.0.0.1:8080;\n    }\n}\n\nserver {\n    listen 443 ssl;\n    http2 on;\n    server_name portail.logivia.example suivi.logivia.example;\n\n    ssl_certificate     /etc/nginx/tls/portail.crt;\n    ssl_certificate_key /etc/nginx/tls/portail.key;\n\n    ssl_protocols TLSv1 TLSv1.1 TLSv1.2;\n    ssl_ciphers HIGH:!aNULL:!MD5:ECDHE-ECDSA-DES-CBC3-SHA;\n    ssl_prefer_server_ciphers on;\n\n    location / {\n        proxy_pass http://127.0.0.1:8080;\n    }\n}\n"
+            },
+            {
+              "nom": "rapport-tls.txt",
+              "langage": "texte",
+              "description": "Le rapport d'analyse TLS du portail.",
+              "contenu": "RAPPORT D'ANALYSE TLS - portail.logivia.example:443\nOutil : testssl.sh (sortie resumee et traduite pour la formation)\nDate : 2 decembre 2026, 10:12\n\nProtocoles\n  SSLv2      non propose               OK\n  SSLv3      non propose               OK\n  TLS 1.0    propose                   DEPRECIE\n  TLS 1.1    propose                   DEPRECIE\n  TLS 1.2    propose                   OK\n  TLS 1.3    non propose               A ACTIVER\n\nSuites de chiffrement (TLS 1.2), extrait\n  ECDHE-ECDSA-AES256-GCM-SHA384       OK\n  ECDHE-ECDSA-AES128-SHA              mode CBC, sans chiffrement authentifie\n  ECDHE-ECDSA-DES-CBC3-SHA            3DES, vulnerable (SWEET32)\n\nCertificat\n  Sujet         CN=portail.logivia.example\n  Noms (SAN)    portail.logivia.example, suivi.logivia.example\n  Emetteur      Logivia Serveurs Demo (intermediaire)\n  Chaine        INCOMPLETE : l'intermediaire n'est pas envoye\n  Expire le     19 mars 2027\n\nEn-tetes HTTP\n  Strict-Transport-Security   absent\n  Port 80                     sert le portail en clair (HTTP 200),\n                              pas de redirection vers HTTPS\n\nFichiers sur le serveur (verifies par Julien)\n  /etc/nginx/tls/portail.key   -rw-r--r--  root root\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Lister les problèmes du rapport",
+              "markdown": "Lisez `rapport-tls.txt` et notez chaque ligne qui n'est pas « OK ». Pour chacune, écrivez en une phrase le risque.",
+              "resultat": "Sept problèmes : TLS 1.0 et 1.1 proposés, TLS 1.3 absent, deux suites faibles (une en mode CBC, sans chiffrement authentifié ; une en 3DES), chaîne incomplète, HSTS absent, portail servi en clair sur le port 80, clé privée lisible par tous les comptes du serveur."
+            },
+            {
+              "titre": "Relier chaque problème à la configuration",
+              "markdown": "Dans `portail.conf`, trouvez la directive (ou le fichier) responsable de chaque problème.",
+              "resultat": "`ssl_protocols` (versions), `ssl_ciphers` (suites), `ssl_certificate` qui pointe vers le certificat seul (chaîne), le premier bloc `server` qui sert le site sur le port 80, l'absence de `add_header Strict-Transport-Security`, et les droits du fichier `portail.key`."
+            },
+            {
+              "titre": "Écrire la configuration corrigée",
+              "markdown": "Réécrivez `portail.conf` en corrigeant chaque point. Pour les suites, reprenez celles du profil intermédiaire de Mozilla pour TLS 1.2 (ECDHE avec AES-GCM ou ChaCha20-Poly1305). Notez aussi la commande qui corrige les droits de la clé.",
+              "resultat": "Un bloc HTTP qui ne fait que rediriger, un bloc HTTPS avec TLS 1.2 et 1.3, des suites ECDHE, la chaîne complète et l'en-tête HSTS, et une clé privée lisible par root seul."
+            },
+            {
+              "titre": "Prévoir la vérification",
+              "markdown": "Écrivez les vérifications à faire après le rechargement de nginx : quelle commande, quel résultat attendu.",
+              "resultat": "`nginx -t` avant de recharger ; puis une nouvelle analyse `testssl.sh`, ou au moins `openssl s_client` avec `-tls1_1` (doit échouer) et `-tls1_3` (doit réussir), et `curl -I http://portail.logivia.example` (doit répondre par une redirection 301)."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai limité les versions à TLS 1.2 et TLS 1.3"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai retiré la suite en mode CBC et la suite 3DES"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai fait pointer ssl_certificate vers la chaîne complète"
+            },
+            {
+              "id": "v4",
+              "texte": "Le port 80 ne fait plus que rediriger vers HTTPS, et HSTS est ajouté"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai rendu la clé privée lisible par root seul"
+            }
+          ],
+          "solution": {
+            "titre": "Une configuration corrigée",
+            "markdown": "```nginx\nserver {\n    listen 80;\n    server_name portail.logivia.example suivi.logivia.example;\n    return 301 https://$host$request_uri;\n}\n\nserver {\n    listen 443 ssl;\n    http2 on;\n    server_name portail.logivia.example suivi.logivia.example;\n\n    # Certificat du serveur suivi de l'intermédiaire, dans cet ordre\n    ssl_certificate     /etc/nginx/tls/portail-fullchain.crt;\n    ssl_certificate_key /etc/nginx/tls/portail.key;\n\n    # Profil intermédiaire de Mozilla\n    ssl_protocols TLSv1.2 TLSv1.3;\n    ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305;\n    ssl_prefer_server_ciphers off;\n\n    # Un an ; includeSubDomains seulement si tous les sous-domaines sont en HTTPS\n    add_header Strict-Transport-Security \"max-age=31536000\" always;\n\n    location / {\n        proxy_pass http://127.0.0.1:8080;\n    }\n}\n```\n\nLa chaîne complète se construit en mettant bout à bout le certificat du serveur puis l'intermédiaire :\n\n```bash\ncat portail.crt intermediaire-logivia.crt > /etc/nginx/tls/portail-fullchain.crt\nchmod 600 /etc/nginx/tls/portail.key\nnginx -t && systemctl reload nginx\n```\n\n**Pourquoi `ssl_prefer_server_ciphers off`** : toutes les suites restantes sont solides ; on laisse le client choisir celle qu'il exécute le plus vite (ChaCha20 sur les téléphones sans accélération AES).\n\n**Pourquoi la clé reste lisible par root** : nginx lit la clé au démarrage, avec les droits de root, avant de passer sous un compte sans privilèges pour servir les pages.\n\n**HSTS avec prudence** : une fois l'en-tête envoyé, les navigateurs refuseront HTTP pendant un an. On commence volontiers par une durée courte (une journée), puis on l'allonge quand tout fonctionne.\n\n**Et le certificat** : il expire le 19 mars 2027. Le module 3 explique comment ne plus le découvrir le jour de l'expiration."
+          },
+          "nettoyage": "Rien à remettre en état : les fichiers sont fictifs.",
+          "references": [
+            "mozilla-tls",
+            "testssl",
+            "rfc6797"
+          ]
+        },
+        {
+          "id": "fiches-c2",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "TLS 1.3 en une phrase",
+              "verso": "Un aller-retour : échange de clés éphémères, certificat signé, puis chiffrement authentifié."
+            },
+            {
+              "recto": "Confidentialité persistante",
+              "verso": "Une clé privée volée plus tard ne déchiffre pas les échanges enregistrés."
+            },
+            {
+              "recto": "Versions acceptables",
+              "verso": "TLS 1.2 et TLS 1.3 ; SSL, TLS 1.0 et 1.1 désactivés."
+            },
+            {
+              "recto": "HSTS",
+              "verso": "En-tête qui impose HTTPS au navigateur pour une durée donnée."
+            },
+            {
+              "recto": "Configuration de référence",
+              "verso": "Le générateur de Mozilla (profil intermédiaire) ou les recommandations de l'ANSSI."
+            },
+            {
+              "recto": "Chaîne complète",
+              "verso": "Le serveur envoie son certificat et l'intermédiaire."
+            },
+            {
+              "recto": "curl -k, verify=False",
+              "verso": "Chiffre sans vérifier à qui on parle : jamais en production."
+            },
+            {
+              "recto": "mTLS",
+              "verso": "Le client aussi présente un certificat : authentification mutuelle entre services."
+            }
+          ]
+        },
+        {
+          "id": "quiz-c2",
+          "type": "quiz",
+          "titre": "Quiz du module 2",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Que garantit la confidentialité persistante ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une clé privée du serveur volée plus tard ne permet pas de déchiffrer les échanges passés"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les données restent chiffrées sur le disque"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le certificat ne peut pas expirer"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le nom du site reste caché"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les clés d'échange sont éphémères et jetées à la fin de la connexion."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Quelles versions de TLS garder activées sur le portail ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "TLS 1.2 et TLS 1.3"
+                },
+                {
+                  "id": "b",
+                  "texte": "TLS 1.0 à 1.3, pour la compatibilité"
+                },
+                {
+                  "id": "c",
+                  "texte": "SSL 3 et TLS 1.0"
+                },
+                {
+                  "id": "d",
+                  "texte": "TLS 1.3 seulement, obligatoirement"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "TLS 1.3 seul est possible (profil moderne), mais le profil intermédiaire garde TLS 1.2 pour les clients plus anciens."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "À quoi sert l'en-tête Strict-Transport-Security ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À imposer au navigateur d'utiliser uniquement HTTPS pour ce site"
+                },
+                {
+                  "id": "b",
+                  "texte": "À chiffrer les cookies"
+                },
+                {
+                  "id": "c",
+                  "texte": "À bloquer les sites malveillants"
+                },
+                {
+                  "id": "d",
+                  "texte": "À accélérer TLS"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est HSTS : il ferme la porte de la première requête en clair."
+            },
+            {
+              "id": "q4",
+              "type": "vrai_faux",
+              "enonce": "Ajouter verify=False dans un appel HTTPS en Python garde la connexion sûre, puisqu'elle reste chiffrée.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Sans vérification, n'importe qui au milieu peut se faire passer pour le serveur : le chiffrement ne protège plus rien."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Le rapport signale une chaîne incomplète. Que faire ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Configurer le serveur pour qu'il envoie son certificat suivi de l'intermédiaire"
+                },
+                {
+                  "id": "b",
+                  "texte": "Demander aux utilisateurs d'ignorer l'avertissement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Désactiver TLS 1.3"
+                },
+                {
+                  "id": "d",
+                  "texte": "Changer de nom de domaine"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans l'intermédiaire, certains clients ne peuvent pas remonter jusqu'à une racine de confiance."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Pourquoi partir d'une configuration de référence plutôt que de choisir ses suites ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Elle est tenue à jour par des spécialistes et évite les combinaisons dangereuses"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle est obligatoire"
+                },
+                {
+                  "id": "c",
+                  "texte": "Elle est plus rapide à taper"
+                },
+                {
+                  "id": "d",
+                  "texte": "Elle désactive le chiffrement"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Mozilla et l'ANSSI publient des profils révisés régulièrement."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Que fait un serveur bien configuré sur le port 80 ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Il renvoie seulement une redirection vers HTTPS"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il sert le site normalement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il ferme la connexion sans rien dire"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il sert une version allégée du site"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Aucun contenu ne doit être servi en clair."
+            },
+            {
+              "id": "q8",
+              "type": "choix_multiple",
+              "enonce": "Quels échanges devraient aussi être protégés par TLS ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Entre le portail et sa base de données"
+                },
+                {
+                  "id": "b",
+                  "texte": "Entre les terminaux d'entrepôt et le logiciel d'entrepôt"
+                },
+                {
+                  "id": "c",
+                  "texte": "Entre deux services d'une même application"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucun : le réseau interne est de confiance"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Un réseau interne n'est pas un réseau de confiance ; mTLS authentifie aussi le client."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Comment vérifier qu'un serveur refuse bien TLS 1.1 ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Tenter une connexion avec openssl s_client -tls1_1 : elle doit échouer"
+                },
+                {
+                  "id": "b",
+                  "texte": "Regarder le cadenas du navigateur"
+                },
+                {
+                  "id": "c",
+                  "texte": "Lire la configuration seulement"
+                },
+                {
+                  "id": "d",
+                  "texte": "Redémarrer le serveur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On vérifie de l'extérieur, comme un client voit le serveur."
+            },
+            {
+              "id": "q10",
+              "type": "vrai_faux",
+              "enonce": "L'inspection TLS par un proxy d'entreprise est un choix sans conséquence pour la confidentialité des salariés.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Le proxy voit tout ce qui passe ; c'est un choix lourd, à décider avec le juridique et les représentants du personnel, avec des exceptions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c3-certificats",
+      "titre": "Certificats et autorités de certification",
+      "resume": "Ce que dit un certificat, la chaîne de confiance et ce que vérifie un client. Le cycle de vie : durées de plus en plus courtes, automatisation avec ACME, inventaire et supervision, révocation, autorité interne, transparence des certificats. Fil rouge : les terminaux de Mâcon bloqués par un certificat expiré. TP : lire et vérifier des certificats avec OpenSSL.",
+      "objectifs": [
+        "Lire un certificat : noms, émetteur, dates, clé, usages",
+        "Vérifier une chaîne de certification et diagnostiquer un certificat refusé",
+        "Organiser le cycle de vie des certificats : automatisation, inventaire, supervision",
+        "Expliquer les risques d'une autorité interne et l'intérêt de la transparence des certificats"
+      ],
+      "dureeEstimeeMinutes": 61,
+      "activites": [
+        {
+          "id": "ce-que-dit-un-certificat",
+          "type": "lecon",
+          "titre": "Ce que dit un certificat",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Au module 2, le serveur prouve son identité avec un **certificat**. Mais qu'est-ce qui empêche un attaquant de fabriquer un certificat au nom du portail ?\n\n### Une clé publique, un nom, une signature\n\nUn **[[certificat]]** X.509 est un document qui dit : « la clé publique que voici appartient à `portail.logivia.example` », **signé** par une **[[autorité de certification]]** qui l'a vérifié. Il contient notamment :\n\n| Champ | Ce qu'il dit |\n|---|---|\n| Sujet | Le titulaire (le champ CN n'est plus utilisé par les navigateurs pour vérifier le nom) |\n| **Noms alternatifs (SAN)** | **Les** noms pour lesquels le certificat est valable : c'est ce que vérifient les navigateurs |\n| Émetteur | L'autorité qui a signé |\n| Validité | Date de début et date de fin |\n| Clé publique | Son type et sa taille (ECDSA P-256, RSA 2048…) |\n| Usages | Serveur web, client, signature de code, autorité (`CA:TRUE`)… |\n| Signature | Celle de l'émetteur, sur tout ce qui précède |\n\nLa clé **privée** n'est jamais dans le certificat : elle reste sur le serveur, et c'est elle qu'il faut protéger.\n\n### La chaîne de confiance\n\nLes navigateurs et les systèmes connaissent quelques dizaines d'**autorités racines**, inscrites dans leur **magasin de confiance**. Une racine signe rarement directement : elle signe des **autorités intermédiaires**, qui signent les certificats des serveurs.\n\n**Schéma : la chaîne qui relie le certificat du portail à une racine de confiance.**\n\n```text\n\n RACINE (magasin de\n confiance du poste)\n   │ signe\n   ▼\n INTERMÉDIAIRE\n (envoyé par le serveur)\n   │ signe\n   ▼\n CERTIFICAT DU PORTAIL\n portail.logivia.example\n suivi.logivia.example\n```\n\nPour accepter le certificat, le client vérifie que :\n\n1. chaque signature de la **[[chaîne de certification]]** est valide, jusqu'à une racine de son magasin ;\n2. la **date** du jour est dans la période de validité de chaque certificat ;\n3. le **nom** demandé figure dans les noms alternatifs ;\n4. le certificat n'a pas été **révoqué**, quand il sait le vérifier.\n\nSi une seule condition échoue, le navigateur affiche un avertissement, et une application bien écrite refuse la connexion.\n\n### Validation de domaine, d'organisation, étendue\n\nUne autorité publique vérifie au minimum que le demandeur **contrôle le nom de domaine** (validation de domaine, *DV*), en lui faisant publier une valeur sur le site ou dans le DNS. Certaines vérifient aussi l'organisation (*OV*, *EV*), mais les navigateurs ne l'affichent plus de façon visible. Un certificat ne dit donc pas qu'un site est honnête, seulement que celui qui le sert contrôle le nom."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un certificat lie une clé publique à des noms, signé par une autorité.\n- Les noms valables sont dans le champ SAN ; la clé privée reste sur le serveur.\n- Chaîne : racine (magasin de confiance), intermédiaire (envoyé par le serveur), certificat du serveur.\n- Le client vérifie signatures, dates, nom et révocation."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "rfc5280"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "cycle-de-vie-des-certificats",
+          "type": "lecon",
+          "titre": "Le cycle de vie des certificats",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### La panne la plus bête du monde\n\nUn certificat expiré arrête un service aussi sûrement qu'une attaque. Les pannes célèbres ne manquent pas : opérateurs, banques, services en ligne entiers, à cause d'un certificat oublié, souvent un certificat **interne** que personne ne surveillait.\n\n### Des durées de plus en plus courtes\n\nLes navigateurs et les autorités (réunis au sein du CA/Browser Forum) raccourcissent la durée maximale des certificats publics : 398 jours jusqu'en mars 2026, **200 jours** depuis, puis 100 jours en 2027 et 47 jours en 2029. Une durée courte limite les dégâts d'une clé volée ou d'une erreur ; elle rend surtout le renouvellement **à la main** intenable.\n\n### Automatiser\n\nLe protocole **ACME** (RFC 8555), popularisé par l'autorité Let's Encrypt, automatise tout : le serveur prouve qu'il contrôle le nom, obtient le certificat, l'installe et le renouvelle bien avant l'échéance, sans intervention. Les grands hébergeurs, les répartiteurs de charge et Kubernetes (cert-manager) le prennent en charge. Pour les certificats qui ne peuvent pas l'être, il reste l'**inventaire** :\n\n| À tenir pour chaque certificat | Pourquoi |\n|---|---|\n| Noms, emplacement (serveur, équipement, application) | Savoir où il est installé, souvent à plusieurs endroits |\n| Émetteur, date d'expiration | Anticiper |\n| Propriétaire | Une personne qui sera prévenue |\n| Mode de renouvellement | Automatique, ou la procédure manuelle |\n\nUne **supervision** vérifie régulièrement les dates, de l'extérieur, et alerte à trente jours puis à sept.\n\n### La révocation\n\nSi la clé privée fuite, on **révoque** le certificat avant son terme : l'autorité le publie dans une liste de révocation (CRL), ou répond aux demandes de vérification (OCSP). En pratique, la **[[révocation]]** est vérifiée de façon inégale par les clients, et certaines autorités publiques abandonnent OCSP. C'est une raison de plus pour des certificats de courte durée : un certificat volé cesse vite d'être utilisable.\n\n### Une autorité interne\n\nPour les noms internes (`wms.logivia.example`, les terminaux, les services entre eux), une entreprise monte souvent sa propre **autorité interne**, dont la racine est installée sur ses postes et ses équipements. Elle doit être traitée comme le bien le plus sensible du système : clé de la racine **hors ligne**, au coffre, intermédiaires sur des serveurs durcis, émission tracée. Qui détient sa clé peut se faire passer pour n'importe quel serveur interne.\n\n### La transparence des certificats\n\nToutes les autorités publiques inscrivent les certificats qu'elles émettent dans des **journaux publics** (*Certificate Transparency*). On peut y chercher les certificats émis pour son propre domaine, par exemple sur crt.sh, et y repérer un certificat qu'on n'a pas demandé, ou des noms internes qu'on ne voulait pas rendre publics."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia : la nuit du 30 novembre",
+              "markdown": "Le 1er décembre au matin, les terminaux de l'entrepôt de Mâcon n'arrivent plus à se synchroniser avec le logiciel d'entrepôt : « certificat expiré ». Karim Haddad fait travailler son équipe sur papier toute la journée. Le prestataire propose de « désactiver la vérification des certificats sur les terminaux, en attendant ». Julien refuse, et le TP de ce module reprend l'enquête."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un certificat expiré arrête un service : inventaire, propriétaire, supervision.\n- Durées maximales de plus en plus courtes : automatiser avec ACME.\n- Révocation inégalement vérifiée : les durées courtes limitent les dégâts.\n- Une autorité interne se protège comme le bien le plus sensible du système.\n- Surveiller les journaux de transparence pour son domaine."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "rfc8555",
+                "lets-encrypt",
+                "crt-sh"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "champs-du-certificat",
+          "type": "association",
+          "titre": "Quel champ, quel contrôle ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque élément du certificat au contrôle que le client fait avec.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Noms alternatifs (SAN)",
+              "droite": "Le nom demandé y figure-t-il ?"
+            },
+            {
+              "id": "p2",
+              "gauche": "Validité",
+              "droite": "La date du jour est-elle dans la période ?"
+            },
+            {
+              "id": "p3",
+              "gauche": "Émetteur et signature",
+              "droite": "Remonte-t-on à une racine de confiance ?"
+            },
+            {
+              "id": "p4",
+              "gauche": "Numéro de série",
+              "droite": "Le certificat a-t-il été révoqué ?"
+            },
+            {
+              "id": "p5",
+              "gauche": "Usages (CA:TRUE ou non)",
+              "droite": "Ce certificat a-t-il le droit de signer d'autres certificats ?"
+            }
+          ],
+          "explication": "Le client contrôle la chaîne, les dates, le nom et, quand il le peut, la révocation (les listes de révocation désignent les certificats par leur numéro de série)."
+        },
+        {
+          "id": "tp-lire-des-certificats",
+          "type": "pratique",
+          "titre": "TP : lire et vérifier des certificats",
+          "dureeEstimeeMinutes": 25,
+          "objectif": "À la fin de ce TP, vous saurez **lire un certificat** (noms, émetteur, dates, clé), **vérifier une chaîne** jusqu'à une racine de confiance, et **diagnostiquer** un certificat qui ne convient pas : chaîne incomplète, certificat autosigné, expiré, ou qui ne porte pas le bon nom.",
+          "environnement": "- Un terminal avec **OpenSSL** : présent sous Linux et macOS ; sous Windows, il est fourni avec Git for Windows (« Git Bash »). À défaut, `certutil -dump fichier.pem` dans PowerShell permet de lire un certificat (étapes 1 et 2). Sous macOS, la commande `openssl` fournie par le système (LibreSSL) peut ignorer certaines options ; celle de Homebrew les connaît toutes.\n- Quatre certificats de l'autorité interne **fictive** de Logivia : la racine, l'intermédiaire, le certificat du portail, et celui du logiciel d'entrepôt installé par le prestataire.\n- Les vérifications se font **à la date du 11 décembre 2026, midi** grâce à l'option `-attime 1796986800` (le nombre de secondes depuis le 1er janvier 1970) : les résultats sont les mêmes quel que soit le jour où vous faites le TP.\n- Contexte : depuis le 1er décembre, les terminaux de Mâcon refusent de se connecter à `entrepot-api.logivia.example`, le nom que le prestataire leur a configuré.",
+          "fichiers": [
+            {
+              "nom": "racine-logivia.pem",
+              "langage": "texte",
+              "description": "La racine de l'autorité interne, installée sur les postes et les terminaux.",
+              "contenu": "-----BEGIN CERTIFICATE-----\nMIIB/TCCAYSgAwIBAgICEAEwCgYIKoZIzj0EAwIwRjELMAkGA1UEBhMCRlIxGTAX\nBgNVBAoMEExvZ2l2aWEgKGZpY3RpZikxHDAaBgNVBAMME0xvZ2l2aWEgUmFjaW5l\nIERlbW8wHhcNMjUwMTAxMDAwMDAwWhcNNDAxMjMxMjM1OTU5WjBGMQswCQYDVQQG\nEwJGUjEZMBcGA1UECgwQTG9naXZpYSAoZmljdGlmKTEcMBoGA1UEAwwTTG9naXZp\nYSBSYWNpbmUgRGVtbzB2MBAGByqGSM49AgEGBSuBBAAiA2IABBS215g9+VSOmYaa\nljHFOZP1v4Cl5MGk+TaA+QEy0sLGy9ObZBAo3TMN3zNHcBBRR8KoX8Anigrx70CJ\n+8cAd6OJCP1jcsTZoy+d+WjaPVcfsO1LJLK+/P+V9fF6jYY+h6NFMEMwHQYDVR0O\nBBYEFDAYWdd5ERB6jyRw5/nlWsIKTzAuMBIGA1UdEwEB/wQIMAYBAf8CAQEwDgYD\nVR0PAQH/BAQDAgEGMAoGCCqGSM49BAMCA2cAMGQCMFcxm5NBiskJsHO8oXwAG/xO\njt9tDRj3IDZv1aLVH5P5RC5SyIuGAsWN1prj/FgL1QIwd/9pRjwn25Udrwc4/RiZ\ney7Uj0a2CCMfz4DajdR0UIjdswWDGb3/sPjeX2NrKJek\n-----END CERTIFICATE-----\n"
+            },
+            {
+              "nom": "intermediaire-logivia.pem",
+              "langage": "texte",
+              "description": "L'autorité intermédiaire qui signe les certificats des serveurs.",
+              "contenu": "-----BEGIN CERTIFICATE-----\nMIICBTCCAYqgAwIBAgICIAIwCgYIKoZIzj0EAwIwRjELMAkGA1UEBhMCRlIxGTAX\nBgNVBAoMEExvZ2l2aWEgKGZpY3RpZikxHDAaBgNVBAMME0xvZ2l2aWEgUmFjaW5l\nIERlbW8wHhcNMjUwMTAyMDAwMDAwWhcNMzAxMjMxMjM1OTU5WjBIMQswCQYDVQQG\nEwJGUjEZMBcGA1UECgwQTG9naXZpYSAoZmljdGlmKTEeMBwGA1UEAwwVTG9naXZp\nYSBTZXJ2ZXVycyBEZW1vMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAExIJwqDAR\nrM1GRkzxeVazJf40Vnn2fiV4VWmcxga4f21J8pKmIYweMNhA8RyjVX3+uIN3P0Iz\nyYgI7l1ePPhG2aNmMGQwHQYDVR0OBBYEFME/3NPqHU1mrrjsLbVUIBMo/XNCMB8G\nA1UdIwQYMBaAFDAYWdd5ERB6jyRw5/nlWsIKTzAuMBIGA1UdEwEB/wQIMAYBAf8C\nAQAwDgYDVR0PAQH/BAQDAgEGMAoGCCqGSM49BAMCA2kAMGYCMQDBdJz2tbf/zvAq\nGPTJpHveozzLZW3FPhi9Z9/paftLxIusxaGXO1LWrRlU8z4WhdECMQDfzQ4zcRn/\nAbMdRTDozSkXNGelSB/jEpW3pXv1EG5ED8FHSRjKVoXVLACgxvkvu0o=\n-----END CERTIFICATE-----\n"
+            },
+            {
+              "nom": "portail.pem",
+              "langage": "texte",
+              "description": "Le certificat du portail de suivi des colis.",
+              "contenu": "-----BEGIN CERTIFICATE-----\nMIICNTCCAdqgAwIBAgICOlEwCgYIKoZIzj0EAwIwSDELMAkGA1UEBhMCRlIxGTAX\nBgNVBAoMEExvZ2l2aWEgKGZpY3RpZikxHjAcBgNVBAMMFUxvZ2l2aWEgU2VydmV1\ncnMgRGVtbzAeFw0yNjA5MDEwMDAwMDBaFw0yNzAzMTkyMzU5NTlaMEoxCzAJBgNV\nBAYTAkZSMRkwFwYDVQQKDBBMb2dpdmlhIChmaWN0aWYpMSAwHgYDVQQDDBdwb3J0\nYWlsLmxvZ2l2aWEuZXhhbXBsZTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABB6A\nEUhGmgpqL69buReBZwJKI6xS3AtywBWh7E9oiRJqcN2go/lEzC4k/sMm90vdTBsN\nAXsOvATYicToW9TU4mWjgbEwga4wHQYDVR0OBBYEFNAGjps8KOp8NvtuoJwGngKc\nSKksMB8GA1UdIwQYMBaAFME/3NPqHU1mrrjsLbVUIBMo/XNCMAwGA1UdEwEB/wQC\nMAAwDgYDVR0PAQH/BAQDAgeAMBMGA1UdJQQMMAoGCCsGAQUFBwMBMDkGA1UdEQQy\nMDCCF3BvcnRhaWwubG9naXZpYS5leGFtcGxlghVzdWl2aS5sb2dpdmlhLmV4YW1w\nbGUwCgYIKoZIzj0EAwIDSQAwRgIhAPqqre6rjldF5Lo3Z5XBZuGJcjvKP2BqwTTh\nAv2XzH6kAiEA+FSADotoQPFjJhyCFczT1mzKWdXqGNr3fgjQEr3w9fo=\n-----END CERTIFICATE-----\n"
+            },
+            {
+              "nom": "api-entrepot.pem",
+              "langage": "texte",
+              "description": "Le certificat installé par le prestataire sur le logiciel d'entrepôt.",
+              "contenu": "-----BEGIN CERTIFICATE-----\nMIIDezCCAmOgAwIBAgIBATANBgkqhkiG9w0BAQsFADBGMQswCQYDVQQGEwJGUjEZ\nMBcGA1UECgwQTG9naXZpYSAoZmljdGlmKTEcMBoGA1UEAwwTd21zLmxvZ2l2aWEu\nZXhhbXBsZTAeFw0yNTExMzAwMDAwMDBaFw0yNjExMzAyMzU5NTlaMEYxCzAJBgNV\nBAYTAkZSMRkwFwYDVQQKDBBMb2dpdmlhIChmaWN0aWYpMRwwGgYDVQQDDBN3bXMu\nbG9naXZpYS5leGFtcGxlMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA\n+WZ97jE5anA/xIE7ht3TLeEZbL/N/kpkrkfvGeyQlcclsl6pAaVqBFR7luj67o2k\nJgX23zM7fluh6oYoFkPoyrnTh357iGB4wZRszPX+WLryNYoTvM7sEqz94JynACOM\n2YDtAaQEMy/s4UgWyHRJYNs2Kdic7iAZytGh7IyWjIrCIyToOh5qY2LcKegENE3W\nReZdNx8DTg8Vs4KvXR82XOSD76OwtJjncY/jqecuz6P00JmSy/QF3sFRmVLua7py\nqNBUKsf6Xrv994fqgVL1eSKgjVA3nVH+DTyPTbBPyr9h9XVnPVssN8+OSlFKDDHH\ni5+LF2yv4qXGSgM8ur65PQIDAQABo3QwcjAdBgNVHQ4EFgQU48X7zZBz9NtrZ8Wc\nitF34DcmL4wwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCB4AwEwYDVR0lBAww\nCgYIKwYBBQUHAwEwHgYDVR0RBBcwFYITd21zLmxvZ2l2aWEuZXhhbXBsZTANBgkq\nhkiG9w0BAQsFAAOCAQEAWJWtnfv9Px0KL2B8xu2oZdAhkg5YTXgypH284ZlCx/81\n7EHLMiEnXLl4j3JwkcwUbY5ncMk+PGpg/Bp13R36AlH5j84WhE2DK+YRwkz4NYBa\nGUmiHyoluf+oaBPkk4LNqUWPuZvIWZqnTau/nXkfaq28Q1ArckledYmnl1eAu7zB\nz2zV/pcF2qb1ZX8mgrwJgkAeW3rFLo0IpcvKQJ0ngq5aaaUiaeS5/2HKKx9TFLrY\neoAKAztyPAeRBXj3Vi5cIHORgZ1+wFOS32CPvDR5I7Nz8jo8x7ZxFww0TKTlzCaz\nBAlQesT+CfDaXIwVGDR8O156N8a+dV0EtLrm5AW7ww==\n-----END CERTIFICATE-----\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Lire le certificat du portail",
+              "markdown": "Placez les quatre fichiers dans un même dossier, ouvrez-y un terminal, puis :\n\n```bash\nopenssl x509 -in portail.pem -noout -subject -issuer -dates\nopenssl x509 -in portail.pem -noout -text\n```\n\nDans la sortie complète, repérez les **noms alternatifs** (*Subject Alternative Name*), le type et la taille de la clé (*Public-Key*), et la ligne *CA:FALSE*.\n\n(Sous Windows sans OpenSSL : `certutil -dump portail.pem`.)",
+              "resultat": "Sujet `portail.logivia.example`, émetteur `Logivia Serveurs Demo` (l'intermédiaire), valable du 1er septembre 2026 au 19 mars 2027 (200 jours), noms `portail.logivia.example` et `suivi.logivia.example`, clé ECDSA de 256 bits, `CA:FALSE` : c'est un certificat de serveur, pas une autorité."
+            },
+            {
+              "titre": "Vérifier la chaîne du portail",
+              "markdown": "Vérifiez d'abord avec la racine seule, puis en fournissant l'intermédiaire :\n\n```bash\nopenssl verify -attime 1796986800 -CAfile racine-logivia.pem portail.pem\nopenssl verify -attime 1796986800 -CAfile racine-logivia.pem -untrusted intermediaire-logivia.pem portail.pem\n```",
+              "resultat": "Sans l'intermédiaire : `error 20 ... unable to get local issuer certificate`. Avec : `portail.pem: OK`. C'est exactement l'erreur d'un client à qui le serveur n'envoie pas la chaîne complète (module 2)."
+            },
+            {
+              "titre": "Vérifier le nom",
+              "markdown": "Le portail répond aux noms `suivi.logivia.example` et, depuis peu, `colis.logivia.example`. Vérifiez les deux :\n\n```bash\nopenssl verify -attime 1796986800 -CAfile racine-logivia.pem -untrusted intermediaire-logivia.pem -verify_hostname suivi.logivia.example portail.pem\nopenssl verify -attime 1796986800 -CAfile racine-logivia.pem -untrusted intermediaire-logivia.pem -verify_hostname colis.logivia.example portail.pem\n```",
+              "resultat": "`suivi.logivia.example` : `OK`. `colis.logivia.example` : `error 62 ... hostname mismatch`. Le nouveau nom devra être ajouté au prochain certificat."
+            },
+            {
+              "titre": "Diagnostiquer le certificat du logiciel d'entrepôt",
+              "markdown": "Lisez puis vérifiez `api-entrepot.pem` :\n\n```bash\nopenssl x509 -in api-entrepot.pem -noout -subject -issuer -dates\nopenssl x509 -in api-entrepot.pem -noout -text\nopenssl verify -attime 1796986800 -CAfile racine-logivia.pem api-entrepot.pem\n```\n\nListez tout ce qui empêche les terminaux de s'y connecter.",
+              "resultat": "Trois problèmes : le certificat est **autosigné** (émetteur = sujet, `error 18 ... self-signed certificate`), il a **expiré** dans la nuit du 30 novembre au 1er décembre 2026 (`error 10 ... certificate has expired`), et il ne porte que le nom `wms.logivia.example`, pas `entrepot-api.logivia.example`."
+            },
+            {
+              "titre": "Proposer la correction",
+              "markdown": "Rédigez en quelques lignes ce que vous demandez au prestataire, et ce que vous changez chez Logivia pour que cela ne se reproduise pas.",
+              "resultat": "Un nouveau certificat signé par l'autorité interne, avec les bons noms ; une entrée dans l'inventaire avec un propriétaire ; une supervision de l'expiration ; et un refus écrit de désactiver la vérification sur les terminaux."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai lu les noms alternatifs, l'émetteur, les dates et la clé du certificat du portail"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai obtenu l'erreur de chaîne incomplète, puis OK en fournissant l'intermédiaire"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai constaté que colis.logivia.example n'est pas couvert par le certificat du portail"
+            },
+            {
+              "id": "v4",
+              "texte": "J'ai trouvé les trois problèmes du certificat du logiciel d'entrepôt"
+            },
+            {
+              "id": "v5",
+              "texte": "Ma correction ne passe pas par la désactivation de la vérification"
+            }
+          ],
+          "solution": {
+            "titre": "Le diagnostic et la correction",
+            "markdown": "**Pourquoi les terminaux refusent la connexion** : le prestataire avait installé, il y a un an, un certificat **autosigné** que les terminaux n'acceptaient que parce qu'il avait été ajouté un par un à leur magasin de confiance. Il a expiré dans la nuit du 30 novembre ; et il n'a jamais porté le nom `entrepot-api.logivia.example` : le prestataire l'avait contourné en désactivant la vérification du nom sur les terminaux.\n\n**Ce qu'on demande au prestataire** :\n\n1. générer une nouvelle clé et une demande de certificat (CSR) pour `entrepot-api.logivia.example` et `wms.logivia.example` ;\n2. faire signer la demande par l'intermédiaire de l'autorité interne de Logivia, pour une durée courte (90 jours, renouvelés automatiquement si l'outil le permet) ;\n3. installer le certificat **avec l'intermédiaire** ;\n4. retirer de chaque terminal l'ancien certificat autosigné, et **réactiver la vérification du nom**.\n\n**Ce que Logivia change** :\n\n- tous les certificats, internes compris, entrent dans l'**inventaire**, avec un propriétaire ;\n- une **supervision** se connecte chaque jour aux services, vérifie la date d'expiration et alerte à trente jours, puis à sept ;\n- le contrat du prestataire impose des certificats de l'autorité interne, et interdit de désactiver la vérification.\n\n**Pour le portail** : le nouveau nom `colis.logivia.example` doit figurer dans le prochain certificat, avant d'être annoncé aux clients.\n\n**Pour aller plus loin** : `openssl x509 -in portail.pem -noout -fingerprint -sha256` affiche l'empreinte du certificat ; c'est elle que l'on compare quand on veut s'assurer qu'un certificat reçu est bien celui attendu."
+          },
+          "nettoyage": "Supprimez le dossier de travail : les certificats sont fictifs, et ne contiennent aucune clé privée.",
+          "references": [
+            "rfc5280"
+          ]
+        },
+        {
+          "id": "fiches-c3",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Certificat",
+              "verso": "Une clé publique liée à des noms, signée par une autorité ; la clé privée reste sur le serveur."
+            },
+            {
+              "recto": "SAN",
+              "verso": "Les noms pour lesquels le certificat est valable ; c'est ce que vérifient les navigateurs."
+            },
+            {
+              "recto": "Chaîne de certification",
+              "verso": "Racine (magasin de confiance), intermédiaire (envoyé par le serveur), certificat du serveur."
+            },
+            {
+              "recto": "Ce que vérifie le client",
+              "verso": "Signatures, dates, nom, et révocation quand il le peut."
+            },
+            {
+              "recto": "Certificat autosigné",
+              "verso": "Émetteur = sujet : seuls ceux qui l'ont ajouté un par un lui font confiance."
+            },
+            {
+              "recto": "ACME",
+              "verso": "Protocole qui obtient et renouvelle les certificats automatiquement."
+            },
+            {
+              "recto": "Inventaire des certificats",
+              "verso": "Noms, emplacement, émetteur, expiration, propriétaire, mode de renouvellement."
+            },
+            {
+              "recto": "Autorité interne",
+              "verso": "Racine hors ligne, au coffre : qui a sa clé peut usurper n'importe quel serveur interne."
+            },
+            {
+              "recto": "Transparence des certificats",
+              "verso": "Journaux publics de tous les certificats émis ; à surveiller pour son domaine."
+            }
+          ]
+        },
+        {
+          "id": "quiz-c3",
+          "type": "quiz",
+          "titre": "Quiz du module 3",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Quel champ du certificat le navigateur utilise-t-il pour vérifier le nom du site ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les noms alternatifs (SAN)"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le nom commun (CN) du sujet seulement"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'émetteur"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le numéro de série"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les navigateurs ne regardent plus le CN pour vérifier le nom."
+            },
+            {
+              "id": "q2",
+              "type": "vrai_faux",
+              "enonce": "La clé privée du serveur est contenue dans son certificat.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Le certificat contient la clé publique ; la clé privée reste sur le serveur."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "openssl verify renvoie « unable to get local issuer certificate » sur le certificat du portail. Cause la plus probable ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'intermédiaire n'a pas été fourni"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le certificat a expiré"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le nom ne correspond pas"
+                },
+                {
+                  "id": "d",
+                  "texte": "La clé est trop courte"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans l'intermédiaire, on ne peut pas remonter jusqu'à la racine."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Pourquoi les durées de validité des certificats publics raccourcissent-elles ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour limiter les dégâts d'une clé volée ou d'une erreur, ce qui impose d'automatiser"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour que les autorités vendent plus de certificats"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que les clés s'usent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour ralentir les attaquants"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Avec 200 jours aujourd'hui et 47 jours en 2029, le renouvellement à la main devient intenable."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Que fait le protocole ACME ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Il obtient et renouvelle automatiquement les certificats"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il chiffre les sauvegardes"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il remplace TLS"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il révoque tous les certificats expirés"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le serveur prouve qu'il contrôle le nom, puis obtient et installe le certificat sans intervention."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Un certificat interne expire et bloque un service. Le prestataire propose de désactiver la vérification. Que répondre ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Non : renouveler le certificat avec les bons noms, et l'inscrire à l'inventaire avec une supervision"
+                },
+                {
+                  "id": "b",
+                  "texte": "Oui, en attendant"
+                },
+                {
+                  "id": "c",
+                  "texte": "Oui, si le réseau est interne"
+                },
+                {
+                  "id": "d",
+                  "texte": "Oui, si on change les mots de passe"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une vérification désactivée « en attendant » le reste souvent des années."
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "Que faut-il tenir dans l'inventaire des certificats ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La date d'expiration"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le propriétaire"
+                },
+                {
+                  "id": "c",
+                  "texte": "Où il est installé"
+                },
+                {
+                  "id": "d",
+                  "texte": "La clé privée"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "La clé privée ne se recopie nulle part ailleurs que là où elle sert."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Pourquoi protéger la clé de la racine d'une autorité interne comme un bien très sensible ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Qui la détient peut émettre un certificat pour n'importe quel serveur interne"
+                },
+                {
+                  "id": "b",
+                  "texte": "Parce qu'elle coûte cher"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce qu'elle expire vite"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas nécessaire"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On la garde hors ligne, au coffre, et l'émission se fait par des intermédiaires."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "À quoi sert la transparence des certificats ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À repérer les certificats émis pour son domaine, dont ceux qu'on n'a pas demandés"
+                },
+                {
+                  "id": "b",
+                  "texte": "À chiffrer les certificats"
+                },
+                {
+                  "id": "c",
+                  "texte": "À cacher les noms internes"
+                },
+                {
+                  "id": "d",
+                  "texte": "À accélérer la vérification"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Tous les certificats publics sont inscrits dans des journaux publics consultables."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Un certificat de validation de domaine (DV) prouve que…",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Celui qui sert le site contrôle le nom de domaine"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le site est honnête"
+                },
+                {
+                  "id": "c",
+                  "texte": "L'entreprise existe et a été auditée"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le site ne contient pas de logiciel malveillant"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un site d'hameçonnage peut avoir un certificat valide pour son propre nom."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c4-gerer-les-secrets",
+      "titre": "Gérer les secrets",
+      "resume": "Mots de passe de base, clés d'API, jetons, clés privées : où ils fuient (code et historique, images, journaux, tickets) et pourquoi c'est grave. Les ranger dans un coffre, les distribuer au démarrage, en avoir moins et les faire tourner, s'en passer avec les identités de charge de travail. Détecter avant le commit, et réagir dans le bon ordre à une fuite. TP : chasser les secrets dans un dépôt.",
+      "objectifs": [
+        "Repérer où les secrets fuient dans un projet",
+        "Organiser le stockage, la distribution et la rotation des secrets",
+        "Mettre en place une détection des secrets avant et après le commit",
+        "Réagir à la fuite d'un secret dans le bon ordre"
+      ],
+      "dureeEstimeeMinutes": 57,
+      "activites": [
+        {
+          "id": "ou-fuient-les-secrets",
+          "type": "lecon",
+          "titre": "Où fuient les secrets",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Un **secret**, c'est tout ce qui donne un accès sans autre vérification : mot de passe d'une base de données, clé d'API d'un partenaire, jeton d'un service en ligne, clé privée d'un certificat, clé qui signe les jetons de session. Une application comme le portail de Logivia en utilise une dizaine. Celui qui en lit un **devient** l'application aux yeux du service concerné.\n\n### Les endroits où on les retrouve\n\n| Endroit | Comment ils y arrivent |\n|---|---|\n| **Le code et son historique** | Un mot de passe « temporaire » dans un fichier de configuration, un fichier `.env` ajouté par erreur. Le supprimer dans un commit suivant ne l'efface pas de l'historique |\n| **Les images de conteneurs** | Un fichier copié à la construction, une variable passée en argument : chaque couche de l'image le garde |\n| **Les journaux de l'intégration continue** | Un script qui affiche ses variables, une commande en mode trace (`set -x`) |\n| **Les tickets, la messagerie, les captures d'écran** | « Voici le mot de passe pour tester », une capture du terminal jointe à un ticket |\n| **Les postes** | Un fichier « mots de passe.xlsx », un historique de commandes (`history`) |\n\n### Pourquoi c'est grave, et rapide\n\nDes robots parcourent **en continu** les dépôts publics, les paquets publiés et les images partagées, à la recherche de clés : une clé publiée par erreur est souvent essayée **en quelques minutes**. Un dépôt privé n'est pas un coffre non plus : tous les développeurs, prestataires, outils et sauvegardes qui y ont accès ont aussi accès aux secrets, et un dépôt privé peut devenir public, être cloné sur un poste volé, ou être copié par un outil compromis.\n\nEt un secret ne se « supprime » pas : il a été copié dans chaque clone, dans les copies de sauvegarde, parfois dans un cache. La seule façon de le neutraliser, c'est de le **révoquer** ou de le **changer**, là où il est accepté."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Le fichier .env et le fichier .env.example",
+              "markdown": "La convention répandue : un fichier `.env` contient les vraies valeurs sur le poste du développeur ou le serveur, et ne doit **jamais** être versionné (il figure dans `.gitignore`). Un fichier `.env.example`, lui, est versionné : il liste les variables attendues, **sans valeur**, pour documenter."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un secret donne un accès sans autre vérification : qui le lit devient l'application.\n- Ils fuient par le code et son historique, les images, les journaux d'intégration continue, les tickets, les postes.\n- Une clé publiée est essayée en quelques minutes ; un dépôt privé n'est pas un coffre.\n- Un secret qui a fui se révoque ou se change ; le supprimer du code ne suffit pas."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-secrets"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ranger-et-faire-tourner",
+          "type": "lecon",
+          "titre": "Ranger, distribuer et faire tourner les secrets",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Un coffre, et rien ailleurs\n\nLes secrets vivent dans un **[[coffre à secrets]]** : un service dédié (HashiCorp Vault, OpenBao, le gestionnaire de secrets de chaque fournisseur de cloud) qui les chiffre, contrôle **qui** peut lire **quoi**, et **trace** chaque lecture. L'application les reçoit **au démarrage** ou à la demande, sous forme de variable d'environnement ou de fichier monté, jamais dans son code ni dans son image.\n\n**Schéma : le secret ne passe ni par le dépôt, ni par l'image.**\n\n```text\n\n DÉPÔT GIT\n code, sans aucun secret\n      │ construction\n      ▼\n IMAGE\n code, sans aucun secret\n      │ démarrage\n      ▼\n APPLICATION ◄── COFFRE\n en marche       secrets,\n                 droits,\n                 traces\n```\n\nDans Kubernetes, un objet *Secret* n'est qu'**encodé** en Base64, pas chiffré : il faut activer le chiffrement de la base du cluster, limiter qui peut lire les *Secrets*, et de préférence les alimenter depuis un coffre (la formation « Sécurité du cloud et des conteneurs » y revient).\n\n### Des secrets moins nombreux, et qui changent\n\n- **Un secret par usage** : le portail et l'outil de reporting n'utilisent pas le même compte de base de données. Une fuite n'ouvre alors qu'une porte, et on sait laquelle.\n- **Des droits minimaux** pour chaque secret : une clé d'API en lecture seule si l'application ne fait que lire.\n- **La [[rotation]]** : changer régulièrement chaque secret, de façon **automatique**. Un secret qui n'a jamais changé en cinq ans est probablement connu d'anciens salariés et de prestataires partis.\n- **Les secrets dynamiques** : le coffre fabrique, pour chaque instance de l'application, un compte de base de données qui expire au bout de quelques heures. Il n'y a plus de mot de passe durable à voler.\n- **Pas de secret du tout** quand c'est possible : une **identité de charge de travail** permet à une application ou à un pipeline d'intégration continue de prouver qui il est auprès d'un service en ligne (par un jeton OpenID Connect signé par la plateforme), sans clé stockée nulle part.\n\n### Détecter avant et après\n\n- **Avant** : un outil de détection (gitleaks, par exemple) dans un crochet de pré-validation sur le poste, et dans l'intégration continue, qui refuse un commit contenant un secret.\n- **Sur la plateforme** : l'analyse des secrets des forges (GitHub, GitLab) signale les clés reconnues, et peut bloquer leur envoi.\n- **Dans les journaux** : l'intégration continue **masque** les secrets qu'elle connaît ; on évite quand même de les afficher.\n\n### Quand un secret a fui\n\nL'ordre compte : d'abord **révoquer ou changer** le secret (c'est ce qui coupe l'accès), puis **chercher** s'il a servi (journaux du service concerné), ensuite **nettoyer** (retirer du code, de l'historique si besoin, de l'image), et enfin **corriger la cause** (le fichier qui n'était pas ignoré, le script qui affichait ses variables)."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Julien et Léa déplacent les secrets du portail dans un coffre : le mot de passe de la base devient un compte dynamique valable huit heures, la clé du partenaire transporteur passe en lecture seule et tourne tous les trois mois, et le pipeline de déploiement se connecte à l'hébergeur par une identité de charge de travail, sans clé."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un coffre, des droits, des traces ; l'application reçoit ses secrets au démarrage.\n- Un secret par usage, des droits minimaux, une rotation automatique, des secrets dynamiques, ou pas de secret du tout.\n- Détecter avant le commit, sur la forge, et masquer dans les journaux.\n- Fuite : révoquer, chercher l'usage, nettoyer, corriger la cause."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-secrets",
+                "gitleaks"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reagir-a-une-fuite",
+          "type": "ordre",
+          "titre": "Un secret a fui : dans quel ordre ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "La clé d'API du partenaire transporteur a été publiée dans un dépôt public pendant deux heures. Remettez les actions dans l'ordre.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Révoquer la clé chez le partenaire et en créer une nouvelle"
+            },
+            {
+              "id": "e2",
+              "texte": "Mettre la nouvelle clé dans le coffre et redémarrer l'application"
+            },
+            {
+              "id": "e3",
+              "texte": "Chercher dans les journaux du partenaire si l'ancienne clé a servi, et depuis où"
+            },
+            {
+              "id": "e4",
+              "texte": "Retirer la clé du code et de l'historique du dépôt"
+            },
+            {
+              "id": "e5",
+              "texte": "Corriger la cause : ignorer le fichier, ajouter la détection des secrets avant chaque commit"
+            }
+          ],
+          "explication": "Révoquer d'abord : tant que la clé est valide, tout le reste est secondaire. Puis rétablir le service, mesurer les dégâts, nettoyer et corriger la cause."
+        },
+        {
+          "id": "tp-chasser-les-secrets",
+          "type": "pratique",
+          "titre": "TP : chasser les secrets dans un dépôt",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **repérer les secrets** dans un dépôt de code, son historique et les journaux de l'intégration continue, **évaluer** chaque fuite, et écrire un **plan de remédiation** dans le bon ordre : révoquer, vérifier l'usage, nettoyer, corriger la cause.",
+          "environnement": "- Un éditeur de texte. Facultatif : `grep` (ou `Select-String` sous PowerShell) pour chercher dans les fichiers.\n- Un extrait du dépôt du portail : `depot/config/application.yml`, `depot/.env`, `depot/.gitignore`.\n- `historique-git.txt` : un extrait de l'historique d'un autre fichier de configuration.\n- `journal-ci.txt` : le journal d'un déploiement.\n- Contexte : le dépôt est privé, mais une trentaine de personnes y ont accès, dont deux prestataires. Toutes les valeurs sont **fictives** et ne donnent accès à rien.",
+          "fichiers": [
+            {
+              "nom": "depot/config/application.yml",
+              "langage": "yaml",
+              "description": "La configuration du portail.",
+              "contenu": "# config/application.yml - portail de suivi des colis (Logivia, fictif)\nserver:\n  port: 8080\n\ndatasource:\n  url: postgres://portail:Colis2025!Macon@db.logivia.example:5432/suivi\n  pool: 10\n\npartenaires:\n  rapidex:\n    url: https://api.rapidex.example/v2\n    cle: RPX-LIVE-9f2c7a41d0b84e6f\n\nmail:\n  hote: smtp.logivia.example\n  utilisateur: portail@logivia.example\n  mot_de_passe: ${SMTP_PASSWORD}\n"
+            },
+            {
+              "nom": "depot/.env",
+              "langage": "texte",
+              "description": "Un fichier de valeurs locales, présent dans le dépôt.",
+              "contenu": "# .env - valeurs locales\nSMTP_PASSWORD=Smtp#Logivia24\nSESSION_SECRET=logivia\n"
+            },
+            {
+              "nom": "depot/.gitignore",
+              "langage": "texte",
+              "description": "Les fichiers que Git doit ignorer.",
+              "contenu": "node_modules/\ndist/\n*.log\n"
+            },
+            {
+              "nom": "historique-git.txt",
+              "langage": "texte",
+              "description": "Un extrait de l'historique du dépôt.",
+              "contenu": "$ git log -p --follow config/cartes.yml   (extrait)\n\ncommit 8c41f02  (12 mars 2026)  Lea Fontaine\n    Retire la cle de l'API de cartographie du fichier\n\n-cartes:\n-  cle: mk_7Q2vX9pL3sT8wR1z\n+cartes:\n+  cle: ${MAPS_KEY}\n\ncommit 3b9e7d1  (2 fevrier 2026)  Lea Fontaine\n    Ajoute l'affichage de la carte de livraison\n\n+cartes:\n+  cle: mk_7Q2vX9pL3sT8wR1z\n"
+            },
+            {
+              "nom": "journal-ci.txt",
+              "langage": "texte",
+              "description": "Le journal d'un déploiement.",
+              "contenu": "Journal du pipeline \"deployer-portail\", execution 412 (5 decembre 2026)\n\n[etape 3/5] Preparation\n+ echo \"Deploiement avec le jeton $DEPLOY_TOKEN\"\nDeploiement avec le jeton dpl-3e9a1c77b2f04d58\n+ ./deploy.sh --env production\n[etape 4/5] Deploiement\nImage poussee : registre.logivia.example/portail:2026.12.05\n[etape 5/5] Termine\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Chercher les secrets",
+              "markdown": "Lisez chaque fichier, ou cherchez les mots qui trahissent un secret :\n\n```bash\ngrep -rniE \"pass|secret|cle|token|key\" depot historique-git.txt journal-ci.txt\n```\n\n(PowerShell : `Get-ChildItem -Recurse -File | Select-String -Pattern 'pass','secret','cle','token','key'`.)\n\nNotez chaque secret, le fichier où il se trouve et le service qu'il ouvre.",
+              "resultat": "Six secrets : le mot de passe de la base dans l'URL de connexion, la clé du partenaire Rapidex, le mot de passe SMTP et le secret de session dans `.env`, la clé de cartographie dans l'historique, le jeton de déploiement dans le journal. La recherche par mots-clés ne trouve ni le mot de passe caché dans l'URL (`portail:Colis2025!Macon@`), ni la valeur du jeton affichée par `echo` : il faut lire, ou utiliser un outil qui reconnaît les formats de secrets, comme gitleaks."
+            },
+            {
+              "titre": "Comprendre pourquoi ils sont là",
+              "markdown": "Pour chaque secret, trouvez la cause : pourquoi `.env` est-il dans le dépôt ? La clé de cartographie a-t-elle vraiment disparu ? Pourquoi le jeton apparaît-il en clair ?",
+              "resultat": "`.env` n'est pas dans `.gitignore`. La clé de cartographie a été retirée du fichier en mars, mais reste dans l'historique depuis février. Le script de déploiement affiche le jeton avec `echo`, et le mode trace (`+`) répète la commande."
+            },
+            {
+              "titre": "Évaluer chaque fuite",
+              "markdown": "Pour chacun, notez : qui a pu le lire, ce qu'il permet, et s'il est **faible** en plus d'être exposé.",
+              "resultat": "Tous ont pu être lus par la trentaine de personnes du dépôt, et le jeton par tous ceux qui lisent les journaux du pipeline. Le secret de session `logivia` est en plus **devinable** : il permettrait de fabriquer des cookies de session valides pour n'importe quel compte."
+            },
+            {
+              "titre": "Écrire le plan de remédiation",
+              "markdown": "Pour chaque secret, écrivez les actions dans l'ordre, puis les corrections qui empêchent la répétition.",
+              "resultat": "Un tableau d'une ligne par secret, qui commence toujours par « révoquer ou changer », et une liste de corrections de fond."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai trouvé les six secrets, dont celui de l'historique et celui du journal"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai repéré que .env n'est pas ignoré par Git"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai repéré que le secret de session est en plus devinable"
+            },
+            {
+              "id": "v4",
+              "texte": "Mon plan commence, pour chaque secret, par le révoquer ou le changer"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai prévu au moins deux corrections de fond (ignorer .env, détection avant commit, coffre, script sans echo)"
+            }
+          ],
+          "solution": {
+            "titre": "Le plan de remédiation",
+            "markdown": "| Secret | Où | D'abord | Ensuite |\n|---|---|---|---|\n| Mot de passe de la base | `application.yml` | Changer le mot de passe du compte `portail` | Vérifier les connexions à la base depuis des adresses inhabituelles ; passer à un compte dynamique fourni par le coffre |\n| Clé Rapidex | `application.yml` | Révoquer la clé chez le partenaire, en créer une nouvelle en lecture seule si possible | Demander au partenaire les appels faits avec l'ancienne clé |\n| Mot de passe SMTP | `.env` | Le changer | Vérifier qu'aucun envoi suspect n'est parti du compte `portail@` (hameçonnage depuis une adresse de confiance) |\n| Secret de session | `.env` | Le remplacer par 32 octets aléatoires (`openssl rand -base64 32`) | Toutes les sessions en cours tombent : c'est voulu, car n'importe qui pouvait en fabriquer |\n| Clé de cartographie | Historique | La révoquer chez le fournisseur | Retirer du code ne suffisait pas : l'historique la garde depuis février |\n| Jeton de déploiement | Journal du pipeline | Le révoquer et en créer un nouveau | Supprimer les journaux qui le contiennent ; vérifier les déploiements faits avec lui |\n\n**Corrections de fond** :\n\n- ajouter `.env` à `.gitignore`, retirer le fichier du dépôt (`git rm --cached depot/.env`), et versionner un `.env.example` sans valeurs ;\n- ranger tous les secrets dans le **coffre**, et ne garder dans `application.yml` que des références (`${DB_PASSWORD}`) ;\n- ajouter **gitleaks** en crochet de pré-validation et dans l'intégration continue ; activer l'analyse des secrets de la forge ;\n- supprimer le `echo` du script et ne jamais lancer le mode trace sur une étape qui manipule des secrets ; mieux, déployer avec une **identité de charge de travail**, sans jeton.\n\n**Faut-il réécrire l'historique ?** Une fois les secrets révoqués, ce n'est plus urgent : les valeurs ne donnent plus accès à rien. On peut le faire (`git filter-repo`) pour que les outils de détection cessent de les signaler, en prévenant tous ceux qui ont un clone. Le faire **sans** révoquer ne protège rien."
+          },
+          "nettoyage": "Rien à remettre en état : les fichiers et les valeurs sont fictifs. Si vous avez copié les fichiers dans un dépôt Git pour vous entraîner, supprimez-le.",
+          "references": [
+            "owasp-secrets",
+            "gitleaks"
+          ]
+        },
+        {
+          "id": "fiches-c4",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Un secret",
+              "verso": "Tout ce qui donne un accès sans autre vérification : mot de passe, clé d'API, jeton, clé privée."
+            },
+            {
+              "recto": "Où ils fuient",
+              "verso": "Code et historique, images de conteneurs, journaux d'intégration continue, tickets, postes."
+            },
+            {
+              "recto": ".env et .env.example",
+              "verso": ".env : vraies valeurs, jamais versionné. .env.example : la liste des variables, sans valeurs."
+            },
+            {
+              "recto": "Coffre à secrets",
+              "verso": "Chiffre les secrets, contrôle qui lit quoi, trace chaque lecture."
+            },
+            {
+              "recto": "Rotation",
+              "verso": "Changer régulièrement chaque secret, de façon automatique."
+            },
+            {
+              "recto": "Secret dynamique",
+              "verso": "Fabriqué à la demande par le coffre, il expire au bout de quelques heures."
+            },
+            {
+              "recto": "Identité de charge de travail",
+              "verso": "Un jeton signé par la plateforme remplace la clé stockée."
+            },
+            {
+              "recto": "Un secret a fui",
+              "verso": "Révoquer, chercher l'usage, nettoyer, corriger la cause."
+            }
+          ]
+        },
+        {
+          "id": "quiz-c4",
+          "type": "quiz",
+          "titre": "Quiz du module 4",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Un mot de passe a été commité par erreur, puis supprimé dans le commit suivant. Est-il encore exposé ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Oui : il reste dans l'historique et dans chaque clone"
+                },
+                {
+                  "id": "b",
+                  "texte": "Non, il a été supprimé"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seulement si le dépôt est public"
+                },
+                {
+                  "id": "d",
+                  "texte": "Seulement pendant 24 heures"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il faut le changer ; le supprimer du code ne suffit pas."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Que faire en premier quand une clé d'API a fui ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La révoquer ou la changer chez le service concerné"
+                },
+                {
+                  "id": "b",
+                  "texte": "Réécrire l'historique du dépôt"
+                },
+                {
+                  "id": "c",
+                  "texte": "Prévenir tous les salariés"
+                },
+                {
+                  "id": "d",
+                  "texte": "Attendre de savoir si elle a servi"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Tant que la clé est valide, l'accès reste ouvert."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Un dépôt privé est un endroit sûr pour ranger les mots de passe de production.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Tous ceux qui y ont accès, leurs postes et leurs outils ont alors accès aux secrets."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Dans Kubernetes, un objet Secret est…",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Seulement encodé en Base64 : il faut chiffrer la base du cluster et limiter qui le lit"
+                },
+                {
+                  "id": "b",
+                  "texte": "Chiffré par défaut avec AES"
+                },
+                {
+                  "id": "c",
+                  "texte": "Stocké dans un coffre externe"
+                },
+                {
+                  "id": "d",
+                  "texte": "Invisible pour les administrateurs"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Encoder n'est pas chiffrer."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qu'un secret dynamique ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un identifiant fabriqué à la demande par le coffre, qui expire rapidement"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un mot de passe qui change de couleur"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un secret partagé entre plusieurs applications"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un secret écrit dans une variable"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il n'y a plus de mot de passe durable à voler."
+            },
+            {
+              "id": "q6",
+              "type": "choix_multiple",
+              "enonce": "Quelles pratiques réduisent le risque des secrets ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un secret par usage, avec des droits minimaux"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une rotation automatique"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une détection des secrets avant chaque commit"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un même mot de passe pour tous les environnements, plus simple à retenir"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Un secret partagé partout transforme chaque fuite en fuite générale."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Un script de déploiement affiche son jeton avec echo. Quel risque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le jeton est lisible par tous ceux qui lisent les journaux du pipeline"
+                },
+                {
+                  "id": "b",
+                  "texte": "Aucun, le journal est interne"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le déploiement est plus lent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le jeton expire plus vite"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Les journaux sont lus, copiés, conservés : un secret n'y a pas sa place."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Comment un pipeline peut-il se connecter à un service en ligne sans clé stockée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Avec une identité de charge de travail : un jeton OpenID Connect signé par la plateforme"
+                },
+                {
+                  "id": "b",
+                  "texte": "En mettant la clé dans le code"
+                },
+                {
+                  "id": "c",
+                  "texte": "Avec le mot de passe d'un administrateur"
+                },
+                {
+                  "id": "d",
+                  "texte": "C'est impossible"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le service fait confiance à la plateforme, qui atteste l'identité du pipeline."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Réécrire l'historique d'un dépôt suffit à neutraliser un secret qui y a été publié.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Le secret a pu être copié avant ; seule la révocation le neutralise."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "À quoi sert le fichier .env.example ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À documenter les variables attendues, sans leurs valeurs"
+                },
+                {
+                  "id": "b",
+                  "texte": "À stocker les secrets de production"
+                },
+                {
+                  "id": "c",
+                  "texte": "À remplacer le coffre"
+                },
+                {
+                  "id": "d",
+                  "texte": "À rien, il faut le supprimer"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il est versionné ; le .env avec les vraies valeurs ne l'est jamais."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "c5-proteger-les-donnees",
+      "titre": "Protéger les données stockées",
+      "resume": "Stocker les mots de passe des utilisateurs (Argon2id, sel, poivre, réhachage). Chiffrer les données au repos au bon niveau (disque, base, application), le chiffrement par enveloppe avec un KMS ou un HSM, et ne jamais perdre ses clés. Les erreurs de cryptographie les plus fréquentes dans le code. Une revue de code à mener, puis la suite du cursus.",
+      "objectifs": [
+        "Choisir et paramétrer une fonction de stockage des mots de passe",
+        "Choisir le niveau de chiffrement au repos adapté à une menace",
+        "Expliquer le chiffrement par enveloppe et organiser la sauvegarde des clés",
+        "Repérer les erreurs de cryptographie courantes lors d'une revue de code"
+      ],
+      "dureeEstimeeMinutes": 45,
+      "activites": [
+        {
+          "id": "stocker-les-mots-de-passe",
+          "type": "lecon",
+          "titre": "Stocker les mots de passe des utilisateurs",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Le portail ouvrira bientôt des comptes aux destinataires. Léa doit stocker leurs mots de passe. La règle de base : l'application **ne doit pas pouvoir les retrouver**. Elle doit seulement pouvoir **vérifier** qu'un mot de passe saisi est le bon.\n\n### Ce qu'il ne faut pas faire\n\n| Méthode | Pourquoi c'est insuffisant |\n|---|---|\n| En clair | Une fuite de la base livre tous les mots de passe, réutilisés ailleurs par beaucoup d'utilisateurs |\n| Chiffrés | La clé est sur le serveur : qui vole la base vole souvent la clé |\n| Hachés avec MD5, SHA-1 ou même SHA-256 | Ces fonctions sont **rapides** : une carte graphique en essaie des milliards par seconde. Les mots de passe courants tombent en quelques minutes |\n| Hachés sans sel | Deux utilisateurs avec le même mot de passe ont la même empreinte, et des tables précalculées suffisent |\n\n### Ce qu'il faut faire\n\nOn utilise une fonction de hachage **conçue pour les mots de passe** : volontairement **lente**, et pour les meilleures **gourmande en mémoire**, ce qui rend les essais en masse coûteux, même avec des cartes graphiques.\n\n- **Argon2id** : le premier choix pour un nouveau projet. L'OWASP propose par exemple 19 Mio de mémoire, 2 itérations et 1 fil d'exécution au minimum.\n- **scrypt** ou **bcrypt** (coût 10 au moins ; bcrypt ne prend en compte que les 72 premiers octets du mot de passe).\n- **PBKDF2** avec SHA-256 et un grand nombre d'itérations (600 000 selon l'OWASP en 2023), quand une conformité l'impose.\n\nCes fonctions ajoutent automatiquement un **[[sel]]** : une valeur aléatoire, différente pour chaque compte, stockée avec l'empreinte. Deux mots de passe identiques donnent alors deux empreintes différentes, et les tables précalculées ne servent plus à rien. Le résultat stocké ressemble à ceci, paramètres et sel compris :\n\n```text\n\n$argon2id$v=19$m=19456,t=2,\np=1$<sel>$<empreinte>\n```\n\nLes paramètres font partie de l'empreinte : quand on les augmente, on **réhache** chaque mot de passe à la prochaine connexion réussie de l'utilisateur, au moment où on le connaît.\n\n### Quelques compléments\n\n- Un **poivre** (*pepper*) : un secret commun ajouté à tous les mots de passe avant le hachage, rangé **hors de la base** (dans le coffre). Une base volée seule ne suffit plus à attaquer les empreintes.\n- La **comparaison** se fait avec la fonction de vérification de la bibliothèque, qui compare en temps constant.\n- Le hachage ne protège pas un mot de passe trop courant : on refuse les mots de passe connus pour avoir fuité, et on propose la double authentification (formation « Identités et accès »). Mieux encore : se passer de mot de passe avec les clés d'accès, ou déléguer la connexion à un fournisseur d'identité."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- On ne stocke ni en clair, ni chiffré, ni avec un hachage rapide.\n- Argon2id d'abord ; sinon scrypt, bcrypt ou PBKDF2 bien paramétré.\n- Un sel aléatoire par compte, ajouté par la fonction ; un poivre hors de la base en plus.\n- Réhacher à la connexion quand on renforce les paramètres."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-mots-de-passe",
+                "cnil-mots-de-passe"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "chiffrer-au-repos",
+          "type": "lecon",
+          "titre": "Chiffrer les données au repos, et garder les clés",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Trois niveaux de chiffrement au repos\n\n| Niveau | Contre quoi il protège | Contre quoi il ne protège pas |\n|---|---|---|\n| **Disque ou volume** (BitLocker, LUKS, chiffrement des disques chez l'hébergeur) | Le vol du portable ou du disque, un disque mis au rebut | Un attaquant connecté à la machine en marche, l'application compromise |\n| **Base de données** (chiffrement transparent des fichiers de la base) | La copie des fichiers ou des sauvegardes de la base | Quiconque peut interroger la base |\n| **Applicatif** (l'application chiffre un champ avant de l'écrire) | Un administrateur de la base, une injection SQL qui lit la table, une sauvegarde volée | L'application elle-même compromise, qui détient la clé |\n\nPlus on chiffre haut, plus on protège contre des attaques variées, et plus c'est coûteux : on ne peut plus chercher ni trier sur un champ chiffré. Le chiffrement applicatif se réserve aux données les plus sensibles : coordonnées bancaires, numéros de pièce d'identité, données de santé.\n\n### Le chiffrement par enveloppe\n\nChiffrer chaque donnée directement avec une clé maîtresse rendrait sa rotation impossible. On utilise deux niveaux :\n\n**Schéma : le chiffrement par enveloppe, qui sépare la clé des données et la clé maîtresse.**\n\n```text\n\n KMS ou HSM\n ┌──────────────────┐\n │ clé maîtresse    │\n │ (ne sort jamais) │\n └────────┬─────────┘\n          │ chiffre\n          ▼\n clé de données ──► chiffre\n (chiffrée, stockée   les\n avec les données)  données\n```\n\nLes données sont chiffrées par une **clé de données**, elle-même chiffrée par une **clé maîtresse** qui reste dans un service dédié : un **KMS** (*key management service*, chez le fournisseur de cloud ou dans le coffre), ou un **HSM**, un boîtier matériel dont la clé ne peut pas sortir. Changer la clé maîtresse revient à rechiffrer les petites clés de données, pas toutes les données. Et chaque utilisation de la clé maîtresse est **tracée**.\n\n### Perdre une clé, c'est perdre les données\n\nLe revers du chiffrement : une clé perdue rend les données **définitivement** illisibles. Il faut donc :\n\n- **sauvegarder** les clés, séparément des données qu'elles protègent : des sauvegardes chiffrées dont la clé est dans la même sauvegarde ne protègent rien, et des sauvegardes dont la clé n'existe que sur le serveur détruit ne servent à rien ;\n- **tester** la restauration, clés comprises ;\n- prévoir un **séquestre** : par exemple, la clé de récupération BitLocker de chaque portable dans l'annuaire, et non sur un post-it.\n\n### Les erreurs fréquentes dans le code\n\n| Erreur | Conséquence | À la place |\n|---|---|---|\n| Réutiliser un **[[nonce]]** avec la même clé en AES-GCM | Les deux messages peuvent être déchiffrés, et les messages falsifiés | Un nonce aléatoire de 96 bits par message, ou une bibliothèque qui le gère |\n| Clé écrite dans le code | Elle est dans le dépôt, l'image et chaque copie | Une clé fournie par le KMS ou le coffre |\n| `Math.random()` pour un jeton | Jeton prévisible | Un générateur cryptographique |\n| Comparer un jeton avec `==` | Le temps de réponse révèle les caractères justes | Une comparaison en temps constant |\n| Désactiver la vérification TLS | Plus d'authentification du serveur | Ajouter l'autorité interne au magasin de confiance |"
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Disque, base, application : chaque niveau protège contre des attaques différentes.\n- Chiffrement par enveloppe : clés de données chiffrées par une clé maîtresse qui ne sort pas du KMS ou du HSM.\n- Une clé perdue, ce sont des données perdues : sauvegarder les clés à part, tester, séquestrer.\n- Nonces jamais réutilisés, aucune clé dans le code, aléa cryptographique, comparaisons en temps constant."
+            },
+            {
+              "type": "approfondir",
+              "titre": "Le guide de la CNIL",
+              "markdown": "Le guide de la sécurité des données personnelles de la CNIL consacre des fiches au chiffrement, au hachage et à la gestion des clés, avec les mesures qu'elle attend d'un responsable de traitement. En cas de violation de données, des données chiffrées avec un algorithme reconnu, dont la clé n'a pas été compromise, peuvent dispenser d'informer les personnes concernées (formation « Gouvernance, risques et conformité »).",
+              "references": [
+                "cnil-securite"
+              ]
+            },
+            {
+              "type": "references",
+              "ids": [
+                "owasp-stockage"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "quel-niveau-de-chiffrement",
+          "type": "association",
+          "titre": "Quel niveau de chiffrement ?",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Associez chaque menace au niveau de chiffrement qui la neutralise.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Le vol d'un portable dans un train",
+              "droite": "Chiffrement du disque"
+            },
+            {
+              "id": "p2",
+              "gauche": "La copie des fichiers de sauvegarde de la base",
+              "droite": "Chiffrement de la base de données"
+            },
+            {
+              "id": "p3",
+              "gauche": "Une injection SQL qui lit la table des coordonnées bancaires",
+              "droite": "Chiffrement applicatif du champ"
+            },
+            {
+              "id": "p4",
+              "gauche": "Une écoute sur le Wi-Fi de l'entrepôt",
+              "droite": "Chiffrement en transit (TLS)"
+            }
+          ],
+          "explication": "Le chiffrement du disque ne protège pas une machine en marche ; seul le chiffrement applicatif résiste à une lecture par la base elle-même."
+        },
+        {
+          "id": "logivia-revue-de-code",
+          "type": "scenario",
+          "titre": "Logivia : la revue de code des comptes destinataires",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Léa vous demande de relire le code qui crée et vérifie les comptes des destinataires sur le portail, avant sa mise en production. Hugo assiste à la revue.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Le mot de passe est enregistré ainsi : sha256(motDePasse). Que dites-vous ?",
+              "choix": [
+                {
+                  "texte": "C'est bien : SHA-256 est un algorithme recommandé",
+                  "points": 0,
+                  "retour": "Recommandé pour une empreinte de fichier, pas pour un mot de passe : il est trop rapide, et il n'y a pas de sel.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Remplacer par Argon2id avec les paramètres de l'OWASP, via une bibliothèque reconnue, qui ajoute un sel par compte",
+                  "points": 2,
+                  "retour": "La fonction est lente et gourmande en mémoire, le sel est automatique, et la vérification se fait en temps constant.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Ajouter un sel fixe, le même pour tous, devant le mot de passe",
+                  "points": 1,
+                  "retour": "Mieux que rien contre les tables précalculées publiques, mais deux comptes avec le même mot de passe ont toujours la même empreinte, et SHA-256 reste trop rapide.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Le lien de réinitialisation du mot de passe contient un jeton calculé ainsi : Math.random().toString(36). Que proposez-vous ?",
+              "choix": [
+                {
+                  "texte": "32 octets d'un générateur cryptographique, à usage unique, valables trente minutes, stockés hachés",
+                  "points": 2,
+                  "retour": "Imprévisible, limité dans le temps, et inutilisable même si la table des jetons fuit.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Rendre le jeton plus long en appelant Math.random() deux fois",
+                  "points": 0,
+                  "retour": "Plus long, mais toujours prévisible : Math.random() n'est pas conçu pour la sécurité.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Utiliser l'adresse e-mail encodée en Base64",
+                  "points": 0,
+                  "retour": "N'importe qui pourrait fabriquer le lien de n'importe quel compte.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Pour appeler l'API du partenaire transporteur en test, une ligne désactive la vérification des certificats : « le certificat de leur environnement de test n'est pas reconnu ». Que faites-vous ?",
+              "choix": [
+                {
+                  "texte": "La garder, mais seulement en test",
+                  "points": 0,
+                  "retour": "Ce genre de ligne finit en production un jour, et même en test elle habitue à ignorer le problème.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "La supprimer, et ajouter l'autorité de test du partenaire au magasin de confiance de l'environnement de test seulement",
+                  "points": 2,
+                  "retour": "La vérification reste active partout ; seule la confiance change, et seulement là où il le faut.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Passer l'appel en HTTP en test, c'est plus simple",
+                  "points": 0,
+                  "retour": "On supprime le problème en supprimant toute protection, et les données de test sont souvent des copies de vraies données.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : mots de passe, jetons et vérification TLS, les trois erreurs sont corrigées."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez « Stocker les mots de passe » et le tableau des erreurs fréquentes."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "et-maintenant",
+          "type": "lecon",
+          "titre": "Et maintenant : la suite du cursus",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vous savez maintenant choisir les bonnes briques cryptographiques sans en inventer, configurer et vérifier TLS, lire et diagnostiquer un certificat, organiser leur renouvellement, ranger et faire tourner les secrets, réagir à une fuite, stocker les mots de passe et chiffrer les données au repos.\n\nDeux formations du cursus s'appuient directement sur celle-ci :\n\n- **Sécurité des applications web** : sessions, jetons, stockage des mots de passe et erreurs de cryptographie font partie des failles les plus courantes ;\n- **Sécurité du cloud et des conteneurs** : secrets dans un cluster, identités de charge de travail, chiffrement chez le fournisseur et gestion des clés.\n\nLogivia continue : le portail passe l'analyse TLS sans alerte, les terminaux de Mâcon ont retrouvé leur certificat, et plus aucun secret ne dort dans le dépôt."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Trois vérifications à faire cette semaine",
+              "markdown": "1. Analyser la configuration TLS d'un service que vous gérez, et la comparer au profil intermédiaire de Mozilla.\n2. Chercher dans un dépôt que vous connaissez un fichier `.env` versionné ou un mot de passe en clair, avec un outil comme gitleaks.\n3. Vérifier qui sera prévenu de l'expiration des certificats de votre application, et quand."
+            }
+          ]
+        },
+        {
+          "id": "fiches-c5",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Stocker un mot de passe",
+              "verso": "Argon2id (sinon scrypt, bcrypt, PBKDF2) : lent, salé, jamais réversible."
+            },
+            {
+              "recto": "Sel",
+              "verso": "Valeur aléatoire par compte, stockée avec l'empreinte ; deux mots de passe identiques donnent deux empreintes différentes."
+            },
+            {
+              "recto": "Poivre",
+              "verso": "Secret commun ajouté avant le hachage, rangé hors de la base."
+            },
+            {
+              "recto": "Chiffrement du disque",
+              "verso": "Protège contre le vol du matériel, pas contre un attaquant sur la machine en marche."
+            },
+            {
+              "recto": "Chiffrement applicatif",
+              "verso": "Résiste à une lecture par la base elle-même ; réservé aux données les plus sensibles."
+            },
+            {
+              "recto": "Chiffrement par enveloppe",
+              "verso": "Clés de données chiffrées par une clé maîtresse qui ne sort pas du KMS ou du HSM."
+            },
+            {
+              "recto": "Clé perdue",
+              "verso": "Données perdues : sauvegarder les clés à part, tester, séquestrer."
+            },
+            {
+              "recto": "Nonce en AES-GCM",
+              "verso": "Jamais deux fois le même avec la même clé."
+            }
+          ]
+        },
+        {
+          "id": "quiz-c5",
+          "type": "quiz",
+          "titre": "Quiz du module 5",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Comment stocker les mots de passe des destinataires du portail ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Avec Argon2id, via une bibliothèque reconnue"
+                },
+                {
+                  "id": "b",
+                  "texte": "Chiffrés avec AES-GCM"
+                },
+                {
+                  "id": "c",
+                  "texte": "Hachés avec SHA-256"
+                },
+                {
+                  "id": "d",
+                  "texte": "En clair, dans une table protégée"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une fonction lente et gourmande en mémoire, avec un sel par compte."
+            },
+            {
+              "id": "q2",
+              "type": "vrai_faux",
+              "enonce": "SHA-256 convient au stockage des mots de passe, puisqu'il n'est pas réversible.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il est trop rapide : on essaie des milliards de mots de passe par seconde."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "À quoi sert le sel ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À ce que deux mots de passe identiques donnent deux empreintes différentes, ce qui rend inutiles les tables précalculées"
+                },
+                {
+                  "id": "b",
+                  "texte": "À chiffrer le mot de passe"
+                },
+                {
+                  "id": "c",
+                  "texte": "À ralentir le serveur"
+                },
+                {
+                  "id": "d",
+                  "texte": "À remplacer la double authentification"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il est aléatoire, propre à chaque compte, et stocké avec l'empreinte."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Le portable d'un commercial, au disque chiffré, est volé éteint. Les données sont-elles protégées ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Oui : le chiffrement du disque protège contre le vol du matériel"
+                },
+                {
+                  "id": "b",
+                  "texte": "Non, le chiffrement du disque ne sert à rien"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seulement si la base est aussi chiffrée"
+                },
+                {
+                  "id": "d",
+                  "texte": "Seulement si le portable est allumé"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est exactement la menace contre laquelle il protège."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Une injection SQL lit la table des coordonnées bancaires. Quel chiffrement aurait protégé ces données ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le chiffrement applicatif du champ"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le chiffrement du disque"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le chiffrement transparent de la base"
+                },
+                {
+                  "id": "d",
+                  "texte": "TLS"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La base déchiffre pour quiconque l'interroge ; seul le chiffrement par l'application résiste."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Quel est l'intérêt du chiffrement par enveloppe ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La clé maîtresse ne sort pas du KMS, et la changer ne demande pas de rechiffrer toutes les données"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il est plus rapide qu'AES"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il remplace les sauvegardes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il évite de gérer des clés"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On rechiffre les petites clés de données, pas les données."
+            },
+            {
+              "id": "q7",
+              "type": "vrai_faux",
+              "enonce": "Des sauvegardes chiffrées dont la clé est stockée dans la même sauvegarde sont protégées.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Qui vole la sauvegarde vole la clé. Les clés se sauvegardent à part."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Que se passe-t-il si on réutilise un nonce avec la même clé en AES-GCM ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les messages peuvent être déchiffrés et falsifiés"
+                },
+                {
+                  "id": "b",
+                  "texte": "Rien, le nonce est public"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le chiffrement devient plus lent"
+                },
+                {
+                  "id": "d",
+                  "texte": "La clé change automatiquement"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "D'où l'intérêt des bibliothèques qui gèrent le nonce pour vous."
+            },
+            {
+              "id": "q9",
+              "type": "choix_multiple",
+              "enonce": "Lesquelles sont des erreurs de cryptographie dans le code ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une clé de chiffrement écrite dans le code source"
+                },
+                {
+                  "id": "b",
+                  "texte": "Math.random() pour un jeton de réinitialisation"
+                },
+                {
+                  "id": "c",
+                  "texte": "La vérification TLS désactivée « pour les tests »"
+                },
+                {
+                  "id": "d",
+                  "texte": "Une clé fournie par le coffre au démarrage"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "La dernière est la bonne pratique."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Comment renforcer les paramètres de hachage des mots de passe déjà stockés ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Réhacher chaque mot de passe à la prochaine connexion réussie de l'utilisateur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Déchiffrer tous les mots de passe et les rehacher"
+                },
+                {
+                  "id": "c",
+                  "texte": "Demander à tous les utilisateurs leur mot de passe par e-mail"
+                },
+                {
+                  "id": "d",
+                  "texte": "C'est impossible"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On ne connaît le mot de passe qu'au moment où l'utilisateur le saisit."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

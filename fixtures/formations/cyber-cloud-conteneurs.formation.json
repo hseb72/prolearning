@@ -1,0 +1,2838 @@
+{
+  "format": "3s-formation",
+  "formatVersion": "1.1",
+  "id": "cyber-cloud-conteneurs",
+  "version": "1.0.0",
+  "langue": "fr",
+  "titre": "Sécurité du cloud et des conteneurs",
+  "sousTitre": "Cursus Cybersécurité, étape 3",
+  "theme": "Cybersécurité",
+  "resume": "Images, droits, réseau et secrets dans un cluster ; responsabilités partagées avec le fournisseur. Cinq modules pour répartir la sécurité avec un fournisseur de cloud et ramener les droits au moindre privilège, construire des images sûres et vérifier leur origine, durcir un cluster Kubernetes (RBAC, pods, normes de sécurité), segmenter son réseau, protéger ses secrets et le surveiller, puis tout décrire en code et préparer la reprise. Trois travaux pratiques : relire les politiques d'accès d'un compte cloud, durcir un Dockerfile, auditer les manifestes d'une application. Le fil rouge : Logivia, le transporteur fictif du cursus, qui migre son portail de suivi des colis vers un cluster Kubernetes géré.",
+  "public": "Équipes d'exploitation, de développement et d'architecture qui déploient sur un cloud public ou sur Kubernetes, et référents sécurité",
+  "prerequis": "Les formations « Durcir les systèmes (Linux, Windows) », « Identités et accès » et « Kubernetes : les fondamentaux » sont conseillées : la formation suppose de savoir ce que sont un pod, un déploiement et un namespace, et de lire un manifeste YAML. Pour les travaux pratiques : un éditeur de texte ; Docker et un cluster de test (kind, minikube) sont facultatifs.",
+  "objectifs": [
+    "Répartir les responsabilités avec un fournisseur de cloud et ramener les droits au moindre privilège",
+    "Remplacer les clés d'accès permanentes par des identités temporaires",
+    "Construire des images de conteneurs sûres et vérifier leur origine jusqu'au cluster",
+    "Durcir un cluster Kubernetes : droits RBAC, pods, normes de sécurité, réseau et secrets",
+    "Surveiller un cluster et réagir à un conteneur détourné",
+    "Tout décrire en code, et organiser une reprise d'activité qui résiste à la perte d'un compte"
+  ],
+  "dureeEstimeeMinutes": 283,
+  "niveau": "intermediaire",
+  "motsCles": [
+    "cybersécurité",
+    "cloud",
+    "responsabilité partagée",
+    "IAM",
+    "conteneurs",
+    "Docker",
+    "images",
+    "Kubernetes",
+    "RBAC",
+    "Pod Security",
+    "NetworkPolicy",
+    "secrets",
+    "GitOps",
+    "infrastructure en code",
+    "SecNumCloud"
+  ],
+  "auteurs": [
+    {
+      "nom": "3S - Pro Learning",
+      "role": "Conception pédagogique"
+    }
+  ],
+  "dateRevision": "2026-12-12",
+  "prochaineRevision": "2027-06-12",
+  "droits": "Formation interne 3S - Pro Learning, rédigée avec ses propres mots à partir des publications officielles (ANSSI, NIST, NSA et CISA, CIS, projet Kubernetes, Cloud Security Alliance) citées en référence. Logivia, ses salariés, ses comptes cloud, son cluster, ses images et les incidents décrits sont fictifs ; les exemples utilisent l'extension réservée `.example` et le numéro de compte d'exemple de la documentation d'AWS. Les noms de protocoles, de produits, de fournisseurs et d'organismes cités appartiennent à leurs détenteurs.",
+  "progression": {
+    "deblocage": "sequentiel",
+    "seuilReussite": 0.75
+  },
+  "references": [
+    {
+      "id": "anssi-secnumcloud",
+      "titre": "SecNumCloud",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/secnumcloud",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "La qualification des offres de cloud et son référentiel d'exigences.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "csa-ccm",
+      "titre": "Cloud Controls Matrix",
+      "source": "Cloud Security Alliance",
+      "url": "https://cloudsecurityalliance.org/research/cloud-controls-matrix",
+      "type": "officiel",
+      "acces": "inscription",
+      "langue": "en",
+      "note": "Mesures de sécurité du cloud et leur répartition entre fournisseur et client.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "cis-benchmarks",
+      "titre": "CIS Benchmarks",
+      "source": "Center for Internet Security",
+      "url": "https://www.cisecurity.org/cis-benchmarks",
+      "type": "officiel",
+      "acces": "inscription",
+      "langue": "en",
+      "note": "Référentiels de configuration des comptes cloud, de Kubernetes et des systèmes.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "anssi-docker",
+      "titre": "Recommandations de sécurité relatives au déploiement de conteneurs Docker",
+      "source": "ANSSI",
+      "url": "https://cyber.gouv.fr/publications/recommandations-de-securite-relatives-au-deploiement-de-conteneurs-docker",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "fr",
+      "note": "Isolation, privilèges, images et configuration des conteneurs.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "nist-800-190",
+      "titre": "SP 800-190 : Application Container Security Guide",
+      "source": "NIST",
+      "url": "https://csrc.nist.gov/pubs/sp/800/190/final",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les risques propres aux conteneurs, de l'image à l'hôte, et leurs parades.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "trivy",
+      "titre": "Trivy",
+      "source": "Aqua Security",
+      "url": "https://trivy.dev/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Outil libre d'analyse des images, des dépendances, des secrets et des fichiers de configuration.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "sigstore",
+      "titre": "Sigstore",
+      "source": "Open Source Security Foundation",
+      "url": "https://www.sigstore.dev/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Signature et vérification des images et des artefacts, dont cosign.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "slsa",
+      "titre": "SLSA : Supply-chain Levels for Software Artifacts",
+      "source": "Open Source Security Foundation",
+      "url": "https://slsa.dev/",
+      "type": "norme",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Niveaux d'exigence pour la provenance et l'intégrité des artefacts logiciels.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "nsa-kubernetes",
+      "titre": "Kubernetes Hardening Guide",
+      "source": "NSA et CISA",
+      "url": "https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Guide de durcissement de Kubernetes : pods, réseau, authentification, journaux.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "k8s-rbac",
+      "titre": "Role Based Access Control Good Practices",
+      "source": "Projet Kubernetes",
+      "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Bonnes pratiques RBAC et droits qui permettent une élévation de privilèges.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "k8s-pss",
+      "titre": "Pod Security Standards",
+      "source": "Projet Kubernetes",
+      "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Les normes privileged, baseline et restricted, contrôle par contrôle.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "k8s-network-policies",
+      "titre": "Network Policies",
+      "source": "Projet Kubernetes",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Le fonctionnement et la syntaxe des NetworkPolicy.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "k8s-secrets",
+      "titre": "Good practices for Kubernetes Secrets",
+      "source": "Projet Kubernetes",
+      "url": "https://kubernetes.io/docs/concepts/security/secrets-good-practices/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Chiffrement, droits et usage des Secrets dans un cluster.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "falco",
+      "titre": "Falco",
+      "source": "Cloud Native Computing Foundation",
+      "url": "https://falco.org/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Outil libre de détection à l'exécution pour les conteneurs et Kubernetes.",
+      "consulteLe": "2026-12-12"
+    },
+    {
+      "id": "kyverno",
+      "titre": "Kyverno",
+      "source": "Cloud Native Computing Foundation",
+      "url": "https://kyverno.io/",
+      "type": "officiel",
+      "acces": "libre",
+      "langue": "en",
+      "note": "Moteur de politiques pour Kubernetes : validation, mutation, vérification des images.",
+      "consulteLe": "2026-12-12"
+    }
+  ],
+  "glossaire": [
+    {
+      "terme": "Compte de service",
+      "definition": "Identité Kubernetes attribuée à un pod pour parler au serveur d'API ; son jeton est monté dans le pod par défaut.",
+      "references": [
+        "k8s-rbac"
+      ]
+    },
+    {
+      "terme": "Conteneur",
+      "definition": "Processus isolé par le noyau (espaces de noms, groupes de contrôle, capacités) ; tous les conteneurs d'une machine partagent le même noyau.",
+      "references": [
+        "nist-800-190"
+      ]
+    },
+    {
+      "terme": "CSPM",
+      "definition": "Cloud Security Posture Management : outil qui compare en continu la configuration des comptes cloud à un référentiel et signale les écarts.",
+      "references": [
+        "cis-benchmarks"
+      ]
+    },
+    {
+      "terme": "Évasion de conteneur",
+      "definition": "Sortie d'un conteneur vers l'hôte, par une faille du noyau ou des réglages trop permissifs (mode privilégié, dossiers de l'hôte montés).",
+      "references": [
+        "anssi-docker"
+      ]
+    },
+    {
+      "terme": "GitOps",
+      "definition": "Méthode où un agent du cluster applique en continu les manifestes décrits dans un dépôt Git, qui devient la seule voie de modification."
+    },
+    {
+      "terme": "IAM",
+      "definition": "Identity and Access Management : le service du fournisseur de cloud qui décide qui peut faire quelle action sur quelle ressource."
+    },
+    {
+      "terme": "Identité de charge de travail",
+      "definition": "Mécanisme par lequel une application (pod, pipeline) obtient des identifiants temporaires auprès d'un service, sans clé stockée."
+    },
+    {
+      "terme": "Infrastructure en code",
+      "definition": "Description des réseaux, comptes, stockages et clusters dans des fichiers versionnés, relus et appliqués par un pipeline."
+    },
+    {
+      "terme": "Modèle de responsabilité partagée",
+      "definition": "Répartition de la sécurité entre le fournisseur de cloud (le cloud lui-même) et le client (ce qu'il y met), qui varie selon le type de service.",
+      "references": [
+        "csa-ccm"
+      ]
+    },
+    {
+      "terme": "NetworkPolicy",
+      "definition": "Objet Kubernetes qui définit les flux réseau acceptés et émis par un groupe de pods.",
+      "references": [
+        "k8s-network-policies"
+      ]
+    },
+    {
+      "terme": "Normes de sécurité des pods",
+      "definition": "Trois niveaux définis par Kubernetes (privileged, baseline, restricted), appliqués par namespace par le contrôleur Pod Security.",
+      "references": [
+        "k8s-pss"
+      ]
+    },
+    {
+      "terme": "RBAC",
+      "definition": "Role-Based Access Control : dans Kubernetes, les rôles et liaisons qui décident des actions permises sur le serveur d'API.",
+      "references": [
+        "k8s-rbac"
+      ]
+    },
+    {
+      "terme": "SBOM",
+      "definition": "Software Bill of Materials : nomenclature des composants d'une image ou d'un logiciel, dans un format standard."
+    },
+    {
+      "terme": "Scanner d'images",
+      "definition": "Outil qui compare les paquets d'une image de conteneur aux bases de vulnérabilités, et repère secrets et mauvaises configurations.",
+      "references": [
+        "trivy"
+      ]
+    },
+    {
+      "terme": "SecNumCloud",
+      "definition": "Qualification de l'ANSSI pour les offres de cloud qui répondent à son référentiel d'exigences le plus élevé.",
+      "references": [
+        "anssi-secnumcloud"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "k1-responsabilite-et-identites",
+      "titre": "Responsabilité partagée et identités dans le cloud",
+      "resume": "Le modèle de responsabilité partagée selon le type de service, ce que change le cloud, le choix d'un fournisseur. Organiser les comptes, protéger le compte racine, des droits au moindre privilège, des rôles et des identifiants temporaires à la place des clés permanentes, et les erreurs de configuration classiques. TP : relire les politiques d'accès d'un compte cloud.",
+      "objectifs": [
+        "Répartir les responsabilités entre fournisseur et client selon le type de service",
+        "Organiser les comptes et protéger le compte racine",
+        "Lire une politique d'accès et la ramener au moindre privilège",
+        "Remplacer les clés d'accès permanentes par des identifiants temporaires"
+      ],
+      "dureeEstimeeMinutes": 59,
+      "activites": [
+        {
+          "id": "la-responsabilite-partagee",
+          "type": "lecon",
+          "titre": "La responsabilité partagée",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Logivia quitte son hébergeur : au printemps, le portail de suivi des colis part chez un **fournisseur de cloud public**, sur un cluster Kubernetes **géré** par le fournisseur. Julien Roche, l'administrateur système, prépare la migration ; Nadia Benali, la RSSI, veut savoir avant tout **qui sera responsable de quoi**.\n\n### Le modèle de responsabilité partagée\n\nSelon le [[modèle de responsabilité partagée]], le fournisseur sécurise **le cloud** (ses centres de données, son matériel, sa virtualisation, ses services) ; le client sécurise **ce qu'il met dans le cloud**. La frontière se déplace selon le type de service :\n\n| Couche | Machines virtuelles (IaaS) | Kubernetes géré, bases gérées (PaaS) | Logiciel en ligne (SaaS) |\n|---|---|---|---|\n| Centres de données, matériel, réseau physique | Fournisseur | Fournisseur | Fournisseur |\n| Virtualisation, plan de contrôle du service | Fournisseur | Fournisseur | Fournisseur |\n| Système des machines, correctifs | **Client** | Partagé (nœuds) | Fournisseur |\n| Réseau virtuel, pare-feu, exposition | **Client** | **Client** | Fournisseur |\n| Application, conteneurs, configuration | **Client** | **Client** | Fournisseur (réglages : client) |\n| Identités, droits, données | **Client** | **Client** | **Client** |\n\nLa dernière ligne ne change **jamais** : qui a accès à quoi, et la protection des données, restent au client, quel que soit le service. La plupart des incidents dans le cloud ne viennent pas d'une faille du fournisseur, mais d'une **erreur de configuration du client** : un espace de stockage public, une clé d'accès publiée, un droit trop large.\n\n### Ce que change le cloud\n\n- **Tout est une API** : créer une machine, ouvrir un port, rendre un stockage public, c'est un appel authentifié. Celui qui vole une clé d'accès n'a pas besoin d'entrer dans le réseau : il **est** l'administrateur, depuis n'importe où.\n- **L'identité devient le périmètre** : les droits (IAM) comptent davantage que le pare-feu.\n- **Tout va vite** : une ressource se crée en quelques secondes, souvent hors de tout inventaire ; une erreur aussi.\n- **Les journaux existent**, mais il faut les activer, les conserver et les lire.\n\n### Choisir son fournisseur\n\nPour des données sensibles, on regarde où les données sont stockées, quel droit s'applique au fournisseur (lois extraterritoriales), ses certifications (ISO 27001, et en France la qualification **[[SecNumCloud]]** de l'ANSSI, exigée pour certaines données de l'État et recommandée pour les plus sensibles), et le contrat : sous-traitance au sens du RGPD, réversibilité, notification des incidents (formation « Gouvernance, risques et conformité »)."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Nadia fait écrire par Julien un tableau de la responsabilité partagée propre au portail : le fournisseur tient le plan de contrôle Kubernetes et les centres de données ; Logivia tient les comptes, les droits, le réseau virtuel, les nœuds (mises à jour automatiques activées), les images, les manifestes et les données. L'analyse des risques du portail est revue, comme prévu à chaque changement d'hébergeur."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Le fournisseur sécurise le cloud, le client ce qu'il y met ; la frontière dépend du service.\n- Identités, droits et données restent toujours au client.\n- La plupart des incidents viennent d'erreurs de configuration du client.\n- Dans le cloud, tout est une API et l'identité devient le périmètre."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-secnumcloud",
+                "csa-ccm"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "comptes-et-droits-dans-le-cloud",
+          "type": "lecon",
+          "titre": "Comptes, droits et clés dans le cloud",
+          "dureeEstimeeMinutes": 13,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Organiser les comptes\n\nChez les grands fournisseurs, un **compte** (ou abonnement, ou projet) est une frontière d'isolement : ressources, droits et facturation y sont séparés. Les bonnes pratiques :\n\n- **Séparer** la production, la préproduction et les essais dans des comptes distincts, sous une même **organisation** qui impose des règles communes (régions autorisées, journaux d'audit qu'on ne peut pas désactiver).\n- **Le compte racine** (celui créé avec l'adresse de facturation) a tous les droits, sans restriction possible : second facteur matériel, **aucune clé d'accès**, et on ne s'en sert que pour les rares opérations qui l'exigent.\n- **Un compte d'urgence**, documenté et surveillé, pour le jour où la fédération d'identité ne répond plus.\n\n### Les droits : IAM\n\nL'**[[IAM]]** (*Identity and Access Management*) du fournisseur décide qui peut faire quelle action sur quelle ressource. Une politique d'accès se lit comme une phrase : **effet** (autoriser, refuser), **actions** (lire un objet, créer une machine), **ressources** (tel espace de stockage), **conditions** (depuis tel réseau, avec second facteur).\n\n- Les personnes se connectent par la **fédération** avec l'annuaire de l'entreprise (formation « Identités et accès ») : pas de comptes locaux au fournisseur, un départ coupe tout.\n- Les droits suivent le **moindre privilège** : pas d'`Action: \"*\"` ni de `Resource: \"*\"`, sauf pour un rôle d'administration utilisé rarement et tracé.\n- Les applications reçoivent un **rôle** et des identifiants **temporaires**, fournis par la plateforme : une machine virtuelle par son rôle d'instance, un pod par l'**[[identité de charge de travail]]** du cluster, un pipeline d'intégration continue par une **fédération OpenID Connect** (formation « Cryptographie appliquée »).\n\n### Les clés d'accès longues : à éliminer\n\nUne **clé d'accès** permanente (un identifiant et un secret) donne les droits de son propriétaire à quiconque la lit, depuis n'importe où, jusqu'à ce qu'on la révoque. C'est l'origine d'une grande partie des compromissions de comptes cloud : clé dans un dépôt, dans une image de conteneur, sur un poste volé. Les robots qui parcourent les dépôts publics les essaient en quelques minutes, souvent pour lancer des machines de minage de cryptomonnaie aux frais de la victime.\n\nQuand une clé reste inévitable : un propriétaire désigné, des droits minimaux, une rotation, une condition sur l'adresse d'origine, et une alerte sur tout usage inhabituel.\n\n### Les erreurs de configuration classiques\n\n| Erreur | Conséquence |\n|---|---|\n| Espace de stockage d'objets lisible par tous | Fuite de fichiers (sauvegardes, exports, documents) indexés par des moteurs spécialisés |\n| Groupe de sécurité ouvrant SSH ou RDP à `0.0.0.0/0` | Attaques par force brute dès la première heure |\n| Base de données gérée avec une adresse publique | Exposition directe des données |\n| Journaux d'audit désactivés ou conservés trois jours | Impossible de savoir ce qui s'est passé |\n| Rôle de confiance trop large | Un pipeline ou un compte tiers non prévu peut endosser le rôle |"
+            },
+            {
+              "type": "approfondir",
+              "titre": "Les journaux d'audit du fournisseur",
+              "markdown": "Chaque fournisseur enregistre les appels à son API : qui, quand, depuis quelle adresse, quelle action, avec quel résultat (AWS CloudTrail, journaux d'activité Azure, Cloud Audit Logs de Google). Il faut les activer dans **tous** les comptes et toutes les régions, les envoyer vers un compte de journalisation séparé où personne d'autre ne peut les effacer, et les conserver au moins un an. C'est la première source de la formation « Détection et supervision »."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Des comptes séparés par environnement, sous une organisation qui impose des règles.\n- Compte racine : second facteur matériel, aucune clé, presque jamais utilisé.\n- Fédération pour les personnes, rôles et identifiants temporaires pour les applications.\n- Les clés d'accès permanentes sont la première cause de compromission : les éliminer.\n- Stockage public, ports d'administration ouverts, journaux désactivés : les erreurs classiques."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "cis-benchmarks",
+                "csa-ccm"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "qui-est-responsable",
+          "type": "association",
+          "titre": "Qui est responsable ?",
+          "dureeEstimeeMinutes": 4,
+          "consigne": "Le portail tourne sur un cluster Kubernetes géré. Pour chaque situation, indiquez qui doit agir.",
+          "paires": [
+            {
+              "id": "p1",
+              "gauche": "Une faille est découverte dans le plan de contrôle Kubernetes du service géré",
+              "droite": "Le fournisseur"
+            },
+            {
+              "id": "p2",
+              "gauche": "L'espace de stockage des étiquettes est lisible par tous",
+              "droite": "Logivia, seule"
+            },
+            {
+              "id": "p3",
+              "gauche": "Une mise à jour de sécurité du système des nœuds est publiée",
+              "droite": "Logivia, avec les outils du fournisseur"
+            },
+            {
+              "id": "p4",
+              "gauche": "Un ancien prestataire a encore une clé d'accès valide",
+              "droite": "Logivia, toujours responsable des identités"
+            }
+          ],
+          "explication": "Le fournisseur tient ce qu'il gère ; les nœuds sont partagés (le fournisseur publie, le client active et vérifie) ; la configuration et les identités restent au client."
+        },
+        {
+          "id": "tp-relire-des-politiques-d-acces",
+          "type": "pratique",
+          "titre": "TP : relire les politiques d'accès d'un compte cloud",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **lire une politique d'accès** d'un fournisseur de cloud, repérer les droits trop larges, les ressources publiques et les rôles de confiance mal bornés, et **trier les identifiants** d'un compte pour éliminer les clés inutiles.",
+          "environnement": "- Un éditeur de texte.\n- Quatre politiques au format d'AWS IAM, le plus répandu (les autres fournisseurs ont des équivalents) : celle du groupe des développeurs, celle de l'espace de stockage des étiquettes (des PDF qui portent le nom et l'adresse des destinataires), celle du rôle de l'application du portail (qui lit et écrit les photos de preuve de livraison dans `logivia-photos-prod`), et la politique de confiance du rôle de déploiement utilisé par l'intégration continue du dépôt `logivia/portail`.\n- `inventaire-identifiants.txt` : les identités du compte de production.\n- Tout est fictif ; le numéro de compte `111122223333` est un exemple de la documentation.",
+          "fichiers": [
+            {
+              "nom": "politiques/developpeurs.json",
+              "langage": "json",
+              "description": "Politique du groupe des développeurs.",
+              "contenu": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"AccesDeveloppeurs\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\"\n    }\n  ]\n}\n"
+            },
+            {
+              "nom": "politiques/seau-etiquettes.json",
+              "langage": "json",
+              "description": "Politique de l'espace de stockage des étiquettes.",
+              "contenu": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"LectureEtiquettes\",\n      \"Effect\": \"Allow\",\n      \"Principal\": \"*\",\n      \"Action\": \"s3:GetObject\",\n      \"Resource\": \"arn:aws:s3:::logivia-etiquettes-prod/*\"\n    }\n  ]\n}\n"
+            },
+            {
+              "nom": "politiques/role-portail.json",
+              "langage": "json",
+              "description": "Politique du rôle de l'application du portail.",
+              "contenu": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"StockagePortail\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"s3:*\",\n      \"Resource\": \"*\"\n    },\n    {\n      \"Sid\": \"Dechiffrement\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"kms:Decrypt\",\n      \"Resource\": \"*\"\n    }\n  ]\n}\n"
+            },
+            {
+              "nom": "politiques/confiance-deploiement-ci.json",
+              "langage": "json",
+              "description": "Politique de confiance du rôle de déploiement.",
+              "contenu": "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": { \"Federated\": \"arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com\" },\n      \"Action\": \"sts:AssumeRoleWithWebIdentity\",\n      \"Condition\": {\n        \"StringEquals\": { \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\" },\n        \"StringLike\": { \"token.actions.githubusercontent.com:sub\": \"repo:logivia/*\" }\n      }\n    }\n  ]\n}\n"
+            },
+            {
+              "nom": "inventaire-identifiants.txt",
+              "langage": "texte",
+              "description": "Les identités du compte de production.",
+              "contenu": "Inventaire des identifiants du compte de production (extrait), 11 decembre 2026\n\nIdentite                Type                 Second facteur   Cle d'acces   Cree le      Dernier usage\n----------------------  -------------------  ---------------  ------------  -----------  -------------\nracine                  compte racine        oui (appli)      ACTIVE        2025-02-03   2026-03-14\njulien.roche            federe (annuaire)    oui              aucune        -            2026-12-11\nci-deploiement          utilisateur local    -                ACTIVE        2024-09-20   2026-12-10\nprestataire-migration   utilisateur local    non              ACTIVE        2026-05-12   2026-12-10\nrole-portail            role (pods)          -                temporaire    -            2026-12-11\n\nNotes :\n- Le contrat du prestataire de migration a pris fin le 31 juillet 2026.\n- Le pipeline de deploiement utilise le role \"deploiement-ci\" par OpenID Connect depuis octobre 2026.\n- Le groupe \"developpeurs\" (8 personnes) porte la politique developpeurs.json.\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Lire chaque politique comme une phrase",
+              "markdown": "Pour chaque fichier, écrivez la phrase : « **qui** peut faire **quoi** sur **quelles ressources**, à **quelles conditions** ». Puis demandez-vous : est-ce ce qui est nécessaire, ou davantage ?",
+              "resultat": "Développeurs : toute action sur toute ressource, en production. Étiquettes : **n'importe qui sur Internet** (`Principal: \"*\"`) peut lire chaque étiquette, donc les noms et adresses des destinataires. Portail : toutes les actions de stockage sur **tous** les espaces, et le déchiffrement avec **toutes** les clés. Déploiement : n'importe quel dépôt de l'organisation `logivia`, sur n'importe quelle branche, peut endosser le rôle."
+            },
+            {
+              "titre": "Trier l'inventaire",
+              "markdown": "Pour chaque identité de `inventaire-identifiants.txt`, décidez : garder, restreindre, ou supprimer. Cherchez les clés d'accès qui ne devraient pas exister.",
+              "resultat": "La clé du **compte racine** ne devrait pas exister. `ci-deploiement` est remplacé par le rôle fédéré depuis octobre, mais sa clé sert encore (dernier usage hier) : il faut trouver qui l'utilise. `prestataire-migration`, sans second facteur, a servi **après la fin du contrat** : c'est à traiter comme un incident possible. `julien.roche` (fédéré) et `role-portail` (identifiants temporaires) sont conformes."
+            },
+            {
+              "titre": "Corriger les politiques",
+              "markdown": "Réécrivez les trois politiques trop larges et la politique de confiance.",
+              "resultat": "Des actions et des ressources nommées, une condition `sub` exacte pour le déploiement, plus aucun `Principal: \"*\"`."
+            },
+            {
+              "titre": "Ordonner le plan",
+              "markdown": "Classez vos actions : qu'est-ce qui se fait dans l'heure, dans la semaine, dans le mois ?",
+              "resultat": "Dans l'heure : désactiver la clé du prestataire et ouvrir une analyse, fermer l'accès public aux étiquettes, supprimer la clé racine. Dans la semaine : restreindre le rôle du portail et la confiance du déploiement, retrouver l'usage de `ci-deploiement`. Dans le mois : remplacer l'accès des développeurs à la production par des rôles en lecture et un accès d'administration temporaire et tracé."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai repéré que les étiquettes sont lisibles par n'importe qui sur Internet"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai repéré que le rôle de déploiement peut être endossé depuis n'importe quel dépôt et n'importe quelle branche"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai repéré la clé d'accès du compte racine et la clé du prestataire utilisée après son contrat"
+            },
+            {
+              "id": "v4",
+              "texte": "Ma politique du portail ne donne que la lecture et l'écriture des photos, avec une clé nommée"
+            },
+            {
+              "id": "v5",
+              "texte": "Mon plan traite dans l'heure la clé du prestataire et l'accès public aux étiquettes"
+            }
+          ],
+          "solution": {
+            "titre": "Les politiques corrigées et le plan",
+            "markdown": "**Rôle du portail** :\n\n```json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"PhotosLivraison\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"s3:GetObject\", \"s3:PutObject\"],\n      \"Resource\": \"arn:aws:s3:::logivia-photos-prod/*\"\n    },\n    {\n      \"Sid\": \"ClePhotos\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\"kms:Decrypt\", \"kms:GenerateDataKey\"],\n      \"Resource\": \"arn:aws:kms:eu-west-3:111122223333:key/cle-photos\"\n    }\n  ]\n}\n```\n\n**Confiance du déploiement** : remplacer la condition par\n\n```json\n\"StringEquals\": {\n  \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\",\n  \"token.actions.githubusercontent.com:sub\": \"repo:logivia/portail:ref:refs/heads/main\"\n}\n```\n\n**Étiquettes** : supprimer la politique publique et activer le **blocage de l'accès public** au niveau du compte. Le portail sert chaque étiquette à son seul destinataire, après contrôle d'accès, par une **adresse présignée** valable quelques minutes.\n\n**Développeurs** : en production, un rôle en lecture seule des journaux et des métriques ; les modifications passent par le pipeline ; un rôle d'administration demandé pour une durée limitée, avec second facteur, et tracé.\n\n**Inventaire** :\n\n| Identité | Action |\n|---|---|\n| `prestataire-migration` | Désactiver la clé **tout de suite**, puis chercher dans les journaux d'audit ce qu'elle a fait depuis août ; prévenir Nadia : c'est peut-être un incident |\n| racine | Supprimer la clé, passer à une clé de sécurité matérielle, alerte sur toute connexion racine |\n| `ci-deploiement` | Chercher dans les journaux d'audit d'où vient l'usage d'hier (un vieux script ?), le migrer vers un rôle, puis supprimer l'utilisateur |\n| `julien.roche`, `role-portail` | Conformes |\n\n**Pourquoi l'étiquette publique est grave même si les adresses sont « difficiles à deviner »** : les noms des objets finissent dans des journaux, des courriels, des historiques de navigateur, et des outils parcourent les espaces de stockage publics en permanence. Rien de public ne doit contenir de données personnelles."
+          },
+          "nettoyage": "Rien à remettre en état : les politiques, le compte et les identités sont fictifs.",
+          "references": [
+            "cis-benchmarks"
+          ]
+        },
+        {
+          "id": "fiches-k1",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Responsabilité partagée",
+              "verso": "Le fournisseur sécurise le cloud ; le client, ce qu'il y met."
+            },
+            {
+              "recto": "Ce qui reste toujours au client",
+              "verso": "Les identités, les droits et les données."
+            },
+            {
+              "recto": "Compte racine",
+              "verso": "Second facteur matériel, aucune clé d'accès, presque jamais utilisé."
+            },
+            {
+              "recto": "IAM",
+              "verso": "Qui peut faire quelle action, sur quelle ressource, à quelles conditions."
+            },
+            {
+              "recto": "Clé d'accès permanente",
+              "verso": "Première cause de compromission des comptes cloud : à remplacer par des identifiants temporaires."
+            },
+            {
+              "recto": "Fédération OpenID Connect",
+              "verso": "Le pipeline prouve son identité par un jeton de la plateforme ; condition exacte sur le dépôt et la branche."
+            },
+            {
+              "recto": "Principal \"*\"",
+              "verso": "N'importe qui sur Internet."
+            },
+            {
+              "recto": "SecNumCloud",
+              "verso": "Qualification de l'ANSSI pour les offres de cloud les plus exigeantes."
+            }
+          ]
+        },
+        {
+          "id": "quiz-k1",
+          "type": "quiz",
+          "titre": "Quiz du module 1",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Sur un service Kubernetes géré, qui est responsable des droits d'accès au cluster ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le client"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le fournisseur"
+                },
+                {
+                  "id": "c",
+                  "texte": "Personne, c'est automatique"
+                },
+                {
+                  "id": "d",
+                  "texte": "L'ANSSI"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Identités, droits et données restent toujours au client."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "D'où viennent la plupart des incidents de sécurité dans le cloud ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Des erreurs de configuration du client"
+                },
+                {
+                  "id": "b",
+                  "texte": "Des failles des centres de données des fournisseurs"
+                },
+                {
+                  "id": "c",
+                  "texte": "Des pannes de courant"
+                },
+                {
+                  "id": "d",
+                  "texte": "Des ordinateurs quantiques"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Stockage public, clé publiée, droit trop large."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Le compte racine d'un compte cloud devrait avoir une clé d'accès pour les scripts d'administration.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Aucune clé pour la racine : elle a tous les droits, sans restriction possible."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Comment un pod devrait-il obtenir ses droits sur les services du fournisseur ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Par l'identité de charge de travail du cluster, avec des identifiants temporaires"
+                },
+                {
+                  "id": "b",
+                  "texte": "Par une clé d'accès dans une variable d'environnement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Par une clé dans l'image"
+                },
+                {
+                  "id": "d",
+                  "texte": "Avec le compte de Julien"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Plus de clé durable à voler."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Que signifie Principal: \"*\" dans la politique d'un espace de stockage ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "N'importe qui, sur Internet, sans authentification"
+                },
+                {
+                  "id": "b",
+                  "texte": "Tous les administrateurs"
+                },
+                {
+                  "id": "c",
+                  "texte": "Tous les comptes de l'organisation"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucun accès"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un espace public ne doit contenir aucune donnée personnelle."
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "La politique de confiance du rôle de déploiement accepte le sujet « repo:logivia/* ». Quel risque ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "N'importe quel dépôt de l'organisation, sur n'importe quelle branche, peut déployer en production"
+                },
+                {
+                  "id": "b",
+                  "texte": "Aucun, c'est l'organisation de Logivia"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le déploiement sera plus lent"
+                },
+                {
+                  "id": "d",
+                  "texte": "Seuls les administrateurs peuvent déployer"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La condition doit nommer le dépôt et la branche exacts."
+            },
+            {
+              "id": "q7",
+              "type": "choix_multiple",
+              "enonce": "Lesquelles sont des erreurs de configuration classiques ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "SSH ouvert à 0.0.0.0/0"
+                },
+                {
+                  "id": "b",
+                  "texte": "Une base gérée avec une adresse publique"
+                },
+                {
+                  "id": "c",
+                  "texte": "Des journaux d'audit conservés trois jours"
+                },
+                {
+                  "id": "d",
+                  "texte": "Des comptes séparés pour la production et les essais"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "La séparation des comptes est une bonne pratique."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Une clé d'un ancien prestataire a servi après la fin de son contrat. Que faire d'abord ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La désactiver, puis chercher dans les journaux d'audit ce qu'elle a fait"
+                },
+                {
+                  "id": "b",
+                  "texte": "Lui envoyer un courriel"
+                },
+                {
+                  "id": "c",
+                  "texte": "Attendre la prochaine revue des accès"
+                },
+                {
+                  "id": "d",
+                  "texte": "La renouveler"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "C'est peut-être un incident : couper d'abord, analyser ensuite."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Les journaux d'audit de l'API du fournisseur doivent être envoyés dans un compte séparé où personne d'autre ne peut les effacer.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Un attaquant qui a les droits d'administration chercherait à effacer ses traces."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce que la qualification SecNumCloud ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une qualification de l'ANSSI pour les offres de cloud qui répondent à ses exigences les plus élevées"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un logiciel de chiffrement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une norme ISO"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un fournisseur de cloud"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle est exigée pour certaines données de l'État.",
+              "references": [
+                "anssi-secnumcloud"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k2-conteneurs-et-images",
+      "titre": "Conteneurs et images",
+      "resume": "Ce qu'isole un conteneur et ce qu'il n'isole pas : le noyau partagé, et les réglages qui ouvrent la voie vers l'hôte. Construire des images sûres : base minimale épinglée, plusieurs étapes, aucun secret, utilisateur non privilégié, analyse continue. La chaîne de confiance du registre au cluster : signature, provenance, admission. TP : durcir le Dockerfile du portail.",
+      "objectifs": [
+        "Expliquer ce qu'isole un conteneur et les réglages qui affaiblissent l'isolation",
+        "Écrire un Dockerfile selon les bonnes pratiques",
+        "Lire un rapport d'analyse d'image et repérer les secrets restés dans les couches",
+        "Décrire la chaîne de confiance d'une image, de la construction à l'admission"
+      ],
+      "dureeEstimeeMinutes": 64,
+      "activites": [
+        {
+          "id": "ce-qu-isole-un-conteneur",
+          "type": "lecon",
+          "titre": "Ce qu'isole un conteneur, et ce qu'il n'isole pas",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Un **[[conteneur]]** n'est pas une petite machine virtuelle. C'est un **processus** ordinaire du système hôte, que le noyau Linux enferme grâce à trois mécanismes :\n\n- les **espaces de noms** (*namespaces*) : le processus voit ses propres processus, son propre réseau, ses propres fichiers ;\n- les **groupes de contrôle** (*cgroups*) : il ne consomme pas plus de processeur ou de mémoire qu'on ne lui en donne ;\n- les **capacités** et les filtres d'appels système (**seccomp**) : même « root » dans le conteneur, il n'a qu'une partie des pouvoirs de root sur l'hôte.\n\n**Schéma : machines virtuelles et conteneurs.**\n\n```text\n\n MACHINES VIRTUELLES\n ┌──────┐ ┌──────┐\n │appli │ │appli │\n │noyau │ │noyau │\n └──────┘ └──────┘\n hyperviseur\n matériel\n\n CONTENEURS\n ┌──────┐ ┌──────┐\n │appli │ │appli │\n └──────┘ └──────┘\n UN SEUL NOYAU, partagé\n matériel\n```\n\nConséquence : **tous les conteneurs d'une machine partagent le même noyau**. Une faille du noyau, ou un conteneur lancé avec trop de privilèges, permet une **[[évasion de conteneur]]** : prendre la main sur l'hôte, donc sur tous les autres conteneurs de la machine.\n\n### Ce qui affaiblit l'isolation\n\n| Réglage | Ce qu'il donne |\n|---|---|\n| Mode **privilégié** | Presque tous les pouvoirs de root sur l'hôte, accès aux périphériques : l'évasion est triviale |\n| Monter le **socket de Docker** ou de containerd | Le conteneur peut lancer un autre conteneur privilégié : c'est root sur l'hôte |\n| Monter un **dossier de l'hôte** (`/`, `/etc`, `/var/run`) | Lire et modifier les fichiers de l'hôte |\n| Partager le **réseau** ou les **processus** de l'hôte | Voir et atteindre ce que voit l'hôte |\n| Tourner en **root** dans le conteneur | Une évasion, ou un fichier monté, donne root sur l'hôte |\n| Ajouter des **capacités** (`SYS_ADMIN`, `NET_ADMIN`) | Des pouvoirs d'administration du noyau |\n\nQuand l'isolation doit être forte (du code fourni par des tiers, des clients différents sur les mêmes machines), on utilise des **bacs à sable** qui ajoutent une barrière : gVisor, Kata Containers (une petite machine virtuelle par pod)."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un conteneur est un processus isolé par le noyau : espaces de noms, cgroups, capacités, seccomp.\n- Tous les conteneurs d'une machine partagent le même noyau.\n- Mode privilégié, socket de Docker, dossiers de l'hôte, root : autant de chemins vers l'hôte.\n- Pour une isolation forte : un bac à sable (gVisor, Kata Containers)."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-docker",
+                "nist-800-190"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "construire-des-images-sures",
+          "type": "lecon",
+          "titre": "Construire des images sûres",
+          "dureeEstimeeMinutes": 13,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Une **image** contient tout ce qui tournera : un système de base, des bibliothèques, l'application. Chaque paquet inutile est une vulnérabilité potentielle et un outil de plus pour l'attaquant qui entre dans le conteneur.\n\n### Les règles d'un bon Dockerfile\n\n1. **Une base minimale et maintenue** : une image « distroless » ou très réduite (Alpine, `-slim`), d'un éditeur fiable. Une image sans interpréteur de commandes ni gestionnaire de paquets laisse peu d'outils à l'intrus.\n2. **Une version épinglée**, idéalement par **empreinte** (`node:22-slim@sha256:…`) : `latest` change sans prévenir, et la même construction ne donne plus la même image.\n3. **La construction en plusieurs étapes** : on compile dans une première image qui contient les outils, on ne copie que le résultat dans l'image finale.\n4. **Aucun secret dans l'image** : chaque instruction crée une **couche** qui garde ses fichiers, même si une instruction suivante les supprime. Un `COPY .env` suivi de `RUN rm .env` laisse le fichier dans l'image. Les secrets nécessaires à la construction passent par les secrets de construction (`RUN --mount=type=secret`), ceux de l'exécution arrivent au démarrage.\n5. **Un utilisateur non privilégié** : `USER 10001`, et des fichiers de l'application qui n'appartiennent pas à cet utilisateur (il les lit, il ne les modifie pas).\n6. **Un fichier `.dockerignore`** qui exclut `.git`, `.env`, les clés, les dossiers de dépendances locaux.\n7. **Le strict nécessaire** : ni `curl`, ni `vim`, ni outils de débogage dans l'image de production.\n\n### Analyser les images\n\nUn **[[scanner d'images]]** (Trivy, Grype, ou celui du registre) compare les paquets de l'image aux bases de vulnérabilités. On l'exécute **dans le pipeline**, à chaque construction, et **régulièrement sur les images déjà en production** : une image sans alerte aujourd'hui en aura demain, parce que de nouvelles failles sont publiées chaque jour. Le tri suit les mêmes règles que pour les dépendances (formation « Sécurité des applications web ») : exploitée activement, atteignable, correctif disponible. Une image de base minimale réduit le bruit de moitié ou plus.\n\nOn reconstruit les images **régulièrement**, même sans changement du code, pour récupérer les correctifs de la base."
+            },
+            {
+              "type": "encadre",
+              "variante": "exemple",
+              "titre": "Ce qui reste dans les couches",
+              "markdown": "`docker history --no-trunc image` liste les instructions qui ont construit une image, et des outils comme `dive` montrent le contenu de chaque couche. Un attaquant qui obtient l'image (registre mal protégé, image publiée par erreur) fait la même chose : un secret copié puis supprimé se retrouve en quelques secondes."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Base minimale et maintenue, version épinglée par empreinte, construction en plusieurs étapes.\n- Aucun secret dans l'image : les couches gardent tout.\n- Utilisateur non privilégié, .dockerignore, rien d'inutile.\n- Analyser à chaque construction et régulièrement en production ; reconstruire souvent."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-docker",
+                "trivy"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "du-registre-au-cluster",
+          "type": "lecon",
+          "titre": "Du registre au cluster : la chaîne de confiance",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Entre la construction et l'exécution, une image passe par un **registre**. Comment le cluster sait-il que l'image qu'il démarre est bien celle que le pipeline a construite, à partir du bon code ?\n\n- **Un registre privé**, avec des droits : le pipeline écrit, le cluster lit, les développeurs lisent. Les étiquettes de production sont **immuables** (on ne peut pas remplacer `portail:2026.12.05` par une autre image du même nom).\n- **La signature des images** : le pipeline signe chaque image qu'il construit (Sigstore cosign, de préférence sans clé longue, avec l'identité OpenID Connect du pipeline). Le cluster vérifie la signature avant de démarrer un pod.\n- **Les attestations** : le pipeline joint à l'image son **[[SBOM]]** et une **provenance** (quel dépôt, quel commit, quel pipeline l'ont produite). Le cadre **SLSA** gradue cette exigence en niveaux.\n- **Un contrôle à l'admission** : une politique du cluster (Kyverno, OPA Gatekeeper) refuse les images qui ne viennent pas du registre de Logivia, qui ne sont pas signées par son pipeline, ou qui portent l'étiquette `latest`.\n- **Les images publiques** (bases, composants) sont recopiées dans le registre interne après analyse, plutôt que tirées directement d'Internet : on sait ce qu'on utilise, et une image retirée ou piégée en amont ne casse rien.\n\n**Schéma : la chaîne de confiance d'une image.**\n\n```text\n\n DÉPÔT (commit relu)\n      │\n      ▼\n PIPELINE\n construit · analyse ·\n signe · joint le SBOM\n      │\n      ▼\n REGISTRE PRIVÉ\n étiquettes immuables\n      │\n      ▼\n ADMISSION DU CLUSTER\n vérifie origine et\n signature, sinon refus\n      │\n      ▼\n POD EN PRODUCTION\n```"
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Registre privé, droits séparés, étiquettes immuables.\n- Le pipeline signe les images et joint SBOM et provenance.\n- Le cluster refuse à l'admission ce qui n'est pas signé ni issu du bon registre.\n- Les images publiques sont recopiées et analysées avant usage."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "sigstore",
+                "slsa"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-durcir-un-dockerfile",
+          "type": "pratique",
+          "titre": "TP : durcir le Dockerfile du portail",
+          "dureeEstimeeMinutes": 20,
+          "objectif": "À la fin de ce TP, vous saurez **lire un Dockerfile et le rapport d'analyse de son image**, repérer les secrets restés dans les couches, l'exécution en root et les paquets inutiles, et **réécrire** le Dockerfile selon les bonnes pratiques.",
+          "environnement": "- Un éditeur de texte. Facultatif : Docker ou Podman pour construire votre version (le code du portail n'est pas fourni, la construction complète n'est donc pas attendue).\n- `Dockerfile` : la version actuelle du portail, une application Node.js qui écoute sur le port 8080 et démarre avec `node server.js`.\n- `rapport-analyse.txt` : le résumé de l'analyse de l'image actuelle par Trivy.\n- Le dépôt ne contient pas de `.dockerignore`. Les valeurs sont fictives.",
+          "fichiers": [
+            {
+              "nom": "portail/Dockerfile",
+              "langage": "dockerfile",
+              "description": "Le Dockerfile actuel du portail.",
+              "contenu": "# Dockerfile du portail (Logivia, fictif) - version actuelle\nFROM node:latest\n\nWORKDIR /app\nCOPY . .\nRUN apt-get update && apt-get install -y curl vim net-tools\nRUN npm install\n\n# Cle du partenaire, necessaire au demarrage\nENV RAPIDEX_API_KEY=RPX-LIVE-9f2c7a41d0b84e6f\nCOPY .env /app/.env\nRUN node scripts/verifier-config.js && rm /app/.env\n\nEXPOSE 8080\nCMD [\"npm\", \"start\"]\n"
+            },
+            {
+              "nom": "rapport-analyse.txt",
+              "langage": "texte",
+              "description": "Le résumé de l'analyse de l'image.",
+              "contenu": "$ trivy image registre.logivia.example/portail:2026.12.05 (resume, donnees fictives)\n\nregistre.logivia.example/portail:2026.12.05 (debian 12)\nTotal : 412 (CRITICAL : 9, HIGH : 61, MEDIUM : 187, LOW : 155)\n  dont paquets du systeme de base : 371\n  dont dependances de l'application (node_modules) : 41\n\nExemples :\n  curl         CRITICAL  correctif disponible\n  libexpat1    HIGH      correctif disponible\n  vim          HIGH      correctif disponible\n  perl-base    MEDIUM    pas de correctif\n\nSecrets detectes dans l'image :\n  /app/.git/config            jeton d'acces au depot (https://deploy:...@forge.logivia.example)\n  couche 7 (ENV)              RAPIDEX_API_KEY\n  couche 8 (COPY .env)        /app/.env : SMTP_PASSWORD, SESSION_SECRET\n\nConfiguration :\n  L'image s'execute en tant que root (aucune instruction USER)\n\nTaille de l'image : 1,21 Go\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Relever les problèmes",
+              "markdown": "Lisez le Dockerfile ligne par ligne, puis le rapport. Notez chaque problème, et la ligne qui le cause.",
+              "resultat": "`node:latest` : base non épinglée et complète (plus d'un gigaoctet, 371 vulnérabilités du système de base). `COPY . .` sans `.dockerignore` : le dossier `.git` (avec un jeton d'accès au dépôt) et `.env` entrent dans l'image. `curl`, `vim`, `net-tools` : inutiles en production, et `curl` porte une vulnérabilité critique. `npm install` : installe aussi les dépendances de développement, sans respecter le fichier de verrouillage. `ENV RAPIDEX_API_KEY` : la clé est dans l'image. `COPY .env` puis `rm` : le fichier reste dans la couche 8. Pas d'instruction `USER` : l'application tourne en root."
+            },
+            {
+              "titre": "Mesurer les conséquences",
+              "markdown": "Qui peut lire ces secrets aujourd'hui ? Que faut-il faire en plus de corriger le Dockerfile ?",
+              "resultat": "Tous ceux qui peuvent tirer l'image du registre, et tous les postes ou serveurs où elle a été téléchargée. Les trois secrets et le jeton du dépôt doivent être **changés** : les retirer des prochaines images ne protège pas les anciennes, qu'il faut aussi supprimer du registre."
+            },
+            {
+              "titre": "Réécrire le Dockerfile",
+              "markdown": "Écrivez un Dockerfile en deux étapes, avec une base minimale épinglée, sans secret, sans outil inutile, avec un utilisateur non privilégié. Écrivez aussi le `.dockerignore`.",
+              "resultat": "Une étape de construction (`npm ci --omit=dev`), une image finale minimale qui ne reçoit que l'application et ses dépendances, `USER` non root, et les secrets fournis au démarrage par le coffre."
+            },
+            {
+              "titre": "Prévoir le contrôle dans le pipeline",
+              "markdown": "Quelles vérifications le pipeline doit-il faire à chaque construction pour que ces problèmes ne reviennent pas ?",
+              "resultat": "Analyse de l'image (bloquante pour les vulnérabilités critiques corrigeables), détection des secrets dans l'image, vérification de l'utilisateur non root, signature de l'image, et une analyse quotidienne des images en production."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai repéré les trois secrets dans l'image, dont le .env supprimé qui reste dans sa couche"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai repéré le dossier .git copié par COPY . . faute de .dockerignore"
+            },
+            {
+              "id": "v3",
+              "texte": "Mon Dockerfile utilise deux étapes et une base minimale épinglée"
+            },
+            {
+              "id": "v4",
+              "texte": "Mon Dockerfile s'exécute avec un utilisateur non privilégié"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai prévu de changer les secrets et de supprimer les anciennes images du registre"
+            }
+          ],
+          "solution": {
+            "titre": "Le Dockerfile durci",
+            "markdown": "```dockerfile\n# Étape 1 : construction\nFROM node:22-slim@sha256:<empreinte vérifiée> AS construction\nWORKDIR /app\nCOPY package.json package-lock.json ./\nRUN npm ci --omit=dev\nCOPY src ./src\nCOPY server.js ./\n\n# Étape 2 : image finale, sans interpréteur de commandes ni gestionnaire de paquets\nFROM gcr.io/distroless/nodejs22-debian12@sha256:<empreinte vérifiée>\nWORKDIR /app\nCOPY --from=construction /app /app\nUSER 10001\nEXPOSE 8080\nCMD [\"server.js\"]\n```\n\nEt le `.dockerignore` :\n\n```\n.git\n.env\n.env.*\nnode_modules\n*.pem\n*.key\ntests\n```\n\n**Remarques :**\n\n- L'image distroless de Node.js lance `node` elle-même : `CMD` ne contient que le script. Les fichiers copiés appartiennent à root et sont lisibles : l'utilisateur 10001 ne peut pas les modifier.\n- La vérification de configuration (`verifier-config.js`) se fait **au démarrage**, avec les secrets fournis par le coffre, ou dans un test du pipeline avec des valeurs factices, jamais avec les vrais secrets dans l'image.\n- Pour déboguer un conteneur sans outils, on attache un conteneur éphémère de débogage (`kubectl debug`) plutôt que de garder `curl` et `vim` dans l'image.\n- La taille passe d'environ 1,2 Go à un peu plus de 100 Mo, et le nombre de vulnérabilités du système de base chute fortement.\n- Les secrets exposés (clé Rapidex, mot de passe SMTP, secret de session, jeton du dépôt) sont **changés** ; les images `portail` antérieures sont supprimées du registre, et on cherche qui les a téléchargées."
+          },
+          "nettoyage": "Si vous avez construit une image pour vous entraîner, supprimez-la (`docker image rm`). Les valeurs du TP sont fictives.",
+          "references": [
+            "anssi-docker",
+            "trivy"
+          ]
+        },
+        {
+          "id": "fiches-k2",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Conteneur",
+              "verso": "Un processus isolé par le noyau ; tous les conteneurs d'une machine partagent le même noyau."
+            },
+            {
+              "recto": "Mode privilégié",
+              "verso": "Presque tous les pouvoirs de root sur l'hôte : à proscrire."
+            },
+            {
+              "recto": "Socket de Docker monté",
+              "verso": "Équivaut à root sur l'hôte."
+            },
+            {
+              "recto": "Base d'image",
+              "verso": "Minimale, maintenue, épinglée par empreinte ; jamais latest."
+            },
+            {
+              "recto": "Couches",
+              "verso": "Un fichier copié puis supprimé reste dans sa couche."
+            },
+            {
+              "recto": "USER",
+              "verso": "Un utilisateur non privilégié dans l'image finale."
+            },
+            {
+              "recto": "Scanner d'images",
+              "verso": "À chaque construction, et chaque jour sur les images en production."
+            },
+            {
+              "recto": "Signature et admission",
+              "verso": "Le pipeline signe ; le cluster refuse ce qui n'est pas signé."
+            }
+          ]
+        },
+        {
+          "id": "quiz-k2",
+          "type": "quiz",
+          "titre": "Quiz du module 2",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Qu'est-ce qui distingue fondamentalement un conteneur d'une machine virtuelle ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les conteneurs d'une machine partagent le même noyau"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un conteneur est plus sûr"
+                },
+                {
+                  "id": "c",
+                  "texte": "Un conteneur a son propre noyau"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il n'y a aucune différence"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Une faille du noyau touche tous les conteneurs de la machine.",
+              "references": [
+                "nist-800-190"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_multiple",
+              "enonce": "Lesquels permettent à un conteneur de prendre la main sur l'hôte ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le mode privilégié"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le socket de Docker monté dans le conteneur"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le dossier / de l'hôte monté"
+                },
+                {
+                  "id": "d",
+                  "texte": "Un système de fichiers en lecture seule"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "La lecture seule est au contraire une protection.",
+              "references": [
+                "anssi-docker"
+              ]
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Un Dockerfile copie .env puis le supprime dans l'instruction suivante. Le fichier est-il dans l'image ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Oui, dans la couche créée par la copie"
+                },
+                {
+                  "id": "b",
+                  "texte": "Non, il a été supprimé"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seulement si l'image est publique"
+                },
+                {
+                  "id": "d",
+                  "texte": "Seulement pendant la construction"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Chaque instruction crée une couche qui garde ses fichiers."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Pourquoi éviter l'étiquette latest pour une image de base ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Elle change sans prévenir : la même construction ne donne plus la même image"
+                },
+                {
+                  "id": "b",
+                  "texte": "Elle est plus lente"
+                },
+                {
+                  "id": "c",
+                  "texte": "Elle n'existe que pour Alpine"
+                },
+                {
+                  "id": "d",
+                  "texte": "Elle est payante"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On épingle la version, idéalement par empreinte."
+            },
+            {
+              "id": "q5",
+              "type": "vrai_faux",
+              "enonce": "Une image sans alerte à l'analyse le jour de sa construction le restera.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "De nouvelles failles sont publiées chaque jour : on analyse aussi les images en production.",
+              "references": [
+                "trivy"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "À quoi sert la construction en plusieurs étapes ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À ne copier dans l'image finale que le résultat, sans les outils de construction"
+                },
+                {
+                  "id": "b",
+                  "texte": "À construire plus vite"
+                },
+                {
+                  "id": "c",
+                  "texte": "À chiffrer l'image"
+                },
+                {
+                  "id": "d",
+                  "texte": "À signer l'image"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Moins de paquets, moins de failles, moins d'outils pour un intrus."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Comment le cluster peut-il refuser une image qui n'a pas été construite par le pipeline de Logivia ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "En vérifiant sa signature à l'admission"
+                },
+                {
+                  "id": "b",
+                  "texte": "En regardant son nom"
+                },
+                {
+                  "id": "c",
+                  "texte": "En comparant sa taille"
+                },
+                {
+                  "id": "d",
+                  "texte": "C'est impossible"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le pipeline signe ; une politique d'admission vérifie.",
+              "references": [
+                "sigstore"
+              ]
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Que décrit une attestation de provenance jointe à une image ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Quel dépôt, quel commit et quel pipeline l'ont produite"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le pays du centre de données"
+                },
+                {
+                  "id": "c",
+                  "texte": "La liste des utilisateurs"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le prix de l'image"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le cadre SLSA gradue cette exigence.",
+              "references": [
+                "slsa"
+              ]
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Une application dans un conteneur peut tourner en root sans risque, puisqu'elle est isolée.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Une évasion ou un fichier monté donnerait alors root sur l'hôte."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi recopier les images publiques dans le registre interne ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour les analyser avant usage et ne pas dépendre d'une image retirée ou piégée en amont"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour économiser de la bande passante seulement"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que les images publiques sont interdites"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour les renommer"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "On sait ce qu'on utilise."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k3-securiser-le-cluster",
+      "titre": "Sécuriser le cluster Kubernetes",
+      "resume": "La surface d'attaque d'un cluster et le chemin typique d'une attaque, du pod au nœud. Les droits RBAC : rôles, liaisons, droits dangereux, comptes de service. Des pods durcis par leur contexte de sécurité, et les normes de sécurité des pods imposées par namespace. TP : auditer les manifestes du portail.",
+      "objectifs": [
+        "Décrire le chemin typique d'une attaque dans un cluster et ses parades",
+        "Repérer les droits RBAC dangereux et les ramener au strict nécessaire",
+        "Durcir un pod par son contexte de sécurité",
+        "Imposer les normes de sécurité des pods à un namespace"
+      ],
+      "dureeEstimeeMinutes": 67,
+      "activites": [
+        {
+          "id": "la-surface-d-un-cluster",
+          "type": "lecon",
+          "titre": "La surface d'attaque d'un cluster",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Un cluster Kubernetes est un système d'exploitation distribué : il démarre des programmes, leur donne des droits, du réseau et des secrets. Le compromettre, c'est compromettre tout ce qui y tourne.\n\n### Les pièces qui comptent\n\n| Pièce | Rôle | Ce qu'un attaquant y gagne |\n|---|---|---|\n| **Serveur d'API** | Point d'entrée unique de toutes les commandes (`kubectl`, pipelines, contrôleurs) | Avec des droits suffisants : tout le cluster |\n| **etcd** | Base qui stocke tout l'état du cluster, *Secrets* compris | Tous les secrets, en clair si le chiffrement n'est pas activé |\n| **kubelet** | Agent de chaque nœud, qui démarre les conteneurs | Les conteneurs du nœud, ses secrets |\n| **Nœuds** | Les machines qui exécutent les pods | Tous les pods du nœud, et les identifiants du nœud |\n| **Pods et comptes de service** | Les applications, chacune avec une identité | Les droits de ce compte de service sur l'API |\n\nSur un service **géré**, le fournisseur tient le serveur d'API et etcd ; reste au client de décider **qui** peut parler au serveur d'API et avec quels droits, et de protéger les nœuds et les pods.\n\n### Le chemin typique d'une attaque\n\n1. Une faille de l'application (formation « Sécurité des applications web ») donne l'exécution de commandes **dans un pod**.\n2. L'attaquant lit le **jeton du compte de service** monté dans le pod (`/var/run/secrets/kubernetes.io/serviceaccount/token`), et interroge le serveur d'API avec.\n3. Si ce compte a trop de droits, il lit les *Secrets*, crée un pod **privilégié** qui monte le disque du nœud, et prend la main sur le nœud.\n4. Depuis le nœud, il atteint les autres pods, les identifiants du nœud auprès du fournisseur, le **service de métadonnées** du cloud.\n\nChaque étape a sa parade : corriger l'application, ne pas monter de jeton inutile, des droits RBAC minimaux, interdire les pods privilégiés, filtrer le réseau. C'est l'objet de ce module et du suivant.\n\n### Les premiers réglages\n\n- Le **serveur d'API** n'est pas ouvert à tout Internet : point d'accès privé, ou liste d'adresses autorisées.\n- L'accès des personnes passe par la **fédération** d'identité (les comptes de l'entreprise, avec second facteur), pas par un fichier `kubeconfig` à certificat partagé, impossible à révoquer.\n- La **version** de Kubernetes reste dans la fenêtre maintenue (environ quatorze mois par version) : les services gérés l'imposent tôt ou tard, mieux vaut le planifier.\n- Le **chiffrement des *Secrets* dans etcd**, avec une clé du KMS du fournisseur, est activé.\n- Les **journaux d'audit** du serveur d'API sont activés et envoyés vers le système central (module 4)."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Serveur d'API, etcd, kubelet, nœuds, comptes de service : les pièces qui comptent.\n- Chemin typique : faille applicative, jeton du compte de service, droits trop larges, pod privilégié, nœud.\n- Serveur d'API non exposé à tous, accès fédéré, version maintenue, Secrets chiffrés, audit activé."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "nsa-kubernetes",
+                "cis-benchmarks"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "les-droits-rbac",
+          "type": "lecon",
+          "titre": "Les droits dans le cluster : RBAC",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Kubernetes autorise chaque requête au serveur d'API avec le **[[RBAC]]** (*Role-Based Access Control*) :\n\n- un **Role** liste des verbes (`get`, `list`, `watch`, `create`, `update`, `delete`…) sur des ressources (`pods`, `secrets`, `deployments`…), **dans un namespace** ;\n- un **ClusterRole** fait de même pour **tout le cluster** ;\n- un **RoleBinding** ou un **ClusterRoleBinding** attribue un rôle à des personnes, des groupes ou des **comptes de service**.\n\n### Les droits dangereux\n\nCertains droits valent, de fait, l'administration du cluster :\n\n| Droit | Pourquoi il est dangereux |\n|---|---|\n| `cluster-admin`, ou `*` sur `*` | Tout, partout |\n| `get` ou `list` sur `secrets` | Tous les secrets du namespace, dont des jetons d'autres comptes |\n| `create` sur `pods` (ou sur les déploiements) | Créer un pod qui monte un secret, ou un pod privilégié si rien ne l'interdit |\n| `create` sur `pods/exec` | Ouvrir un terminal dans n'importe quel pod du namespace |\n| `bind`, `escalate`, `impersonate` | Se donner ou emprunter des droits supérieurs |\n| `update` sur les `ValidatingWebhookConfiguration` | Désactiver les contrôles d'admission |\n\nAttention à `list` sur les *Secrets* : il renvoie leur **contenu**, pas seulement leur nom.\n\n### Les règles\n\n- **Des rôles par namespace** plutôt que des rôles de cluster ; `cluster-admin` réservé à quelques personnes, pour des opérations rares et tracées.\n- **Pas de jokers** (`*`) dans les verbes ou les ressources.\n- **Un [[compte de service]] par application**, avec ses propres droits ; et pour la plupart des applications, qui n'ont **aucune** raison de parler au serveur d'API : `automountServiceAccountToken: false`. Le compte `default` de chaque namespace ne reçoit aucun droit.\n- **Les droits des pipelines** : le pipeline de déploiement du portail peut mettre à jour les déploiements du namespace `portail`, rien d'autre ; pas de `kubeconfig` administrateur dans les secrets du pipeline.\n- **Une revue régulière** des liaisons (`kubectl get clusterrolebindings,rolebindings -A`), et un outil qui répond à « qui peut lire les secrets ? » (`kubectl auth can-i --list --as=…`, ou des outils comme rbac-tool)."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Pendant la migration, le prestataire a lié le compte de service `default` du namespace `portail` à `cluster-admin`, « pour que l'outil de déploiement marche ». Julien découvre la liaison en préparant le TP qui suit : avec elle, une simple faille d'exécution de commandes dans le portail donnerait tout le cluster."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Role et RoleBinding par namespace ; ClusterRole et ClusterRoleBinding avec parcimonie.\n- Droits dangereux : cluster-admin, lecture des secrets, création de pods, exec, bind, escalate, impersonate.\n- Un compte de service par application, sans jeton monté s'il ne parle pas à l'API.\n- Revoir les liaisons régulièrement."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "k8s-rbac"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "des-pods-durcis",
+          "type": "lecon",
+          "titre": "Des pods durcis : contexte de sécurité et normes",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Le contexte de sécurité d'un pod\n\nLe `securityContext` traduit dans le manifeste les règles du module 2 :\n\n```yaml\nspec:\n  automountServiceAccountToken: false\n  securityContext:\n    runAsNonRoot: true\n    runAsUser: 10001\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n    - name: portail\n      image: registre.logivia.example/portail@sha256:…\n      securityContext:\n        allowPrivilegeEscalation: false\n        readOnlyRootFilesystem: true\n        capabilities:\n          drop: [\"ALL\"]\n      resources:\n        requests: { cpu: 200m, memory: 256Mi }\n        limits: { memory: 512Mi }\n```\n\n| Réglage | Effet |\n|---|---|\n| `runAsNonRoot`, `runAsUser` | Le conteneur refuse de démarrer en root |\n| `allowPrivilegeEscalation: false` | Un programme setuid ne peut pas élever ses droits |\n| `readOnlyRootFilesystem: true` | L'intrus ne peut ni déposer d'outil ni modifier l'application (un volume `emptyDir` pour `/tmp` si besoin) |\n| `capabilities.drop: [\"ALL\"]` | Aucune capacité du noyau |\n| `seccompProfile: RuntimeDefault` | Les appels système rares et dangereux sont bloqués |\n| `resources` | Un pod emballé (ou un mineur de cryptomonnaie) n'affame pas le nœud |\n\nEt ce qui ne doit **pas** apparaître : `privileged: true`, `hostPID`, `hostIPC`, `hostNetwork`, des volumes `hostPath`, des capacités ajoutées.\n\n### Les normes de sécurité des pods\n\nKubernetes définit trois **[[normes de sécurité des pods]]** (*Pod Security Standards*) :\n\n- **privileged** : aucune restriction, pour les composants système qui en ont réellement besoin (agents réseau, supervision des nœuds) ;\n- **baseline** : interdit les élévations connues (mode privilégié, partage de l'hôte, `hostPath`, capacités dangereuses) sans rien exiger de l'application ;\n- **restricted** : impose en plus les bonnes pratiques (non root, pas d'élévation, capacités retirées, seccomp).\n\nLe contrôleur d'admission **Pod Security**, intégré à Kubernetes, les applique par namespace, avec une simple étiquette :\n\n```yaml\nmetadata:\n  labels:\n    pod-security.kubernetes.io/enforce: restricted\n```\n\nLes modes `warn` et `audit` permettent de mesurer avant d'imposer. Pour des règles plus fines (registre autorisé, signature des images, étiquettes obligatoires, ressources), on ajoute un moteur de politiques : Kyverno ou OPA Gatekeeper."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Non root, pas d'élévation, système de fichiers en lecture seule, aucune capacité, seccomp, ressources limitées.\n- Jamais privileged, hostPID, hostNetwork, hostPath dans un pod applicatif.\n- Normes : privileged, baseline, restricted ; restricted pour les applications.\n- Pod Security par étiquette de namespace ; Kyverno ou Gatekeeper pour le reste."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "k8s-pss",
+                "nsa-kubernetes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tp-auditer-des-manifestes",
+          "type": "pratique",
+          "titre": "TP : auditer les manifestes du portail",
+          "dureeEstimeeMinutes": 22,
+          "objectif": "À la fin de ce TP, vous saurez **auditer des manifestes Kubernetes** : repérer les pods qui affaiblissent l'isolation, les secrets en clair et les droits RBAC dangereux, puis **réécrire** les manifestes pour qu'ils passent la norme *restricted*.",
+          "environnement": "- Un éditeur de texte. Facultatif : un cluster de test (kind, minikube) pour appliquer vos manifestes corrigés, et `kubectl auth can-i` pour vérifier les droits.\n- Trois manifestes livrés par le prestataire de migration : le namespace, le déploiement du portail et les droits.\n- Le portail lit le mot de passe de sa base dans la variable `DB_PASSWORD`, écrit ses fichiers temporaires dans `/tmp`, et n'appelle jamais le serveur d'API Kubernetes. Le pipeline de déploiement utilise le compte de service `deploiement` (à créer).\n- Le rôle `support-lecture` est destiné au support de premier niveau, qui consulte l'état des pods et leurs journaux. Les valeurs sont fictives.",
+          "fichiers": [
+            {
+              "nom": "portail/namespace.yaml",
+              "langage": "yaml",
+              "description": "Le namespace du portail.",
+              "contenu": "# portail/namespace.yaml (fictif)\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: portail\n  labels:\n    equipe: portail\n"
+            },
+            {
+              "nom": "portail/deploiement.yaml",
+              "langage": "yaml",
+              "description": "Le déploiement du portail.",
+              "contenu": "# portail/deploiement.yaml - fourni par le prestataire de migration (fictif)\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: portail\n  namespace: portail\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: portail\n  template:\n    metadata:\n      labels:\n        app: portail\n    spec:\n      containers:\n        - name: portail\n          image: registre.logivia.example/portail:latest\n          ports:\n            - containerPort: 8080\n          securityContext:\n            privileged: true\n            runAsUser: 0\n          env:\n            - name: DB_PASSWORD\n              value: \"Colis2025!Macon\"\n          volumeMounts:\n            - name: journaux-hote\n              mountPath: /var/log/hote\n      volumes:\n        - name: journaux-hote\n          hostPath:\n            path: /\n"
+            },
+            {
+              "nom": "portail/rbac.yaml",
+              "langage": "yaml",
+              "description": "Les droits du namespace.",
+              "contenu": "# portail/rbac.yaml - fourni par le prestataire de migration (fictif)\napiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: portail-deploiement\nsubjects:\n  - kind: ServiceAccount\n    name: default\n    namespace: portail\nroleRef:\n  kind: ClusterRole\n  name: cluster-admin\n  apiGroup: rbac.authorization.k8s.io\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: support-lecture\n  namespace: portail\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\", \"pods/log\", \"secrets\"]\n    verbs: [\"get\", \"list\", \"watch\"]\n  - apiGroups: [\"\"]\n    resources: [\"pods/exec\"]\n    verbs: [\"create\"]\n"
+            }
+          ],
+          "etapes": [
+            {
+              "titre": "Auditer le déploiement",
+              "markdown": "Relevez dans `deploiement.yaml` tout ce qu'interdit la norme *restricted*, et tout ce qui contredit les bonnes pratiques des modules 2 et 3.",
+              "resultat": "`privileged: true` et `runAsUser: 0` : évasion triviale. Un volume `hostPath` sur `/` de l'hôte, monté sous un nom trompeur (`journaux-hote`) : tout le disque du nœud est lisible et modifiable. Le mot de passe de la base **en clair** dans le manifeste, donc dans le dépôt. L'image `latest`. Aucune limite de ressources, pas de seccomp, capacités non retirées, système de fichiers modifiable, jeton du compte de service monté inutilement."
+            },
+            {
+              "titre": "Auditer les droits",
+              "markdown": "Pour chaque liaison et chaque rôle de `rbac.yaml`, dites qui reçoit quoi, et ce qu'un attaquant en ferait.",
+              "resultat": "Le compte `default` du namespace `portail`, donc **tous les pods** du namespace qui ne précisent pas de compte, est `cluster-admin` : une faille d'exécution dans le portail donne tout le cluster. Le rôle du support donne `list` sur les **secrets** (leur contenu) et `pods/exec` (un terminal dans le portail) : bien plus que consulter l'état et les journaux."
+            },
+            {
+              "titre": "Réécrire les manifestes",
+              "markdown": "Réécrivez les trois fichiers : namespace avec la norme *restricted* imposée, déploiement durci, droits minimaux pour le pipeline et pour le support.",
+              "resultat": "Un namespace étiqueté `restricted`, un déploiement qui passe cette norme (non root, pas d'élévation, lecture seule avec `/tmp` en `emptyDir`, capacités retirées, seccomp, ressources), le mot de passe dans un *Secret* alimenté par le coffre, un compte de service dédié au portail sans jeton, un rôle de déploiement limité, et un support en lecture des pods et journaux seulement."
+            },
+            {
+              "titre": "Mesurer les suites",
+              "markdown": "Ces manifestes tournent en production depuis trois semaines. Que faut-il faire en plus de les corriger ?",
+              "resultat": "Changer le mot de passe de la base (il est dans le dépôt), vérifier dans les journaux d'audit du serveur d'API ce qu'a fait le compte `default` du namespace `portail`, chercher d'autres liaisons à `cluster-admin`, et imposer la norme aux autres namespaces applicatifs."
+            }
+          ],
+          "verification": [
+            {
+              "id": "v1",
+              "texte": "J'ai repéré le mode privilégié, root et le hostPath sur / de l'hôte"
+            },
+            {
+              "id": "v2",
+              "texte": "J'ai repéré que le compte default du namespace est cluster-admin"
+            },
+            {
+              "id": "v3",
+              "texte": "J'ai repéré que le rôle du support lit le contenu des secrets et peut ouvrir un terminal"
+            },
+            {
+              "id": "v4",
+              "texte": "Mon namespace impose la norme restricted, et mon déploiement la respecte"
+            },
+            {
+              "id": "v5",
+              "texte": "J'ai prévu de changer le mot de passe de la base et de consulter l'audit du serveur d'API"
+            }
+          ],
+          "solution": {
+            "titre": "Les manifestes corrigés",
+            "markdown": "```yaml\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: portail\n  labels:\n    equipe: portail\n    pod-security.kubernetes.io/enforce: restricted\n    pod-security.kubernetes.io/enforce-version: latest\n---\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: portail\n  namespace: portail\nautomountServiceAccountToken: false\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: portail\n  namespace: portail\nspec:\n  replicas: 3\n  selector:\n    matchLabels: { app: portail }\n  template:\n    metadata:\n      labels: { app: portail }\n    spec:\n      serviceAccountName: portail\n      automountServiceAccountToken: false\n      securityContext:\n        runAsNonRoot: true\n        runAsUser: 10001\n        seccompProfile: { type: RuntimeDefault }\n      containers:\n        - name: portail\n          image: registre.logivia.example/portail@sha256:<empreinte signée>\n          ports: [{ containerPort: 8080 }]\n          securityContext:\n            allowPrivilegeEscalation: false\n            readOnlyRootFilesystem: true\n            capabilities: { drop: [\"ALL\"] }\n          env:\n            - name: DB_PASSWORD\n              valueFrom:\n                secretKeyRef: { name: portail-base, key: mot-de-passe }\n          resources:\n            requests: { cpu: 200m, memory: 256Mi }\n            limits: { memory: 512Mi }\n          volumeMounts:\n            - { name: tmp, mountPath: /tmp }\n      volumes:\n        - name: tmp\n          emptyDir: { sizeLimit: 100Mi }\n```\n\n```yaml\napiVersion: v1\nkind: ServiceAccount\nmetadata: { name: deploiement, namespace: portail }\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata: { name: deploiement, namespace: portail }\nrules:\n  - apiGroups: [\"apps\"]\n    resources: [\"deployments\"]\n    verbs: [\"get\", \"list\", \"patch\", \"update\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata: { name: deploiement, namespace: portail }\nsubjects: [{ kind: ServiceAccount, name: deploiement, namespace: portail }]\nroleRef: { kind: Role, name: deploiement, apiGroup: rbac.authorization.k8s.io }\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata: { name: support-lecture, namespace: portail }\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\", \"pods/log\"]\n    verbs: [\"get\", \"list\", \"watch\"]\n```\n\n**Remarques :**\n\n- Le *Secret* `portail-base` est alimenté par le coffre (External Secrets Operator ou pilote CSI, module 4) : la valeur n'est jamais dans le dépôt.\n- Le `ClusterRoleBinding` vers `cluster-admin` est **supprimé**, pas remplacé : le portail n'a besoin d'aucun droit sur l'API.\n- Le pipeline met à jour le déploiement ; il ne crée pas de pods, ne lit pas de secrets et n'ouvre pas de terminal.\n- Si le support doit vraiment ouvrir un terminal pour un dépannage, c'est un accès temporaire, demandé et tracé, pas un droit permanent.\n- Avec `enforce: restricted`, l'ancien déploiement aurait été **refusé** à l'admission : la norme empêche le retour de ces erreurs.\n- Le mot de passe de la base a été exposé dans le dépôt : il est changé. Les journaux d'audit du serveur d'API diront si le compte `default` du namespace a servi à autre chose qu'au déploiement."
+          },
+          "nettoyage": "Si vous avez appliqué les manifestes sur un cluster de test, supprimez le namespace (`kubectl delete namespace portail`). Les valeurs du TP sont fictives.",
+          "references": [
+            "k8s-pss",
+            "k8s-rbac"
+          ]
+        },
+        {
+          "id": "fiches-k3",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Serveur d'API",
+              "verso": "Point d'entrée unique : non exposé à tous, accès fédéré."
+            },
+            {
+              "recto": "etcd",
+              "verso": "Tout l'état du cluster, Secrets compris : chiffré avec une clé du KMS."
+            },
+            {
+              "recto": "Jeton du compte de service",
+              "verso": "Monté dans chaque pod par défaut ; automountServiceAccountToken: false si inutile."
+            },
+            {
+              "recto": "Droits dangereux",
+              "verso": "cluster-admin, lecture des secrets, création de pods, exec, bind, escalate, impersonate."
+            },
+            {
+              "recto": "list sur les secrets",
+              "verso": "Renvoie leur contenu, pas seulement leur nom."
+            },
+            {
+              "recto": "securityContext",
+              "verso": "Non root, pas d'élévation, lecture seule, drop ALL, seccomp RuntimeDefault."
+            },
+            {
+              "recto": "Normes de sécurité des pods",
+              "verso": "privileged, baseline, restricted."
+            },
+            {
+              "recto": "Pod Security",
+              "verso": "Étiquette de namespace : pod-security.kubernetes.io/enforce: restricted."
+            }
+          ]
+        },
+        {
+          "id": "quiz-k3",
+          "type": "quiz",
+          "titre": "Quiz du module 3",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Un attaquant exécute des commandes dans un pod. Que cherchera-t-il d'abord pour aller plus loin dans le cluster ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le jeton du compte de service monté dans le pod"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le code source de l'application"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le mot de passe de Julien"
+                },
+                {
+                  "id": "d",
+                  "texte": "La version de Linux"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Avec lui, il parle au serveur d'API avec les droits du compte."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Que renvoie le droit list sur les secrets ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Le contenu des secrets"
+                },
+                {
+                  "id": "b",
+                  "texte": "Seulement leurs noms"
+                },
+                {
+                  "id": "c",
+                  "texte": "Seulement leur date de création"
+                },
+                {
+                  "id": "d",
+                  "texte": "Rien, il faut get"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Ce droit vaut lecture de tous les secrets du namespace.",
+              "references": [
+                "k8s-rbac"
+              ]
+            },
+            {
+              "id": "q3",
+              "type": "choix_multiple",
+              "enonce": "Lesquels de ces droits permettent, de fait, de prendre plus de pouvoir dans le cluster ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "create sur pods"
+                },
+                {
+                  "id": "b",
+                  "texte": "create sur pods/exec"
+                },
+                {
+                  "id": "c",
+                  "texte": "escalate ou bind sur les rôles"
+                },
+                {
+                  "id": "d",
+                  "texte": "get sur pods/log"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Lire les journaux d'un pod est un droit de consultation."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Le portail n'appelle jamais le serveur d'API Kubernetes. Que faire de son jeton de compte de service ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Ne pas le monter : automountServiceAccountToken: false"
+                },
+                {
+                  "id": "b",
+                  "texte": "Lui donner cluster-admin au cas où"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le laisser, il ne sert à rien"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le copier dans l'image"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un jeton inutile ne sert qu'à l'attaquant."
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "Quelle norme de sécurité des pods convient à une application comme le portail ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "restricted"
+                },
+                {
+                  "id": "b",
+                  "texte": "privileged"
+                },
+                {
+                  "id": "c",
+                  "texte": "baseline seulement"
+                },
+                {
+                  "id": "d",
+                  "texte": "Aucune"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "privileged est réservé aux composants système qui en ont besoin.",
+              "references": [
+                "k8s-pss"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Comment imposer la norme restricted à tous les pods du namespace portail ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Avec l'étiquette pod-security.kubernetes.io/enforce: restricted sur le namespace"
+                },
+                {
+                  "id": "b",
+                  "texte": "En le demandant aux développeurs"
+                },
+                {
+                  "id": "c",
+                  "texte": "Avec une NetworkPolicy"
+                },
+                {
+                  "id": "d",
+                  "texte": "Avec un ClusterRoleBinding"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Le contrôleur Pod Security, intégré à Kubernetes, refuse alors les pods non conformes."
+            },
+            {
+              "id": "q7",
+              "type": "vrai_faux",
+              "enonce": "Un volume hostPath sur / de l'hôte donne au conteneur l'accès à tout le disque du nœud.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "D'où son interdiction dès la norme baseline."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Que fait readOnlyRootFilesystem: true ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'intrus ne peut ni déposer d'outil ni modifier l'application dans le conteneur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il chiffre le disque"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il empêche de lire les fichiers"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il rend le pod plus rapide"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un volume emptyDir pour /tmp si l'application en a besoin."
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Sur un Kubernetes géré, le fournisseur décide qui peut parler au serveur d'API et avec quels droits.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "C'est le client : le fournisseur tient le serveur, le client tient les droits."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Pourquoi fixer des limites de ressources aux conteneurs ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour qu'un pod emballé ou détourné n'affame pas le nœud"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour les rendre plus sûrs contre le XSS"
+                },
+                {
+                  "id": "c",
+                  "texte": "Pour réduire la facture du registre"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Un mineur de cryptomonnaie consomme tout ce qu'on lui laisse.",
+              "references": [
+                "nsa-kubernetes"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k4-reseau-secrets-surveillance",
+      "titre": "Réseau, secrets et surveillance",
+      "resume": "Le réseau plat du cluster et les NetworkPolicy, en entrée et en sortie, le service de métadonnées, l'entrée et le chiffrement. Les secrets dans le cluster : etcd chiffré, droits, synchronisation depuis le coffre, identité de charge de travail. Les journaux d'audit, la détection à l'exécution et l'entretien. Un pod qui chauffe un mardi matin.",
+      "objectifs": [
+        "Segmenter le réseau d'un cluster avec des NetworkPolicy",
+        "Protéger les secrets dans un cluster et éviter leur présence dans le dépôt",
+        "Utiliser les journaux d'audit et la détection à l'exécution",
+        "Réagir à un conteneur détourné en gardant les preuves"
+      ],
+      "dureeEstimeeMinutes": 48,
+      "activites": [
+        {
+          "id": "le-reseau-du-cluster",
+          "type": "lecon",
+          "titre": "Le réseau du cluster",
+          "dureeEstimeeMinutes": 11,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Par défaut, dans Kubernetes, **tous les pods peuvent parler à tous les pods**, dans tous les namespaces, et sortir vers Internet. Un pod compromis atteint donc la base de données d'une autre application, l'outil de supervision, le service de métadonnées du fournisseur. C'est l'inverse de la segmentation vue dans la formation « Réseaux et protocoles ».\n\n### Les NetworkPolicy\n\nUne **[[NetworkPolicy]]** dit quels flux un groupe de pods accepte (entrée) et émet (sortie), par étiquettes de pods, namespaces et adresses. Le principe est le même qu'un pare-feu : **tout refuser, puis ouvrir le nécessaire**.\n\n```yaml\n# 1. Rien n'entre ni ne sort dans le namespace portail…\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: { name: tout-refuser, namespace: portail }\nspec:\n  podSelector: {}\n  policyTypes: [\"Ingress\", \"Egress\"]\n---\n# 2. …sauf le trafic du contrôleur d'entrée vers le portail…\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata: { name: entree-portail, namespace: portail }\nspec:\n  podSelector: { matchLabels: { app: portail } }\n  ingress:\n    - from:\n        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: ingress } }\n      ports: [{ port: 8080 }]\n```\n\nPuis une politique de **sortie** pour le portail : la résolution DNS du cluster, la base de données gérée sur son adresse et son port, l'API du partenaire. Rien d'autre : ni le service de métadonnées (`169.254.169.254`), ni Internet en général.\n\nPoints d'attention :\n\n- les NetworkPolicy ne sont appliquées que si le **plugin réseau** du cluster les gère (Calico, Cilium, et la plupart des services gérés une fois l'option activée) ; sinon elles sont acceptées… et ignorées ;\n- on oublie souvent le **DNS** : sans lui, plus rien ne marche, et la tentation est grande de tout rouvrir ;\n- le blocage du **service de métadonnées** pour les pods se fait aussi côté fournisseur (exiger IMDSv2 avec une limite de saut, par exemple), pour qu'une SSRF dans un pod ne récupère pas les identifiants du nœud.\n\n### L'entrée et le chiffrement\n\n- Une seule porte d'entrée : le **contrôleur d'entrée** (Ingress ou Gateway), derrière l'équilibreur du fournisseur, qui porte TLS (certificats ACME, formation « Cryptographie appliquée »), et éventuellement un pare-feu applicatif.\n- Les services internes restent de type `ClusterIP` : pas de `LoadBalancer` ou de `NodePort` ouvert par inadvertance.\n- Entre les pods, un **maillage de services** (Istio, Linkerd) peut chiffrer et authentifier chaque flux par TLS mutuel, et décider qui parle à qui par identité plutôt que par adresse. Utile à grande échelle, pas indispensable pour commencer."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Par défaut, tous les pods se parlent et sortent : il faut des NetworkPolicy.\n- Tout refuser, puis ouvrir le nécessaire, en entrée et en sortie ; ne pas oublier le DNS.\n- Bloquer l'accès des pods au service de métadonnées.\n- Une seule entrée, avec TLS ; des services internes en ClusterIP."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "k8s-network-policies",
+                "nsa-kubernetes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "les-secrets-dans-le-cluster",
+          "type": "lecon",
+          "titre": "Les secrets dans le cluster",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Un objet *Secret* de Kubernetes n'est qu'**encodé** en Base64 (formation « Cryptographie appliquée »). Pour qu'il mérite son nom :\n\n1. **Chiffrer etcd** avec une clé du KMS du fournisseur (chiffrement par enveloppe) : une copie de la base ou d'une sauvegarde ne livre pas les secrets.\n2. **Limiter qui les lit** : aucun `get` ou `list` sur `secrets` hors des comptes qui en ont besoin (module 3). Créer un pod qui monte un secret revient à le lire : le droit `create` sur les pods compte aussi.\n3. **Ne jamais les versionner** : pas de *Secret* en clair dans le dépôt des manifestes. Deux approches :\n   - un opérateur synchronise les secrets **depuis le coffre** (External Secrets Operator), ou un **pilote CSI** les monte directement depuis le coffre dans le pod, sans *Secret* intermédiaire ;\n   - les secrets sont **chiffrés dans le dépôt** pour une clé que seul le cluster possède (Sealed Secrets, SOPS).\n4. **Les monter en fichier** plutôt qu'en variable d'environnement quand c'est possible : les variables se retrouvent plus facilement dans les journaux, les rapports d'erreur et la sortie de `kubectl describe`.\n\n### L'identité de charge de travail\n\nPour accéder aux services du fournisseur (stockage, base, KMS), le pod ne reçoit **aucune clé** : son compte de service Kubernetes est **associé à un rôle** du fournisseur, et la plateforme lui remet des identifiants temporaires (module 1). Le compte de service `portail` reçoit le rôle qui lit et écrit les photos de livraison, et lui seul."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Julien installe External Secrets Operator : le mot de passe de la base, la clé du partenaire et le secret de session viennent du coffre, et changent sans redéployer. Le dépôt des manifestes ne contient plus aucune valeur sensible, ce que l'analyse des secrets du pipeline vérifie à chaque modification."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Un Secret est encodé, pas chiffré : chiffrer etcd avec le KMS.\n- Limiter la lecture des secrets, et la création de pods qui les montent.\n- Jamais en clair dans le dépôt : synchronisés depuis le coffre, ou chiffrés pour le cluster.\n- Identité de charge de travail plutôt que clé pour les services du fournisseur."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "k8s-secrets",
+                "nsa-kubernetes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "surveiller-et-entretenir",
+          "type": "lecon",
+          "titre": "Surveiller et entretenir",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### Les trois sources de journaux\n\n| Source | Ce qu'elle dit | Exemples d'alertes |\n|---|---|---|\n| **Audit de l'API du fournisseur** (module 1) | Qui a changé quoi dans le compte cloud | Une connexion racine, une clé d'accès créée, un stockage rendu public |\n| **Audit du serveur d'API Kubernetes** | Qui a fait quoi dans le cluster | Lecture de secrets par un compte inhabituel, `exec` dans un pod de production, liaison à `cluster-admin`, pod privilégié refusé |\n| **Journaux des applications et des nœuds** | Ce qui se passe dans les conteneurs | Erreurs en rafale, connexions refusées (module 5 de « Sécurité des applications web ») |\n\n### La détection à l'exécution\n\nUn outil de **détection à l'exécution** (Falco, Tetragon, ou celui du fournisseur) observe les appels système des conteneurs et signale ce qui n'est pas normal pour une application : un interpréteur de commandes lancé dans le conteneur du portail, un fichier écrit dans `/usr/bin`, une connexion vers un serveur de minage connu, la lecture du jeton du compte de service par un processus inattendu. Avec des images minimales et un système de fichiers en lecture seule, ces signaux deviennent très parlants : le portail n'a **aucune** raison de lancer `sh`.\n\n### Entretenir\n\n- **Les nœuds** : mises à jour automatiques du système, ou remplacement régulier des nœuds par une image à jour (plus simple et plus sûr que de les corriger un par un).\n- **Kubernetes** : une montée de version planifiée, au moins une par an, avant la fin de support.\n- **Les composants ajoutés** (contrôleur d'entrée, opérateurs, agents de supervision) : ils ont souvent des droits étendus, ils se mettent à jour comme le reste.\n- **Les images** : analysées chaque jour en production, reconstruites régulièrement (module 2)."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Trois sources : audit du fournisseur, audit du serveur d'API, journaux des applications et des nœuds.\n- La détection à l'exécution repère un shell, un fichier ou une connexion anormaux dans un conteneur.\n- Nœuds, Kubernetes, composants ajoutés et images s'entretiennent en continu."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "falco",
+                "nsa-kubernetes"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "logivia-le-pod-qui-chauffe",
+          "type": "scenario",
+          "titre": "Logivia : le pod qui chauffe",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "Mardi, 7 h 40. La supervision signale que les nœuds du cluster de préproduction tournent à 100 % de processeur depuis trois heures. Julien trouve, dans le namespace `essais`, un pod nommé `kube-proxy-update` que personne ne reconnaît, lancé à 4 h 12. Il vous appelle.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Quelle est la première chose à faire ?",
+              "choix": [
+                {
+                  "texte": "Isoler le pod par une NetworkPolicy qui coupe tout trafic, conserver ses informations (manifeste, journaux, image), puis réduire à zéro ce qui l'a créé",
+                  "points": 2,
+                  "retour": "Le pod ne communique plus, et les preuves sont gardées : on saura d'où il vient.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Supprimer le pod tout de suite",
+                  "points": 1,
+                  "retour": "Le processeur redescend, mais on perd ses journaux et son manifeste ; et s'il est recréé par un déploiement ou une tâche planifiée, il revient dans une minute.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Redémarrer tous les nœuds",
+                  "points": 0,
+                  "retour": "Les preuves disparaissent, et ce qui a créé le pod le recréera au redémarrage.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Le pod tourne un mineur de cryptomonnaie. Comment est-il arrivé ? Où regardez-vous ?",
+              "choix": [
+                {
+                  "texte": "Dans les journaux d'audit du serveur d'API : quel compte a créé le pod, à 4 h 12, et depuis quelle adresse",
+                  "points": 2,
+                  "retour": "L'audit montre que le pod a été créé avec le compte de service `outil-ci` du namespace `essais`, dont le jeton figurait en clair dans un fichier du dépôt public d'un ancien stagiaire.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Dans les journaux du mineur lui-même",
+                  "points": 0,
+                  "retour": "Ils disent combien il a miné, pas qui l'a lancé.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Nulle part : l'important est qu'il soit arrêté",
+                  "points": 0,
+                  "retour": "Sans la cause, l'attaquant revient par le même chemin dès ce soir.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "Le compte `outil-ci` avait le droit de créer des pods dans tous les namespaces. Que faites-vous maintenant ?",
+              "choix": [
+                {
+                  "texte": "Révoquer le jeton, vérifier dans l'audit tout ce que ce compte a fait (secrets lus ?), réduire ses droits au strict nécessaire, et prévenir Nadia",
+                  "points": 2,
+                  "retour": "Couper, mesurer, corriger la cause, et informer la RSSI : c'est peut-être plus qu'un mineur. Les formations « Détection et supervision » et « Réponse aux incidents » y reviennent.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Limiter le processeur des pods du namespace essais pour que ça ne se voie plus",
+                  "points": 0,
+                  "retour": "Le mineur tournerait plus lentement, et l'attaquant garderait un compte capable de créer des pods partout.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Changer le mot de passe de Julien",
+                  "points": 0,
+                  "retour": "Ce n'est pas son compte qui a servi.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : isoler et garder les preuves, trouver la cause dans l'audit, couper et corriger."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez la leçon « Surveiller et entretenir » et les droits dangereux du module 3."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "fiches-k4",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Réseau par défaut",
+              "verso": "Tous les pods se parlent et sortent vers Internet."
+            },
+            {
+              "recto": "NetworkPolicy",
+              "verso": "Tout refuser, puis ouvrir le nécessaire, en entrée et en sortie."
+            },
+            {
+              "recto": "Piège du DNS",
+              "verso": "Une politique de sortie doit autoriser la résolution DNS du cluster."
+            },
+            {
+              "recto": "Service de métadonnées",
+              "verso": "Bloqué pour les pods : une SSRF y trouverait les identifiants du nœud."
+            },
+            {
+              "recto": "Secrets dans le dépôt",
+              "verso": "Jamais en clair : synchronisés depuis le coffre, ou chiffrés pour le cluster."
+            },
+            {
+              "recto": "Chiffrement d'etcd",
+              "verso": "Avec une clé du KMS du fournisseur."
+            },
+            {
+              "recto": "Audit du serveur d'API",
+              "verso": "Qui a lu des secrets, ouvert un terminal, créé un pod privilégié."
+            },
+            {
+              "recto": "Détection à l'exécution",
+              "verso": "Un shell, un fichier ou une connexion anormaux dans un conteneur."
+            }
+          ]
+        },
+        {
+          "id": "quiz-k4",
+          "type": "quiz",
+          "titre": "Quiz du module 4",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_unique",
+              "enonce": "Sans NetworkPolicy, quels pods peuvent parler au pod de la base de données ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Tous les pods du cluster, dans tous les namespaces"
+                },
+                {
+                  "id": "b",
+                  "texte": "Seulement ceux du même namespace"
+                },
+                {
+                  "id": "c",
+                  "texte": "Aucun"
+                },
+                {
+                  "id": "d",
+                  "texte": "Seulement ceux qui ont le mot de passe"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Par défaut, le réseau d'un cluster est plat.",
+              "references": [
+                "k8s-network-policies"
+              ]
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Une politique « tout refuser » en sortie casse toute l'application. Quel oubli est le plus probable ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "La résolution DNS du cluster"
+                },
+                {
+                  "id": "b",
+                  "texte": "Le port 443 du contrôleur d'entrée"
+                },
+                {
+                  "id": "c",
+                  "texte": "Le protocole ICMP"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le serveur NTP"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Sans DNS, plus aucun nom ne se résout."
+            },
+            {
+              "id": "q3",
+              "type": "vrai_faux",
+              "enonce": "Une NetworkPolicy est appliquée sur tous les clusters, quel que soit le plugin réseau.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Elle est acceptée mais ignorée si le plugin réseau ne la gère pas."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Pourquoi bloquer l'accès des pods au service de métadonnées du fournisseur ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Pour qu'un pod compromis, ou une SSRF, ne récupère pas les identifiants du nœud"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour accélérer le réseau"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce qu'il est payant"
+                },
+                {
+                  "id": "d",
+                  "texte": "Pour économiser des adresses"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Formation « Sécurité des applications web », module 4."
+            },
+            {
+              "id": "q5",
+              "type": "choix_multiple",
+              "enonce": "Comment éviter les secrets en clair dans le dépôt des manifestes ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les synchroniser depuis le coffre avec un opérateur"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les monter depuis le coffre avec un pilote CSI"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les chiffrer pour une clé du cluster (Sealed Secrets, SOPS)"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les encoder en Base64"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Base64 n'est pas un chiffrement.",
+              "references": [
+                "k8s-secrets"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "choix_unique",
+              "enonce": "Pourquoi le droit de créer des pods compte-t-il autant que celui de lire les secrets ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un pod peut monter n'importe quel secret du namespace et en afficher le contenu"
+                },
+                {
+                  "id": "b",
+                  "texte": "Parce que les pods sont chers"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il ne compte pas"
+                },
+                {
+                  "id": "d",
+                  "texte": "Parce que les pods sont publics"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Créer un pod qui monte un secret revient à le lire."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Quelle source dit quel compte a créé un pod inconnu à 4 h 12 ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les journaux d'audit du serveur d'API Kubernetes"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les journaux du pod"
+                },
+                {
+                  "id": "c",
+                  "texte": "La facture du fournisseur"
+                },
+                {
+                  "id": "d",
+                  "texte": "Le registre d'images"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Qui, quand, depuis où, quelle action."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Que signale un outil de détection à l'exécution comme Falco ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un comportement anormal dans un conteneur : un shell lancé, un fichier système modifié, une connexion suspecte"
+                },
+                {
+                  "id": "b",
+                  "texte": "Les vulnérabilités des images"
+                },
+                {
+                  "id": "c",
+                  "texte": "Les erreurs de syntaxe des manifestes"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les factures"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Avec des images minimales, ces signaux sont très parlants.",
+              "references": [
+                "falco"
+              ]
+            },
+            {
+              "id": "q9",
+              "type": "vrai_faux",
+              "enonce": "Remplacer régulièrement les nœuds par une image à jour est une façon valable de les corriger.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Plus simple et plus sûr que de les corriger un par un."
+            },
+            {
+              "id": "q10",
+              "type": "choix_unique",
+              "enonce": "Face à un pod de minage inconnu, quelle est la meilleure première action ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "L'isoler et garder ses informations, puis remonter à ce qui l'a créé"
+                },
+                {
+                  "id": "b",
+                  "texte": "Redémarrer tous les nœuds"
+                },
+                {
+                  "id": "c",
+                  "texte": "Ignorer, il ne vole pas de données"
+                },
+                {
+                  "id": "d",
+                  "texte": "Supprimer le cluster"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Garder les preuves, puis trouver la cause dans l'audit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "k5-tenir-dans-la-duree",
+      "titre": "Tenir dans la durée",
+      "resume": "Tout décrire en code et le vérifier : infrastructure en code, GitOps, politiques en code dans le pipeline, à l'admission et sur le compte en marche, gestion de la posture et benchmarks du CIS. Reprendre après un incident (sauvegardes hors du compte, reconstruction, exercice) et pouvoir partir. Décider de la bascule du portail, puis la suite du cursus.",
+      "objectifs": [
+        "Expliquer ce qu'apportent l'infrastructure en code et GitOps à la sécurité",
+        "Placer les politiques en code dans le pipeline, à l'admission et sur le compte",
+        "Organiser des sauvegardes qui résistent à la prise de contrôle du compte",
+        "Prendre en compte la réversibilité dans le choix et l'usage d'un fournisseur"
+      ],
+      "dureeEstimeeMinutes": 45,
+      "activites": [
+        {
+          "id": "tout-decrire-en-code",
+          "type": "lecon",
+          "titre": "Tout décrire en code, et le vérifier",
+          "dureeEstimeeMinutes": 12,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Un compte cloud configuré à la main, clic après clic, dérive : personne ne sait plus pourquoi tel port est ouvert, ni qui a créé tel espace de stockage. La réponse : **décrire toute l'infrastructure en code**, la relire et la vérifier comme du code.\n\n### L'infrastructure en code\n\nAvec l'**[[infrastructure en code]]** (Terraform, OpenTofu, Pulumi, les modèles du fournisseur), les réseaux, les comptes de service, les espaces de stockage et le cluster sont décrits dans des fichiers versionnés. Chaque changement passe par une **demande de fusion**, relue, testée, puis appliquée par un pipeline. Les bénéfices pour la sécurité :\n\n- une **revue** avant chaque changement, et un **historique** de qui a changé quoi, et pourquoi ;\n- la **reconstruction** à l'identique d'un environnement (utile après un incident, et pour la reprise d'activité) ;\n- la **vérification automatique** avant application : des analyseurs (Checkov, KICS, Trivy en mode configuration) signalent un stockage public, une base avec une adresse publique, un chiffrement désactivé, un port d'administration ouvert à tous ;\n- la **détection des dérives** : un écart entre le code et la réalité signale une modification manuelle, à expliquer.\n\nLe fichier d'état de Terraform contient souvent des secrets en clair : il se range dans un stockage chiffré, aux droits restreints, jamais dans le dépôt.\n\n### GitOps pour le cluster\n\nPour le cluster, l'approche **[[GitOps]]** (Argo CD, Flux) va plus loin : un agent dans le cluster compare en permanence les manifestes du dépôt à ce qui tourne, et **rétablit** l'état décrit. Plus personne n'a besoin de droits d'écriture directs sur le cluster de production : on modifie le dépôt, l'agent applique. Les droits d'administration se réduisent à l'agent et à quelques comptes d'urgence.\n\n### Les politiques en code\n\nLes règles de sécurité elles-mêmes s'écrivent en code et s'appliquent automatiquement, à plusieurs endroits :\n\n| Où | Outil | Exemple de règle |\n|---|---|---|\n| Dans le pipeline, sur les fichiers | Checkov, Conftest | Aucun espace de stockage sans blocage de l'accès public |\n| À l'admission dans le cluster | Kyverno, OPA Gatekeeper, Pod Security | Images signées du registre de Logivia seulement ; norme *restricted* |\n| Sur le compte cloud en marche | Règles de l'organisation, outils de gestion de la posture | Interdire la création de clés d'accès ; alerter sur une ressource publique |\n\nCes outils de **gestion de la posture de sécurité du cloud** ([[CSPM]], *Cloud Security Posture Management*) comparent en continu la configuration réelle des comptes à un référentiel, comme les **benchmarks du CIS**, et signalent les écarts. Pour Kubernetes, `kube-bench` vérifie les nœuds et la configuration du cluster par rapport au benchmark du CIS."
+            },
+            {
+              "type": "encadre",
+              "variante": "cas",
+              "titre": "Chez Logivia",
+              "markdown": "Julien décrit le compte de production en Terraform et le cluster en GitOps : le pipeline refuse un stockage public ou un pod privilégié avant même qu'il existe. Le prestataire de migration n'aurait pas pu lier `cluster-admin` au compte `default` : la modification aurait dû passer par une demande de fusion relue, et une politique Kyverno l'aurait refusée."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Infrastructure en code : revue, historique, reconstruction, vérification, détection des dérives.\n- L'état de Terraform contient des secrets : stockage chiffré, droits restreints.\n- GitOps : l'agent applique le dépôt, plus personne n'écrit directement en production.\n- Politiques en code : dans le pipeline, à l'admission, sur le compte en marche."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "cis-benchmarks",
+                "kyverno"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "reprendre-et-partir",
+          "type": "lecon",
+          "titre": "Reprendre après un incident, et pouvoir partir",
+          "dureeEstimeeMinutes": 10,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "### La reprise d'activité dans le cloud\n\nLe cloud ne sauvegarde pas à votre place. Le fournisseur garantit la disponibilité de ses services, pas la récupération de **vos** données après une suppression, un chiffrement par rançongiciel ou une erreur.\n\n- **Les données** : sauvegardes des bases gérées (avec restauration à un instant donné), versions et verrouillage des objets stockés (rétention qu'on ne peut pas raccourcir, même administrateur).\n- **Une copie hors du compte** : une sauvegarde dans le même compte disparaît avec lui si un attaquant en prend le contrôle. On copie vers un compte séparé, aux droits distincts, voire vers une autre région ou un autre fournisseur.\n- **La configuration** : elle est dans le dépôt (infrastructure en code, GitOps). Recréer l'environnement, c'est rejouer le code, puis restaurer les données.\n- **Les secrets et les clés** : la clé du KMS qui chiffre les sauvegardes doit survivre à l'incident ; une clé supprimée rend les sauvegardes illisibles.\n- **L'exercice** : une reprise n'est réelle qu'une fois **exercée et chronométrée**, en comparant le temps obtenu à l'objectif fixé par le métier.\n\n### La réversibilité\n\nPouvoir **quitter** un fournisseur fait partie de la sécurité (disponibilité, dépendance, évolution du contexte juridique) :\n\n- privilégier les briques standard (Kubernetes, PostgreSQL, stockage compatible S3) quand le service propriétaire n'apporte pas de bénéfice décisif ;\n- prévoir dans le contrat la restitution des données, dans un format ouvert, et leur effacement ;\n- garder l'infrastructure en code, qui documente ce qu'il faudrait reconstruire ailleurs.\n\nLe règlement européen sur les données (*Data Act*) impose aux fournisseurs de faciliter ce changement depuis 2025."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "À retenir",
+              "markdown": "- Le fournisseur garantit son service, pas la récupération de vos données.\n- Sauvegardes versionnées et verrouillées, copiées hors du compte ; clés qui survivent à l'incident.\n- Configuration dans le dépôt : reconstruire, puis restaurer ; exercer et chronométrer.\n- Réversibilité : briques standard, clauses de restitution, infrastructure en code."
+            },
+            {
+              "type": "references",
+              "ids": [
+                "anssi-secnumcloud"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "remonter-la-chaine",
+          "type": "ordre",
+          "titre": "Remonter la chaîne : de l'idée à l'alerte",
+          "dureeEstimeeMinutes": 3,
+          "consigne": "Une modification du réseau du cluster (ouvrir la sortie du portail vers un nouveau partenaire) suit le chemin GitOps de Logivia. Remettez les étapes dans l'ordre.",
+          "elements": [
+            {
+              "id": "e1",
+              "texte": "Julien modifie la NetworkPolicy dans le dépôt des manifestes"
+            },
+            {
+              "id": "e2",
+              "texte": "Le pipeline analyse les manifestes et vérifie qu'aucun secret ni flux ouvert à tous n'y figure"
+            },
+            {
+              "id": "e3",
+              "texte": "Léa relit et approuve la demande de fusion"
+            },
+            {
+              "id": "e4",
+              "texte": "L'agent GitOps applique la modification au cluster, et l'admission la contrôle"
+            },
+            {
+              "id": "e5",
+              "texte": "L'outil de gestion de la posture vérifie en continu que le cluster correspond au référentiel"
+            }
+          ],
+          "explication": "Écrire, vérifier automatiquement, relire, appliquer par l'agent, surveiller en continu : personne n'a modifié le cluster à la main."
+        },
+        {
+          "id": "logivia-la-bascule-du-portail",
+          "type": "scenario",
+          "titre": "Logivia : la bascule du portail dans le cloud",
+          "dureeEstimeeMinutes": 6,
+          "contexte": "La bascule du portail vers le cloud est prévue dans dix jours. Le prestataire de migration est pressé ; Julien et Nadia vous demandent de trancher trois sujets restés ouverts.",
+          "debut": "n1",
+          "noeuds": {
+            "n1": {
+              "texte": "Le prestataire propose de garder, « le temps de la bascule », un accès administrateur au compte de production avec une clé d'accès, « comme pendant la migration ». Que répondez-vous ?",
+              "choix": [
+                {
+                  "texte": "Un rôle fédéré, nominatif, avec second facteur, limité aux actions de la bascule et à une période fixée, avec une alerte sur son usage",
+                  "points": 2,
+                  "retour": "Le prestataire peut travailler, chaque action est tracée à son nom, et l'accès s'éteint de lui-même.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "D'accord, on supprimera la clé après",
+                  "points": 0,
+                  "retour": "C'est exactement la clé qui a servi après la fin de son contrat, dans le TP du module 1.",
+                  "suivant": "n2"
+                },
+                {
+                  "texte": "Aucun accès : le prestataire envoie ses commandes à Julien, qui les tape",
+                  "points": 1,
+                  "retour": "Sûr, mais lent, et Julien tape des commandes qu'il ne comprend pas toujours. Un accès borné et tracé fait mieux.",
+                  "suivant": "n2"
+                }
+              ]
+            },
+            "n2": {
+              "texte": "Les sauvegardes de la base gérée sont activées, dans le même compte que la production. Est-ce suffisant ?",
+              "choix": [
+                {
+                  "texte": "Non : copier les sauvegardes vers un compte séparé, verrouillées, avec une clé de chiffrement qui survit à la perte du compte de production, et exercer une restauration avant la bascule",
+                  "points": 2,
+                  "retour": "Un attaquant administrateur de la production ne peut plus effacer les sauvegardes, et la restauration est prouvée.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Oui, le fournisseur garantit ses services",
+                  "points": 0,
+                  "retour": "Il garantit son service, pas la récupération de vos données après une suppression par un attaquant qui a vos droits.",
+                  "suivant": "n3"
+                },
+                {
+                  "texte": "Ajouter une deuxième sauvegarde quotidienne dans le même compte",
+                  "points": 0,
+                  "retour": "Elle disparaîtrait avec la première.",
+                  "suivant": "n3"
+                }
+              ]
+            },
+            "n3": {
+              "texte": "L'analyse de posture signale encore 14 écarts au benchmark du CIS, dont 2 élevés (journaux d'audit conservés 7 jours, serveur d'API Kubernetes ouvert à tout Internet). Faut-il repousser la bascule ?",
+              "choix": [
+                {
+                  "texte": "Corriger les deux écarts élevés avant la bascule, ils prennent une heure ; planifier les 12 autres avec un responsable et une date",
+                  "points": 2,
+                  "retour": "Une décision proportionnée : les écarts graves et faciles d'abord, les autres suivis.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Repousser jusqu'à zéro écart",
+                  "points": 0,
+                  "retour": "Zéro écart n'est pas un objectif réaliste ; certains écarts sont même des choix documentés.",
+                  "suivant": "fin"
+                },
+                {
+                  "texte": "Basculer et voir après",
+                  "points": 0,
+                  "retour": "Un serveur d'API ouvert à tous et des journaux qui s'effacent en une semaine : le jour d'un incident, on ne saurait rien.",
+                  "suivant": "fin"
+                }
+              ]
+            }
+          },
+          "paliers": [
+            {
+              "minPoints": 6,
+              "etoiles": 3,
+              "message": "Excellent : accès borné, sauvegardes hors du compte, et des priorités claires."
+            },
+            {
+              "minPoints": 3,
+              "etoiles": 2,
+              "message": "Bonne base. Relisez le module 1 et la leçon sur la reprise d'activité."
+            },
+            {
+              "minPoints": 0,
+              "etoiles": 1,
+              "message": "Relisez les leçons du module, puis rejouez."
+            }
+          ]
+        },
+        {
+          "id": "et-maintenant",
+          "type": "lecon",
+          "titre": "Et maintenant : la suite du cursus",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "blocs": [
+            {
+              "type": "texte",
+              "markdown": "Vous savez maintenant répartir les responsabilités avec un fournisseur de cloud, ramener des droits au moindre privilège et éliminer les clés permanentes, construire des images sûres et vérifier leur origine, durcir un cluster Kubernetes (droits, pods, réseau, secrets), surveiller et entretenir, tout décrire en code et préparer la reprise.\n\nDeux formations terminent le cursus :\n\n- **Détection et supervision** : rassembler les journaux du fournisseur, du cluster et des applications, et repérer une attaque en cours ;\n- **Réponse aux incidents et gestion de crise** : que faire, et dans quel ordre, quand l'alerte est réelle.\n\nLogivia continue : le portail tourne dans le cloud, son compte n'a plus aucune clé permanente, et son cluster refuse les pods privilégiés et les images non signées."
+            },
+            {
+              "type": "encadre",
+              "variante": "a_retenir",
+              "titre": "Trois vérifications à faire cette semaine",
+              "markdown": "1. Lister les clés d'accès permanentes de vos comptes cloud, avec leur propriétaire et leur dernier usage.\n2. Chercher les liaisons à `cluster-admin` dans un cluster que vous gérez (`kubectl get clusterrolebindings -o wide`).\n3. Vérifier que les sauvegardes de votre application sont copiées hors du compte qui les produit."
+            }
+          ]
+        },
+        {
+          "id": "fiches-k5",
+          "type": "fiches",
+          "titre": "Fiches de révision",
+          "obligatoire": false,
+          "dureeEstimeeMinutes": 3,
+          "cartes": [
+            {
+              "recto": "Infrastructure en code",
+              "verso": "Revue, historique, reconstruction, vérification avant application, détection des dérives."
+            },
+            {
+              "recto": "État de Terraform",
+              "verso": "Contient des secrets : stockage chiffré, droits restreints, jamais dans le dépôt."
+            },
+            {
+              "recto": "GitOps",
+              "verso": "Un agent applique le dépôt ; plus d'écriture directe en production."
+            },
+            {
+              "recto": "Politiques en code",
+              "verso": "Dans le pipeline, à l'admission, sur le compte en marche."
+            },
+            {
+              "recto": "CSPM",
+              "verso": "Compare en continu la configuration des comptes à un référentiel."
+            },
+            {
+              "recto": "kube-bench",
+              "verso": "Vérifie un cluster par rapport au benchmark du CIS."
+            },
+            {
+              "recto": "Sauvegardes cloud",
+              "verso": "Versionnées, verrouillées, copiées hors du compte ; restauration exercée."
+            },
+            {
+              "recto": "Réversibilité",
+              "verso": "Briques standard, restitution des données prévue au contrat."
+            }
+          ]
+        },
+        {
+          "id": "quiz-k5",
+          "type": "quiz",
+          "titre": "Quiz du module 5",
+          "tirage": 8,
+          "seuil": 0.75,
+          "dureeEstimeeMinutes": 8,
+          "questions": [
+            {
+              "id": "q1",
+              "type": "choix_multiple",
+              "enonce": "Qu'apporte l'infrastructure en code à la sécurité ? (plusieurs réponses)",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Une revue avant chaque changement"
+                },
+                {
+                  "id": "b",
+                  "texte": "Un historique de qui a changé quoi"
+                },
+                {
+                  "id": "c",
+                  "texte": "La reconstruction à l'identique"
+                },
+                {
+                  "id": "d",
+                  "texte": "La suppression des vulnérabilités des images"
+                }
+              ],
+              "bonnes": [
+                "a",
+                "b",
+                "c"
+              ],
+              "explication": "Les images ont leurs propres analyses (module 2)."
+            },
+            {
+              "id": "q2",
+              "type": "choix_unique",
+              "enonce": "Où ranger le fichier d'état de Terraform ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Dans un stockage chiffré aux droits restreints"
+                },
+                {
+                  "id": "b",
+                  "texte": "Dans le dépôt, avec le code"
+                },
+                {
+                  "id": "c",
+                  "texte": "Sur le poste de Julien"
+                },
+                {
+                  "id": "d",
+                  "texte": "Dans un espace de stockage public"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Il contient souvent des secrets en clair."
+            },
+            {
+              "id": "q3",
+              "type": "choix_unique",
+              "enonce": "Avec GitOps, comment une modification arrive-t-elle dans le cluster de production ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Par le dépôt : un agent du cluster applique ce qui y est décrit"
+                },
+                {
+                  "id": "b",
+                  "texte": "Par kubectl, depuis le poste de l'administrateur"
+                },
+                {
+                  "id": "c",
+                  "texte": "Par courriel"
+                },
+                {
+                  "id": "d",
+                  "texte": "Par le fournisseur"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Plus personne n'a besoin d'écrire directement dans le cluster."
+            },
+            {
+              "id": "q4",
+              "type": "choix_unique",
+              "enonce": "Que fait un outil de gestion de la posture de sécurité du cloud (CSPM) ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Il compare en continu la configuration réelle des comptes à un référentiel"
+                },
+                {
+                  "id": "b",
+                  "texte": "Il chiffre les données"
+                },
+                {
+                  "id": "c",
+                  "texte": "Il remplace le pare-feu"
+                },
+                {
+                  "id": "d",
+                  "texte": "Il analyse le code source"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Par exemple aux benchmarks du CIS.",
+              "references": [
+                "cis-benchmarks"
+              ]
+            },
+            {
+              "id": "q5",
+              "type": "choix_unique",
+              "enonce": "À quel moment une politique Kyverno refuse-t-elle un pod privilégié ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "À l'admission, quand le pod est soumis au serveur d'API"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pendant la construction de l'image"
+                },
+                {
+                  "id": "c",
+                  "texte": "Une semaine après"
+                },
+                {
+                  "id": "d",
+                  "texte": "Jamais, elle ne fait qu'avertir"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Elle peut aussi seulement avertir ou auditer, selon son mode.",
+              "references": [
+                "kyverno"
+              ]
+            },
+            {
+              "id": "q6",
+              "type": "vrai_faux",
+              "enonce": "Le fournisseur de cloud garantit la récupération de vos données si un attaquant les supprime avec vos droits.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "f"
+              ],
+              "explication": "Il garantit son service ; la sauvegarde de vos données vous revient."
+            },
+            {
+              "id": "q7",
+              "type": "choix_unique",
+              "enonce": "Pourquoi copier les sauvegardes dans un compte séparé ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un attaquant qui contrôle le compte de production ne peut pas les effacer"
+                },
+                {
+                  "id": "b",
+                  "texte": "Pour payer moins cher"
+                },
+                {
+                  "id": "c",
+                  "texte": "Parce que c'est plus rapide"
+                },
+                {
+                  "id": "d",
+                  "texte": "Ce n'est pas utile"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Avec un verrouillage qui empêche de raccourcir la rétention."
+            },
+            {
+              "id": "q8",
+              "type": "choix_unique",
+              "enonce": "Que se passe-t-il si la clé du KMS qui chiffre les sauvegardes est supprimée ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Les sauvegardes deviennent illisibles"
+                },
+                {
+                  "id": "b",
+                  "texte": "Rien, les sauvegardes sont en clair"
+                },
+                {
+                  "id": "c",
+                  "texte": "La clé est recréée automatiquement à l'identique"
+                },
+                {
+                  "id": "d",
+                  "texte": "Les données sont déchiffrées"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "La clé doit survivre à l'incident."
+            },
+            {
+              "id": "q9",
+              "type": "choix_unique",
+              "enonce": "Le prestataire veut garder une clé d'administrateur « le temps de la bascule ». Quelle est la meilleure réponse ?",
+              "options": [
+                {
+                  "id": "a",
+                  "texte": "Un rôle fédéré nominatif, avec second facteur, limité en actions et en durée"
+                },
+                {
+                  "id": "b",
+                  "texte": "Accepter, et supprimer la clé après"
+                },
+                {
+                  "id": "c",
+                  "texte": "Lui donner le compte racine"
+                },
+                {
+                  "id": "d",
+                  "texte": "Lui donner la clé de Julien"
+                }
+              ],
+              "bonnes": [
+                "a"
+              ],
+              "explication": "Chaque action est tracée à son nom, et l'accès s'éteint seul."
+            },
+            {
+              "id": "q10",
+              "type": "vrai_faux",
+              "enonce": "Pouvoir quitter un fournisseur de cloud fait partie de la sécurité.",
+              "options": [
+                {
+                  "id": "v",
+                  "texte": "Vrai"
+                },
+                {
+                  "id": "f",
+                  "texte": "Faux"
+                }
+              ],
+              "bonnes": [
+                "v"
+              ],
+              "explication": "Disponibilité, dépendance et évolution du contexte juridique."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
