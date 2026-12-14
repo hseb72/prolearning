@@ -249,7 +249,7 @@ describe.skipIf(!databasesAvailable)('cursus', () => {
     );
     const report = (await importFile(equipe, content)).json();
     expect(report.problemes).toEqual([]);
-    expect(report.cursus).toMatchObject({ id: 'cybersecurite', etapes: 11 });
+    expect(report.cursus).toMatchObject({ id: 'cybersecurite', etapes: 10 });
   });
 
   it('refuse un cursus incohérent et dit pourquoi', async () => {

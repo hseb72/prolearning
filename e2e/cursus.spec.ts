@@ -20,7 +20,7 @@ test.describe('cursus', () => {
     await playAs(page, 'Emma Petit');
     await page.goto('/parcours');
     const section = page.getByRole('region', { name: 'Cursus' });
-    await expect(section).toContainText('0/11 formations terminées');
+    await expect(section).toContainText('0/10 formations terminées');
     await expect(section).not.toContainText('bientôt disponible');
     await section
       .getByRole('link', {
@@ -40,13 +40,13 @@ test.describe('cursus', () => {
         page.getByRole('heading', { level: 3, name: new RegExp(`^Étape ${n}`) }),
       ).toBeVisible();
     }
-    // Fondamentaux et Kubernetes sont prêtes ; Fondamentaux, saisie en premier, est conseillée.
+    // Fondamentaux est prête et conseillée.
     const step = (titre: string) =>
       page
         .locator('li.step')
         .filter({ has: page.getByRole('heading', { level: 4, name: titre, exact: true }) });
     await expect(step('Fondamentaux de la cybersécurité')).toContainText('Prête');
-    await expect(step('Kubernetes : les fondamentaux')).toContainText('Prête');
+    await expect(page.locator('li.step')).toHaveCount(10);
     // Réseaux, Durcir, Identités et Gouvernance sont publiées, mais leur prérequis n'est pas encore fait.
     for (const titre of [
       'Réseaux et protocoles, vus par la sécurité',
@@ -67,7 +67,7 @@ test.describe('cursus', () => {
     );
     await expect(step('Sécurité du cloud et des conteneurs')).toContainText('Prérequis à faire');
     await expect(step('Sécurité du cloud et des conteneurs')).toContainText(
-      'Conseillé avant : Durcir les systèmes (Linux, Windows), Identités et accès, Kubernetes : les fondamentaux',
+      'Conseillé avant : Durcir les systèmes (Linux, Windows), Identités et accès',
     );
     await expect(step('Détection et supervision')).toContainText('Prérequis à faire');
     await expect(step('Détection et supervision')).toContainText(
@@ -78,7 +78,7 @@ test.describe('cursus', () => {
     );
     await expect(page.locator('.summary')).toContainText('Fondamentaux de la cybersécurité');
     await expect(step('Sécurité du cloud et des conteneurs')).toContainText(
-      'Après : Durcir les systèmes (Linux, Windows), Identités et accès, Kubernetes : les fondamentaux',
+      'Après : Durcir les systèmes (Linux, Windows), Identités et accès',
     );
     const graph = page.getByRole('img', { name: /Graphe du cursus/ });
     if (info.project.name === 'mobile-375') await expect(graph).toBeHidden();
@@ -169,12 +169,12 @@ test.describe('cursus', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify({ ...file, id, titre: `Cursus importé ${id}` })),
     });
-    await expect(zone).toContainText('11 formations');
+    await expect(zone).toContainText('10 formations');
     await expect(zone).toContainText('il arrivera en brouillon');
     await zone.getByRole('button', { name: 'Importer', exact: true }).click();
 
     const row = page.locator('li.row').filter({ hasText: `Cursus importé ${id}` });
-    await expect(row).toContainText('Brouillon · 11 formations');
+    await expect(row).toContainText('Brouillon · 10 formations');
     await expectNoHorizontalOverflow(page);
     await row.getByRole('button', { name: /^Supprimer/ }).click();
     await confirmDialog(page, 'Supprimer');

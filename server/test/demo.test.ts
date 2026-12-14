@@ -76,9 +76,9 @@ describe.skipIf(!databasesAvailable)('jeu de démonstration et réinitialisation
       'cyber-applications-web',
       'cyber-cloud-conteneurs',
     ]);
-    // Le cursus cybersécurité : onze étapes, toutes publiées.
+    // Le cursus cybersécurité : dix étapes, toutes publiées ; Kubernetes est conseillée hors cursus.
     const cursus = (await get('/api/cursus/cybersecurite')).json();
-    expect(cursus.total).toBe(11);
+    expect(cursus.total).toBe(10);
     expect(cursus.etapes.filter((s: Json) => s.disponible).map((s: Json) => s.formation)).toEqual([
       'cyber-fondamentaux',
       'cyber-reseaux',
@@ -87,12 +87,11 @@ describe.skipIf(!databasesAvailable)('jeu de démonstration et réinitialisation
       'cyber-gouvernance',
       'cyber-cryptographie',
       'cyber-applications-web',
-      'kubernetes-fondamentaux',
       'cyber-cloud-conteneurs',
       'cyber-detection',
       'cyber-incidents',
     ]);
-    expect(cursus.niveaux.map((n: string[]) => n.length)).toEqual([2, 4, 4, 1]);
+    expect(cursus.niveaux.map((n: string[]) => n.length)).toEqual([1, 4, 4, 1]);
   });
 
   it('ne recharge pas une base déjà remplie au démarrage', async () => {
