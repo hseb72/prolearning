@@ -2,7 +2,7 @@
   "format": "3s-formation",
   "formatVersion": "1.0",
   "id": "socle-et-patterns",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "langue": "fr",
   "titre": "Du dépôt à la production en une semaine",
   "sousTitre": "Standards, patterns d'architecture et socle d'hébergement des applications",
@@ -344,7 +344,7 @@
             {
               "type": "encadre",
               "variante": "a_retenir",
-              "markdown": "- La **simplicité** rend la sécurité vérifiable : on ne protège bien que ce qu'on comprend.\n- La **standardisation** rend la simplicité tenable : sans elle, chaque nouvelle application ajoute sa propre complexité.\n- La **sécurité** n'est pas demandée à chaque équipe : elle est intégrée une fois, dans le pattern et dans le socle."
+              "markdown": "- La **simplicité** rend la sécurité vérifiable : on ne protège bien que ce qu'on comprend.\n- La **standardisation** rend la simplicité tenable : sans elle, chaque nouvelle application ajoute sa propre complexité.\n- La **sécurité** n'est pas demandée à chaque équipe : elle est intégrée une fois, dans le [[pattern]] et dans le socle."
             },
             {
               "type": "texte",
@@ -368,7 +368,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "La démarche s'est déroulée en sept étapes. Chacune a produit un résultat concret, qu'on retrouve aujourd'hui dans les dépôts.\n\n| # | Étape | Ce qu'on a fait | Ce que ça a produit |\n|---|---|---|---|\n| 1 | Standards technologiques | Choisir une pile commune | TypeScript, Angular servi par nginx, API Node.js, PostgreSQL, images sur GHCR, Argo CD |\n| 2 | Patterns d'architecture | Définir des architectures reproductibles | Les patterns `dedicated` et `shared`, avec leurs compromis |\n| 3 | Patterns d'implémentation | Décrire ce qu'on maîtrise : déploiement, sécurité, supervision, observabilité | Le chart Helm `app`, son contrat, ses règles de sécurité et de supervision |\n| 4 | Socle d'infrastructure | Construire l'accueil de ces architectures | `homelab-platform` : edge, Kong, PostgreSQL, MinIO, Redis, Vault, SSO, supervision |\n| 5 | Du dépôt à la production | Automatiser le chemin | CI, chart publié et signé, promotion GitOps, Argo CD |\n| 6 | Applications pilotes | Prouver que la chaîne fonctionne | xpms pour `dedicated`, TreasureHunters pour `shared` |\n| 7 | Reproduction | Démontrer l'efficacité | Les applications suivantes, chacune en quelques jours |"
+              "markdown": "La démarche s'est déroulée en sept étapes. Chacune a produit un résultat concret, qu'on retrouve aujourd'hui dans les dépôts.\n\n| # | Étape | Ce qu'on a fait | Ce que ça a produit |\n|---|---|---|---|\n| 1 | Standards technologiques | Choisir une pile commune | TypeScript, Angular servi par nginx, API Node.js, PostgreSQL, images sur GHCR, Argo CD |\n| 2 | Patterns d'architecture | Définir des architectures reproductibles | Les patterns `dedicated` et `shared`, avec leurs compromis |\n| 3 | Patterns d'implémentation | Décrire ce qu'on maîtrise : déploiement, sécurité, supervision, observabilité | Le chart Helm `app`, son contrat, ses règles de sécurité et de supervision |\n| 4 | [[Socle]] d'infrastructure | Construire l'accueil de ces architectures | `homelab-platform` : [[edge]], Kong, PostgreSQL, MinIO, Redis, Vault, SSO, supervision |\n| 5 | Du dépôt à la production | Automatiser le chemin | CI, chart publié et signé, promotion [[GitOps]], Argo CD |\n| 6 | Applications pilotes | Prouver que la chaîne fonctionne | xpms pour `dedicated`, TreasureHunters pour `shared` |\n| 7 | Reproduction | Démontrer l'efficacité | Les applications suivantes, chacune en quelques jours |"
             },
             {
               "type": "encadre",
@@ -383,7 +383,7 @@
             {
               "type": "approfondir",
               "titre": "Pourquoi des pilotes avant la reproduction ?",
-              "markdown": "Un pattern décrit sur le papier a toujours des trous : un cas non prévu, une valeur qu'on ne peut pas régler, une hypothèse fausse sur le socle. Une application pilote sert à **trouver ces trous** avant qu'ils ne coûtent à toutes les applications suivantes.\n\nLes deux pilotes ont joué ce rôle : xpms a révélé que l'outillage ne devait pas vivre dans une application ; TreasureHunters a révélé les écarts entre le chart et le socle qui ont conduit au réalignement (module 4).",
+              "markdown": "Un [[pattern]] décrit sur le papier a toujours des trous : un cas non prévu, une valeur qu'on ne peut pas régler, une hypothèse fausse sur le socle. Une application pilote sert à **trouver ces trous** avant qu'ils ne coûtent à toutes les applications suivantes.\n\nLes deux pilotes ont joué ce rôle : xpms a révélé que l'outillage ne devait pas vivre dans une application ; TreasureHunters a révélé les écarts entre le chart et le socle qui ont conduit au réalignement (module 4).",
               "references": [
                 "hp-alignement"
               ]
@@ -398,12 +398,12 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "La séparation en dépôts n'est pas une commodité d'organisation : elle **matérialise** la démarche.\n\n| Dépôt | Rôle dans la démarche | Ce qu'il contient |\n|---|---|---|\n| `platform-patterns` | **La définition** (étapes 2 et 3) | Le chart `app` (modes `dedicated` et `shared`), le chart `platform` (gabarit du socle partagé), le catalogue des patterns, les décisions d'architecture. Aucune application. |\n| `homelab-platform` | **L'implémentation** (étapes 4 et 5) | L'instance du socle (valeurs de `charts/platform`), l'outillage (SSO, Argo CD, supervision, mesure d'audience), les hôtes d'API, les runbooks et les agents. |\n| Dépôt de chaque application | **La consommation** (étapes 6 et 7) | Son code, et son dossier `deploy/` : un fichier de valeurs du chart `app` et une Application Argo CD qui pointe une version précise du chart. |"
+              "markdown": "La séparation en dépôts n'est pas une commodité d'organisation : elle **matérialise** la démarche.\n\n| Dépôt | Rôle dans la démarche | Ce qu'il contient |\n|---|---|---|\n| `platform-patterns` | **La définition** (étapes 2 et 3) | Le chart `app` (modes `dedicated` et `shared`), le chart `platform` (gabarit du [[socle]] partagé), le catalogue des patterns, les décisions d'architecture. Aucune application. |\n| `homelab-platform` | **L'implémentation** (étapes 4 et 5) | L'instance du socle (valeurs de `charts/platform`), l'outillage (SSO, Argo CD, supervision, mesure d'audience), les hôtes d'API, les runbooks et les agents. |\n| Dépôt de chaque application | **La consommation** (étapes 6 et 7) | Son code, et son dossier `deploy/` : un fichier de valeurs du chart `app` et une Application Argo CD qui pointe une version précise du chart. |"
             },
             {
               "type": "encadre",
               "variante": "a_retenir",
-              "markdown": "**App → Pattern, jamais l'inverse.** Le dépôt des patterns ne sait rien des applications ; le socle les accueille sans les énumérer ; chaque application déclare ce dont elle a besoin, chez elle.",
+              "markdown": "**App → [[Pattern]], jamais l'inverse.** Le dépôt des patterns ne sait rien des applications ; le socle les accueille sans les énumérer ; chaque application déclare ce dont elle a besoin, chez elle.",
               "titre": "La règle qui rend la reproduction possible"
             },
             {
@@ -413,7 +413,7 @@
             {
               "type": "approfondir",
               "titre": "Le chart `platform` est un gabarit, pas le socle",
-              "markdown": "`platform-patterns` publie aussi un chart `platform`, qui décrit le socle partagé (edge, Kong, Vault, PostgreSQL, MinIO, Redis) sous forme d'[[app-of-apps]]. Mais ce chart ne contient aucune valeur réelle : c'est `homelab-platform` qui l'**instancie**, avec ses propres valeurs et une version épinglée.\n\nLe catalogue des patterns le dit explicitement : une instance du socle peut être construite avec `charts/platform`, ou par tout autre moyen qui honore le contrat.",
+              "markdown": "`platform-patterns` publie aussi un chart `platform`, qui décrit le socle partagé ([[edge]], Kong, Vault, PostgreSQL, MinIO, Redis) sous forme d'[[app-of-apps]]. Mais ce chart ne contient aucune valeur réelle : c'est `homelab-platform` qui l'**instancie**, avec ses propres valeurs et une version épinglée.\n\nLe catalogue des patterns le dit explicitement : une instance du socle peut être construite avec `charts/platform`, ou par tout autre moyen qui honore le contrat.",
               "references": [
                 "pp-readme"
               ]
@@ -433,7 +433,7 @@
             {
               "type": "encadre",
               "variante": "exemple",
-              "markdown": "Quand ProLearning a rejoint le socle, ses workflows de construction d'images et de promotion ont été repris « tels quels » de TreasureHunters, la pilote `shared`. Même pile, mêmes images de base, mêmes conventions : le travail était déjà fait.",
+              "markdown": "Quand ProLearning a rejoint le [[socle]], ses workflows de construction d'images et de promotion ont été repris « tels quels » de TreasureHunters, la pilote `shared`. Même pile, mêmes images de base, mêmes conventions : le travail était déjà fait.",
               "titre": "La mutualisation, concrètement"
             },
             {
@@ -785,7 +785,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "Deux patterns d'architecture couvrent les besoins des applications ; chaque [[pattern]] est décrit une fois et réutilisé. Un **seul chart Helm**, `app`, les sert tous les deux, par une bascule `mode: dedicated | shared`.\n\n| | `dedicated` | `shared` |\n|---|---|---|\n| Namespaces | Trois par application : frontend, gateway, backend | Deux par application : `ui-‹app›` et `api-‹app›` |\n| Gateway | Sa propre Kong | Kong partagée, pour `/api` seulement |\n| Données | Ses propres PostgreSQL, MinIO, Redis | Une base, un seau, un préfixe Redis dans les moteurs mutualisés |\n| Isolation | Physique | Namespaces, réseau, base, seau, préfixe et routes à soi ; seuls les moteurs sont partagés |\n| Rayon d'impact | L'application seule | L'application côté réseau ; une panne d'un moteur partagé touche tout le monde |\n| Coût | Élevé : une pile complète par application | Faible : un socle, des applications légères |\n| Mise en route | Déployer une pile complète | Déclarer les services utilisés, recevoir sa part |"
+              "markdown": "Deux patterns d'architecture couvrent les besoins des applications ; chaque [[pattern]] est décrit une fois et réutilisé. Un **seul chart Helm**, `app`, les sert tous les deux, par une bascule `mode: dedicated | shared`.\n\n| | `dedicated` | `shared` |\n|---|---|---|\n| Namespaces | Trois par application : frontend, gateway, backend | Deux par application : `ui-‹app›` et `api-‹app›` |\n| Gateway | Sa propre Kong | Kong partagée, pour `/api` seulement |\n| Données | Ses propres PostgreSQL, MinIO, Redis | Une base, un seau, un préfixe Redis dans les moteurs mutualisés |\n| Isolation | Physique | Namespaces, réseau, base, seau, préfixe et routes à soi ; seuls les moteurs sont partagés |\n| Rayon d'impact | L'application seule | L'application côté réseau ; une panne d'un moteur partagé touche tout le monde |\n| Coût | Élevé : une pile complète par application | Faible : un [[socle]], des applications légères |\n| Mise en route | Déployer une pile complète | Déclarer les services utilisés, recevoir sa part |"
             },
             {
               "type": "encadre",
@@ -816,7 +816,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "Dans le pattern `shared`, aucune liste ne dit « quelles applications utilisent PostgreSQL ». C'est **chaque application** qui le déclare, par une [[étiquette de client]] sur son namespace API :\n\n```yaml\nmetadata:\n  labels:\n    platform-patterns.io/postgres-client: \"true\"\n    platform-patterns.io/minio-client: \"true\"\n```\n\nLa règle réseau de chaque service mutualisé n'admet que les namespaces qui portent **son** étiquette. Une application n'ouvre donc que les portes qu'elle a déclarées, et retirer l'étiquette referme la porte.\n\nCes étiquettes sont posées par le chart lui-même, à partir de ce que l'application déclare dans ses valeurs (`shared.clients`)."
+              "markdown": "Dans le [[pattern]] `shared`, aucune liste ne dit « quelles applications utilisent PostgreSQL ». C'est **chaque application** qui le déclare, par une [[étiquette de client]] sur son namespace API :\n\n```yaml\nmetadata:\n  labels:\n    platform-patterns.io/postgres-client: \"true\"\n    platform-patterns.io/minio-client: \"true\"\n```\n\nLa règle réseau de chaque service mutualisé n'admet que les namespaces qui portent **son** étiquette. Une application n'ouvre donc que les portes qu'elle a déclarées, et retirer l'étiquette referme la porte.\n\nCes étiquettes sont posées par le chart lui-même, à partir de ce que l'application déclare dans ses valeurs (`shared.clients`)."
             },
             {
               "type": "encadre",
@@ -825,7 +825,7 @@
             },
             {
               "type": "texte",
-              "markdown": "### L'exception assumée : les hôtes d'API\n\nIl y a une seule ressource centralisée : le **nom d'hôte d'API** de chaque application (`api.‹app›.crealcs.com`). Il est déclaré dans le namespace `kong` du socle, dans un fichier qui grandit d'une entrée par application.\n\nLa raison est technique : un Ingress Kubernetes ne peut viser qu'un Service de **son propre** namespace, et le proxy Kong vit dans le namespace du socle. Les **routes**, elles, restent chez l'application."
+              "markdown": "### L'exception assumée : les hôtes d'API\n\nIl y a une seule ressource centralisée : le **nom d'hôte d'API** de chaque application (`api.‹app›.crealcs.com`). Il est déclaré dans le namespace `kong` du [[socle]], dans un fichier qui grandit d'une entrée par application.\n\nLa raison est technique : un Ingress Kubernetes ne peut viser qu'un Service de **son propre** namespace, et le proxy Kong vit dans le namespace du socle. Les **routes**, elles, restent chez l'application."
             },
             {
               "type": "references",
@@ -871,7 +871,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "La sécurité la plus stricte n'est pas demandée à chaque équipe : elle est **rendue par le chart et par le socle**. Une application qui suit le pattern la reçoit sans y penser.\n\n| Protection | Comment elle s'applique |\n|---|---|\n| **Isolation réseau** | NetworkPolicies refusées par défaut : seul l'[[edge]] atteint l'interface, seul Kong atteint l'API, l'API n'atteint que les services déclarés et Vault. |\n| **Conteneurs restreints** | Profil Pod Security `restricted` : utilisateur non root (numérique), pas d'élévation de privilèges, toutes les capacités retirées, profil seccomp par défaut. |\n| **Secrets hors Git** | Le chart ne référence que des **noms** de secrets ; le contenu est créé à part. |\n| **Identifiants dynamiques** | Vault génère des identifiants PostgreSQL de courte durée, propres à chaque pod ; l'application les relit et se reconnecte. |\n| **Pare-feu applicatif** | ModSecurity et les règles OWASP sur l'edge, avec TLS. |\n| **Un seul point de contrôle** | L'interface ne traverse jamais Kong ; une API n'est jamais appelée en direct, toujours par Kong. |"
+              "markdown": "La sécurité la plus stricte n'est pas demandée à chaque équipe : elle est **rendue par le chart et par le [[socle]]**. Une application qui suit le [[pattern]] la reçoit sans y penser.\n\n| Protection | Comment elle s'applique |\n|---|---|\n| **Isolation réseau** | NetworkPolicies refusées par défaut : seul l'[[edge]] atteint l'interface, seul Kong atteint l'API, l'API n'atteint que les services déclarés et Vault. |\n| **Conteneurs restreints** | Profil Pod Security `restricted` : utilisateur non root (numérique), pas d'élévation de privilèges, toutes les capacités retirées, profil seccomp par défaut. |\n| **Secrets hors Git** | Le chart ne référence que des **noms** de secrets ; le contenu est créé à part. |\n| **Identifiants dynamiques** | Vault génère des identifiants PostgreSQL de courte durée, propres à chaque pod ; l'application les relit et se reconnecte. |\n| **Pare-feu applicatif** | ModSecurity et les règles OWASP sur l'edge, avec TLS. |\n| **Un seul point de contrôle** | L'interface ne traverse jamais Kong ; une API n'est jamais appelée en direct, toujours par Kong. |"
             },
             {
               "type": "encadre",
@@ -904,7 +904,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "Le pattern intègre aussi ce qu'il faut pour **mesurer** une application, sans rien réinventer.\n\n- L'application déclare ce qui doit être collecté (un `ServiceMonitor`) et ses propres alertes (une `PrometheusRule`) ; le chart les rend.\n- Le socle collecte (vmagent), stocke (VictoriaMetrics) et affiche (Grafana) ; les alertes passent par vmalert et arrivent sur Slack.\n- Un **rapport des routes Kong** est généré chaque jour, en lecture seule.\n- La **mesure d'audience** est mutualisée (Matomo), avec un site par application."
+              "markdown": "Le [[pattern]] intègre aussi ce qu'il faut pour **mesurer** une application, sans rien réinventer.\n\n- L'application déclare ce qui doit être collecté (un `ServiceMonitor`) et ses propres alertes (une `PrometheusRule`) ; le chart les rend.\n- Le [[socle]] collecte (vmagent), stocke (VictoriaMetrics) et affiche (Grafana) ; les alertes passent par vmalert et arrivent sur Slack.\n- Un **rapport des routes Kong** est généré chaque jour, en lecture seule.\n- La **mesure d'audience** est mutualisée (Matomo), avec un site par application."
             },
             {
               "type": "encadre",
@@ -1344,7 +1344,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "Voici le trajet d'une requête vers une application en pattern `shared` :\n\n```text\n                ┌──── ns ingress (edge : ingress-nginx, TLS, pare-feu) ────┐\nnavigateur ───▶ │  \"/\"     ───────────────────────────────▶  ui-<app>       │\n                │  \"/api\"  ─▶ ns kong (Kong) ─────────────▶  api-<app>      │\n                └──────────────────────────────────────────────────────────┘\napi-<app> ─▶ postgres (CNPG) | minio | redis   (chacun son namespace)\n          ─▶ vault (identifiants)\n```\n\n1. L'[[edge]] reçoit tout le trafic public sur l'unique IP du cluster, termine le TLS et passe la requête au pare-feu.\n2. **« / »** est servi directement par le front, dans le namespace `ui-‹app›`.\n3. **« /api »** passe par Kong, qui route vers le namespace `api-‹app›`. Kong est le seul point de contrôle des API.\n4. L'API n'atteint que les moteurs qu'elle a déclarés, et Vault pour ses identifiants."
+              "markdown": "Voici le trajet d'une requête vers une application en [[pattern]] `shared` :\n\n```text\n                ┌──── ns ingress (edge : ingress-nginx, TLS, pare-feu) ────┐\nnavigateur ───▶ │  \"/\"     ───────────────────────────────▶  ui-<app>       │\n                │  \"/api\"  ─▶ ns kong (Kong) ─────────────▶  api-<app>      │\n                └──────────────────────────────────────────────────────────┘\napi-<app> ─▶ postgres (CNPG) | minio | redis   (chacun son namespace)\n          ─▶ vault (identifiants)\n```\n\n1. L'[[edge]] reçoit tout le trafic public sur l'unique IP du cluster, termine le TLS et passe la requête au pare-feu.\n2. **« / »** est servi directement par le front, dans le namespace `ui-‹app›`.\n3. **« /api »** passe par Kong, qui route vers le namespace `api-‹app›`. Kong est le seul point de contrôle des API.\n4. L'API n'atteint que les moteurs qu'elle a déclarés, et Vault pour ses identifiants."
             },
             {
               "type": "encadre",
@@ -1373,7 +1373,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "Le socle (`homelab-platform`) livre deux familles d'outils, chacun dans **son namespace**, avec **son Application Argo CD** et **ses propres données** : aucun cycle de vie n'est accroché à celui d'une application.\n\n| Famille | Outils | Comment ils sont livrés |\n|---|---|---|\n| **Socle mutualisé** | Edge (ingress-nginx + pare-feu), Kong, Vault, PostgreSQL CloudNativePG, MinIO, Redis | Le chart `platform` des patterns, en [[app-of-apps]], version épinglée |\n| **Outillage transverse** | SSO Keycloak (`sso.crealcs.com`), Argo CD, supervision (VictoriaMetrics, Grafana), mesure d'audience (Matomo) | Une Application Argo CD par outil, dans le projet `system` |\n\n### Les sauvegardes, pour tous\n\nCloudNativePG sauvegarde PostgreSQL pour toutes les applications : une sauvegarde complète chaque semaine et l'archivage continu des journaux de transactions, vers le MinIO mutualisé. Il revient à chaque application de **vérifier qu'une restauration fonctionne** avant d'en avoir besoin."
+              "markdown": "Le [[socle]] (`homelab-platform`) livre deux familles d'outils, chacun dans **son namespace**, avec **son Application Argo CD** et **ses propres données** : aucun cycle de vie n'est accroché à celui d'une application.\n\n| Famille | Outils | Comment ils sont livrés |\n|---|---|---|\n| **Socle mutualisé** | [[Edge]] (ingress-nginx + pare-feu), Kong, Vault, PostgreSQL CloudNativePG, MinIO, Redis | Le chart `platform` des patterns, en [[app-of-apps]], version épinglée |\n| **Outillage transverse** | SSO Keycloak (`sso.crealcs.com`), Argo CD, supervision (VictoriaMetrics, Grafana), mesure d'audience (Matomo) | Une Application Argo CD par outil, dans le projet `system` |\n\n### Les sauvegardes, pour tous\n\nCloudNativePG sauvegarde PostgreSQL pour toutes les applications : une sauvegarde complète chaque semaine et l'archivage continu des journaux de transactions, vers le MinIO mutualisé. Il revient à chaque application de **vérifier qu'une restauration fonctionne** avant d'en avoir besoin."
             },
             {
               "type": "encadre",
@@ -1401,7 +1401,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "Le partage des rôles est ce qui rend le partage du socle tenable.\n\n| Administrateur du socle | Équipe applicative |\n|---|---|\n| Livre et maintient les outils mutualisés | Porte son Application Argo CD et ses valeurs |\n| Émet, **une fois par application**, les identifiants de provisionnement (rôle PostgreSQL autorisé à créer une base, compte MinIO, jeton Vault) | Déclare les services qu'elle utilise (étiquettes de client) |\n| Pose l'hôte d'API (une entrée) | **Se provisionne elle-même** : des Jobs de son chart créent sa base, son seau, son préfixe |\n| N'écrit jamais dans le namespace d'une application | Pose ses routes, ses alertes, ses tableaux de bord |"
+              "markdown": "Le partage des rôles est ce qui rend le partage du [[socle]] tenable.\n\n| Administrateur du socle | Équipe applicative |\n|---|---|\n| Livre et maintient les outils mutualisés | Porte son Application Argo CD et ses valeurs |\n| Émet, **une fois par application**, les identifiants de provisionnement (rôle PostgreSQL autorisé à créer une base, compte MinIO, jeton Vault) | Déclare les services qu'elle utilise (étiquettes de client) |\n| Pose l'hôte d'API (une entrée) | **Se provisionne elle-même** : des Jobs de son chart créent sa base, son seau, son préfixe |\n| N'écrit jamais dans le namespace d'une application | Pose ses routes, ses alertes, ses tableaux de bord |"
             },
             {
               "type": "encadre",
@@ -1429,7 +1429,7 @@
             {
               "type": "encadre",
               "variante": "a_retenir",
-              "markdown": "- La branche `deploy-state` **est** l'historique des mises en production : chaque déploiement est un commit, tracé et réversible.\n- Revenir en arrière, c'est **promouvoir l'ancien SHA**.\n- Argo CD lit deux sources : le chart épinglé en OCI et les valeurs de l'application."
+              "markdown": "- La branche `deploy-state` **est** l'historique des mises en production : chaque déploiement est un commit, tracé et réversible.\n- Revenir en arrière, c'est **promouvoir l'ancien SHA**.\n- Argo CD lit deux sources : le chart épinglé en [[OCI]] et les valeurs de l'application."
             },
             {
               "type": "encadre",
@@ -1457,7 +1457,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "Le socle automatise ce qui se répète, selon un principe : **le script d'abord, l'IA en exception.** Ce qui se décide mécaniquement est un script, gratuit et reproductible. L'IA n'intervient que là où il faut lire et juger.\n\n| Agent | Le script | Le rôle de l'IA |\n|---|---|---|\n| Veille de versions | Renovate ouvre une pull request par montée de version épinglée | Un avis sur ce que la montée change pour le socle |\n| Dérive | Compare ce qui a été appliqué à la main (hôtes d'API) avec le cluster | Aucun |\n| Dépouillement du pare-feu | Condense les alertes, sans données personnelles | Trie faux positifs et requêtes suspectes |"
+              "markdown": "Le [[socle]] automatise ce qui se répète, selon un principe : **le script d'abord, l'IA en exception.** Ce qui se décide mécaniquement est un script, gratuit et reproductible. L'IA n'intervient que là où il faut lire et juger.\n\n| Agent | Le script | Le rôle de l'IA |\n|---|---|---|\n| Veille de versions | Renovate ouvre une pull request par montée de version épinglée | Un avis sur ce que la montée change pour le socle |\n| Dérive | Compare ce qui a été appliqué à la main (hôtes d'API) avec le cluster | Aucun |\n| Dépouillement du pare-feu | Condense les alertes, sans données personnelles | Trie faux positifs et requêtes suspectes |"
             },
             {
               "type": "encadre",
@@ -1895,7 +1895,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "Chaque pattern a été éprouvé par une vraie application avant d'être proposé aux suivantes.\n\n| | xpms | TreasureHunters |\n|---|---|---|\n| Pattern éprouvé | `dedicated` | `shared` |\n| Application | Gestion locative, application complète | Chasses au trésor |\n| Ce qu'elle a montré | Une application peut embarquer tous ses moteurs (PostgreSQL CloudNativePG, Redis, MinIO) dans sa release | La première application branchée sur le socle mutualisé ; son dossier `deploy/` sert de modèle aux suivantes |\n| Sa leçon | L'outillage ne doit pas vivre dans une application | Les écarts entre le chart et le socle doivent remonter aux patterns |"
+              "markdown": "Chaque [[pattern]] a été éprouvé par une vraie application avant d'être proposé aux suivantes.\n\n| | xpms | TreasureHunters |\n|---|---|---|\n| Pattern éprouvé | `dedicated` | `shared` |\n| Application | Gestion locative, application complète | Chasses au trésor |\n| Ce qu'elle a montré | Une application peut embarquer tous ses moteurs (PostgreSQL CloudNativePG, Redis, MinIO) dans sa release | La première application branchée sur le [[socle]] mutualisé ; son dossier `deploy/` sert de modèle aux suivantes |\n| Sa leçon | L'outillage ne doit pas vivre dans une application | Les écarts entre le chart et le socle doivent remonter aux patterns |"
             },
             {
               "type": "encadre",
@@ -1905,7 +1905,7 @@
             {
               "type": "approfondir",
               "titre": "xpms reste en dedicated",
-              "markdown": "xpms n'a pas migré vers le socle mutualisé : c'est un choix. Ses données restent dans sa release, dans son namespace. Le reste du contrat (edge, Kong, étiquettes, Vault) s'applique à elle normalement.",
+              "markdown": "xpms n'a pas migré vers le socle mutualisé : c'est un choix. Ses données restent dans sa release, dans son namespace. Le reste du contrat ([[edge]], Kong, étiquettes, Vault) s'applique à elle normalement.",
               "references": [
                 "hp-alignement"
               ]
@@ -1920,7 +1920,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "Une fois les pilotes passées, les applications suivantes sont arrivées à un rythme régulier, sur le même chemin.\n\n| Date | Arrivée |\n|---|---|\n| 17 septembre | Premier commit de `platform-patterns` |\n| 22 septembre | Le socle mutualisé dans `homelab-platform` |\n| 24 septembre | TreasureHunters, pilote `shared` |\n| 30 septembre | mtgwars |\n| 6 octobre | wh4chars (base, seau et API) |\n| 12 octobre | ProLearning (trois bases) |\n| novembre | ludi-tabulares |\n\nAvec xpms (en `dedicated`) et findout, ce sont **sept applications** hébergées sur le même socle."
+              "markdown": "Une fois les pilotes passées, les applications suivantes sont arrivées à un rythme régulier, sur le même chemin.\n\n| Date | Arrivée |\n|---|---|\n| 17 septembre | Premier commit de `platform-patterns` |\n| 22 septembre | Le [[socle]] mutualisé dans `homelab-platform` |\n| 24 septembre | TreasureHunters, pilote `shared` |\n| 30 septembre | mtgwars |\n| 6 octobre | wh4chars (base, seau et API) |\n| 12 octobre | ProLearning (trois bases) |\n| novembre | ludi-tabulares |\n\nAvec xpms (en `dedicated`) et findout, ce sont **sept applications** hébergées sur le même socle."
             },
             {
               "type": "encadre",
@@ -1937,7 +1937,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "L'histoire de ProLearning a été reconstituée à partir de trois sources qui se recoupent : l'historique de son dépôt et de ses 25 pull requests, sa branche `deploy-state` et l'historique du socle.\n\n| Moment | Côté application | Côté socle |\n|---|---|---|\n| **J1**, samedi 11 octobre, soir | Décisions de démarrage ; squelette complet : front, API, CI, connexion Keycloak, rôles | — |\n| **J2**, 7 h 37 (UTC) | Pull request « Déploiement sur le socle (pattern shared) », workflows repris de TreasureHunters | La même minute : demandes des deux premières bases |\n| **J2**, 13 h 39 (UTC) | **Première mise en production** | — |\n| **J2**, après-midi | Quatre étapes fonctionnelles, quatre mises en production en une heure | — |\n| **J2**, soir | Besoin d'une troisième base | Troisième base accordée dans la soirée |\n| **J3**, matin | Toutes les étapes du pilote en production | — |"
+              "markdown": "L'histoire de ProLearning a été reconstituée à partir de trois sources qui se recoupent : l'historique de son dépôt et de ses 25 pull requests, sa branche `deploy-state` et l'historique du [[socle]].\n\n| Moment | Côté application | Côté socle |\n|---|---|---|\n| **J1**, samedi 11 octobre, soir | Décisions de démarrage ; squelette complet : front, API, CI, connexion Keycloak, rôles | — |\n| **J2**, 7 h 37 (UTC) | Pull request « Déploiement sur le socle ([[pattern]] shared) », workflows repris de TreasureHunters | La même minute : demandes des deux premières bases |\n| **J2**, 13 h 39 (UTC) | **Première mise en production** | — |\n| **J2**, après-midi | Quatre étapes fonctionnelles, quatre mises en production en une heure | — |\n| **J2**, soir | Besoin d'une troisième base | Troisième base accordée dans la soirée |\n| **J3**, matin | Toutes les étapes du pilote en production | — |"
             },
             {
               "type": "texte",
@@ -1959,7 +1959,7 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "C'est ce qui explique la semaine : tout ce qu'une équipe n'a plus à faire, parce que c'est dans le pattern et dans le socle.\n\n| Ce qu'elle apporte | Ce qu'elle n'a pas à faire |\n|---|---|\n| Ses images (front, API), sur les standards | TLS, certificats, pare-feu applicatif |\n| Un fichier de valeurs du chart `app` | Gateway et routage |\n| Une Application Argo CD qui pointe une version épinglée | Sauvegardes PostgreSQL (mais vérifier une restauration) |\n| Ses secrets, créés hors de Git | Supervision de base, SSO, mesure d'audience |\n| Ses routes, ses alertes, ses tableaux de bord | Isolation réseau et durcissement des conteneurs |"
+              "markdown": "C'est ce qui explique la semaine : tout ce qu'une équipe n'a plus à faire, parce que c'est dans le [[pattern]] et dans le [[socle]].\n\n| Ce qu'elle apporte | Ce qu'elle n'a pas à faire |\n|---|---|\n| Ses images (front, API), sur les standards | TLS, certificats, pare-feu applicatif |\n| Un fichier de valeurs du chart `app` | Gateway et routage |\n| Une Application Argo CD qui pointe une version épinglée | Sauvegardes PostgreSQL (mais vérifier une restauration) |\n| Ses secrets, créés hors de Git | Supervision de base, SSO, mesure d'audience |\n| Ses routes, ses alertes, ses tableaux de bord | Isolation réseau et durcissement des conteneurs |"
             },
             {
               "type": "encadre",
@@ -1977,11 +1977,11 @@
           "blocs": [
             {
               "type": "texte",
-              "markdown": "La reproduction n'est pas seulement la preuve : c'est le **moteur de l'amélioration**. L'histoire du socle le montre.\n\n1. **Implémentation** : le socle grandit avec des charts maison, un provisionnement piloté par une liste de locataires et des secrets statiques.\n2. **Écart** : les arrivées successives montrent qu'il a divergé du modèle des patterns.\n3. **Décision** : l'[[ADR]] 0001 (20 octobre) réaligne le pattern `shared` : deux namespaces par application, Kong pour `/api` seulement, Vault.\n4. **Réalignement** : le socle adopte le chart `platform`, CloudNativePG et Vault, en cinq phases.\n5. **Migration** : chaque application bascule en **une pull request**, sans toucher à son code. ProLearning l'a fait le 23 octobre, en « quatrième cobaye »."
+              "markdown": "La reproduction n'est pas seulement la preuve : c'est le **moteur de l'amélioration**. L'histoire du [[socle]] le montre.\n\n1. **Implémentation** : le socle grandit avec des charts maison, un provisionnement piloté par une liste de locataires et des secrets statiques.\n2. **Écart** : les arrivées successives montrent qu'il a divergé du modèle des patterns.\n3. **Décision** : l'[[ADR]] 0001 (20 octobre) réaligne le [[pattern]] `shared` : deux namespaces par application, Kong pour `/api` seulement, Vault.\n4. **Réalignement** : le socle adopte le chart `platform`, CloudNativePG et Vault, en cinq phases.\n5. **Migration** : chaque application bascule en **une pull request**, sans toucher à son code. ProLearning l'a fait le 23 octobre, en « quatrième cobaye »."
             },
             {
               "type": "texte",
-              "markdown": "### Ce que le terrain a appris\n\n| Retour d'expérience | Leçon |\n|---|---|\n| Une seule IP publique | Deux edges ne peuvent pas tenir les ports 80 et 443 en même temps : la bascule se fait en une fois, en retirant l'ancien avant |\n| Résolution de noms interne | Oublier de repointer la résolution interne vers le nouvel edge rend les hôtes introuvables depuis le cluster : les certificats restent bloqués |\n| En-tête Host | Le réécrire fait répondre 404 à tous les sites |\n| Argo CD et opérateurs | Ignorer le champ `status` dans le calcul des différences ; purger les annotations trop longues héritées d'anciens déploiements |\n\n### Ce qui reste à faire\n\n- Réoutiller l'**épreuve de restauration** côté socle mutualisé.\n- Poser un premier **diagnostic automatique sur alerte**, quand le bruit des alertes sera connu.\n- Réécrire les guides de déploiement et de consommation autour des nouveaux charts."
+              "markdown": "### Ce que le terrain a appris\n\n| Retour d'expérience | Leçon |\n|---|---|\n| Une seule IP publique | Deux edges ne peuvent pas tenir les ports 80 et 443 en même temps : la bascule se fait en une fois, en retirant l'ancien avant |\n| Résolution de noms interne | Oublier de repointer la résolution interne vers le nouvel [[edge]] rend les hôtes introuvables depuis le cluster : les certificats restent bloqués |\n| En-tête Host | Le réécrire fait répondre 404 à tous les sites |\n| Argo CD et opérateurs | Ignorer le champ `status` dans le calcul des différences ; purger les annotations trop longues héritées d'anciens déploiements |\n\n### Ce qui reste à faire\n\n- Réoutiller l'**épreuve de restauration** côté socle mutualisé.\n- Poser un premier **diagnostic automatique sur alerte**, quand le bruit des alertes sera connu.\n- Réécrire les guides de déploiement et de consommation autour des nouveaux charts."
             },
             {
               "type": "approfondir",

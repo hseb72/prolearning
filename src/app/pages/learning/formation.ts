@@ -7,6 +7,7 @@ import { LABELS } from '../../labels';
 import { Rating } from '../../learning/rating';
 import { ShareChoice } from '../../learning/share-choice';
 import { READER_MODE } from '../../learning/reader-mode';
+import { GlossaryPanel } from '../../learning/glossary-panel';
 import { Md } from '../../learning/md';
 import { ModuleTile, type TileState } from '../../ui/module-tile';
 import { Stat } from '../../ui/stat';
@@ -15,7 +16,16 @@ import { LearnerProfileCard } from './profile';
 /** Présentation d'un parcours et de ses modules, avec leur état pour l'apprenant. */
 @Component({
   selector: 'app-learning-formation',
-  imports: [RouterLink, Md, LearnerProfileCard, ModuleTile, Stat, ShareChoice, Rating],
+  imports: [
+    RouterLink,
+    Md,
+    GlossaryPanel,
+    LearnerProfileCard,
+    ModuleTile,
+    Stat,
+    ShareChoice,
+    Rating,
+  ],
   templateUrl: './formation.html',
   styles: `
     .crumbs {

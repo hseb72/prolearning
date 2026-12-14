@@ -15,6 +15,8 @@ import type { LearnerFormationResponse } from '@shared/learning';
 import { AuthService } from '../../core/auth';
 import { LABELS } from '../../labels';
 import { ActivityIcon, activityKind } from '../../learning/activity-kind';
+import { GlossaryPanel } from '../../learning/glossary-panel';
+import { GlossaryPanelService } from '../../learning/glossary-panel.service';
 import { READER_MODE } from '../../learning/reader-mode';
 import { ReportProblem } from '../../learning/report-problem';
 import type { ActivityContext, ActivityProgress } from '../../learning/activities/activity-context';
@@ -42,6 +44,7 @@ import { Slides } from '../../learning/activities/slides';
     Cards,
     Practice,
     ReportProblem,
+    GlossaryPanel,
   ],
   templateUrl: './activity.html',
   styles: `
@@ -72,6 +75,9 @@ import { Slides } from '../../learning/activities/slides';
       margin: 12px 0 0;
       text-align: right;
     }
+    .glossary-open {
+      margin-left: auto;
+    }
     .ck.ko {
       border-color: var(--bad);
     }
@@ -84,6 +90,7 @@ export class LearningActivityPage {
   /** Activité affichée lors du dernier défilement (module/activité). */
   private shownActivity: string | null = null;
   protected readonly mode = inject(READER_MODE);
+  protected readonly glossaryPanel = inject(GlossaryPanelService);
   readonly formation = input.required<string>();
   readonly module = input.required<string>();
   readonly activite = input.required<string>();

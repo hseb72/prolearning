@@ -20,6 +20,9 @@
   <div class="lead">
     <app-md [text]="d.formation.resume" [glossary]="d.formation.glossaire" />
   </div>
+  @if (d.formation.glossaire.length) {
+    <app-glossary-panel [glossary]="d.formation.glossaire" />
+  }
 
   <div class="stats">
     <app-stat
