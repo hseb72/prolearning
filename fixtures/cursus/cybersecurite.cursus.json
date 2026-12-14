@@ -62,19 +62,12 @@
       ]
     },
     {
-      "formation": "kubernetes-fondamentaux",
-      "titre": "Kubernetes : les fondamentaux",
-      "resume": "La formation du catalogue sur Kubernetes, utile avant la sécurité des conteneurs.",
-      "prerequis": []
-    },
-    {
       "formation": "cyber-cloud-conteneurs",
       "titre": "Sécurité du cloud et des conteneurs",
-      "resume": "Images, droits, réseau et secrets dans un cluster ; responsabilités partagées avec le fournisseur.",
+      "resume": "Images, droits, réseau et secrets dans un cluster ; responsabilités partagées avec le fournisseur. Hors cursus, « Kubernetes : les fondamentaux » est conseillée avant.",
       "prerequis": [
         "cyber-systemes",
-        "cyber-identites",
-        "kubernetes-fondamentaux"
+        "cyber-identites"
       ]
     },
     {
