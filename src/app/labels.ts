@@ -1123,15 +1123,15 @@ export const LABELS = {
       `Retirer « ${titre} », version ${version}, de l’espace d’évaluation ? Elle n’y sera plus relue ni publiée ; pour la reprendre, il faudra l’importer à nouveau. Les copies en démonstration et la production ne changent pas.`,
     removed: (version: string) => `Version ${version} retirée de l’évaluation.`,
   },
-  /** Avis (0 à 5 étoiles) et signalements sur les parcours en ligne. */
+  /** Avis (1 à 5 étoiles) et signalements sur les parcours en ligne. */
   feedback: {
     rating: {
       title: 'Votre avis sur ce parcours',
       intro:
-        'Une note de 0 à 5 étoiles et, si vous le souhaitez, un commentaire. L’équipe formation les lit sans votre nom.',
+        'Une note de 1 à 5 étoiles et, si vous le souhaitez, un commentaire. L’équipe formation les lit sans votre nom.',
       notYet: 'Vous pourrez donner votre avis une fois le parcours terminé.',
       starsLegend: 'Votre note',
-      star: (n: number) => (n === 0 ? 'Aucune étoile' : `${n} étoile${n > 1 ? 's' : ''} sur 5`),
+      star: (n: number) => `${n} étoile${n > 1 ? 's' : ''} sur 5`,
       comment: 'Commentaire (facultatif)',
       commentHint: 'Ce qui vous a aidé, ce qui manque, ce qui serait à revoir.',
       save: 'Enregistrer mon avis',

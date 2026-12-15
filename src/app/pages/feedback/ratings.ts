@@ -1,6 +1,6 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import type { RatingDetail, RatingSummary } from '@shared/feedback';
+import { MIN_STARS, type RatingDetail, type RatingSummary } from '@shared/feedback';
 import { firstValueFrom } from 'rxjs';
 import { formatDate } from '../../catalog/dates';
 import { AuthService } from '../../core/auth';
@@ -39,7 +39,7 @@ import { EmptyState } from '../../ui/empty';
               </p>
               <div class="bars" role="img" [attr.aria-label]="distributionLabel(s)">
                 @for (n of reversed(s.repartition); track $index) {
-                  @let stars = s.repartition.length - 1 - $index;
+                  @let stars = s.repartition.length - 1 - $index + minStars;
                   <div class="bar" aria-hidden="true">
                     <span class="k">{{ stars }}★</span>
                     <span class="track"
@@ -168,19 +168,21 @@ export class RatingsPage {
     return me ? { url: '/api/avis', params: { espace: me.space, compte: me.actor.id } } : undefined;
   });
 
+  protected readonly minStars = MIN_STARS;
+
   protected reversed(values: number[]): number[] {
     return [...values].reverse();
   }
 
   protected distributionLabel(s: RatingSummary): string {
     return `${this.labels.distribution} : ${s.repartition
-      .map((n, stars) => this.labels.distributionRow(stars, n))
+      .map((n, i) => this.labels.distributionRow(i + MIN_STARS, n))
       .reverse()
       .join(', ')}`;
   }
 
   protected starsText(n: number): string {
-    return n ? '★'.repeat(n) : '0★';
+    return '★'.repeat(n);
   }
 
   protected date(iso: string): string {

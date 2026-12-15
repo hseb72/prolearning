@@ -79,14 +79,14 @@ export async function ratingSummaries(
        FROM pl_formation_ratings GROUP BY formation_id, stars`,
   );
   return formations.map((f) => {
-    const repartition = Array.from({ length: MAX_STARS + 1 }, () => 0);
+    const repartition = Array.from({ length: MAX_STARS - MIN_STARS + 1 }, () => 0);
     let last: Date | null = null;
     for (const row of res.rows.filter((r) => r.formation_id === f.id)) {
-      repartition[row.stars] = row.n;
+      repartition[row.stars - MIN_STARS] = row.n;
       if (!last || row.last > last) last = row.last;
     }
     const nombre = repartition.reduce((a, b) => a + b, 0);
-    const total = repartition.reduce((sum, n, stars) => sum + n * stars, 0);
+    const total = repartition.reduce((sum, n, i) => sum + n * (i + MIN_STARS), 0);
     return {
       formationId: f.id,
       formationTitre: f['titre'] as string,

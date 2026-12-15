@@ -3,8 +3,8 @@
  * front et l'API.
  */
 
-/** Note de 0 à 5 étoiles. */
-export const MIN_STARS = 0;
+/** Note de 1 à 5 étoiles (décidé avec le porteur du projet le 15 décembre 2026). */
+export const MIN_STARS = 1;
 export const MAX_STARS = 5;
 export const MAX_FEEDBACK_TEXT = 2000;
 /** Nombre d'avis à partir duquel la moyenne d'un parcours est montrée aux apprenants. */
@@ -33,7 +33,7 @@ export interface RatingSummary {
   nombre: number;
   /** Moyenne arrondie au dixième ; null sans avis. */
   moyenne: number | null;
-  /** Nombre d'avis par note, de 0 à 5 étoiles. */
+  /** Nombre d'avis par note : indice 0 pour 1 étoile (MIN_STARS), jusqu'à 5 étoiles. */
   repartition: number[];
   dernierAvisLe: string | null;
 }
