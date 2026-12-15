@@ -129,10 +129,11 @@ describe.skipIf(!databasesAvailable)('avis et signalements', () => {
       (await db().query('SELECT count(*)::int AS n FROM pl_formation_ratings')).rows[0].n,
     ).toBe(1);
 
-    // Bornes : de 0 à 5 étoiles, nombres entiers.
+    // Bornes : de 1 à 5 étoiles, nombres entiers.
     expect((await rate(lea, 6)).statusCode).toBe(400);
     expect((await rate(lea, 2.5)).statusCode).toBe(400);
-    expect((await rate(lea, 0)).statusCode).toBe(200);
+    expect((await rate(lea, 0)).statusCode).toBe(400);
+    expect((await rate(lea, 1)).statusCode).toBe(200);
 
     expect((await call('DELETE', `/api/parcours/${f['id']}/avis`, lea)).statusCode).toBe(204);
     expect((await call('GET', `/api/parcours/${f['id']}/avis`, lea)).json().avis).toBeNull();
@@ -159,7 +160,7 @@ describe.skipIf(!databasesAvailable)('avis et signalements', () => {
         formationId: f['id'],
         nombre: 5,
         moyenne: 4.2,
-        repartition: [0, 0, 0, 1, 2, 2],
+        repartition: [0, 0, 1, 2, 2],
       }),
     ]);
     const detail = (await call('GET', `/api/avis/${f['id']}`, equipe)).json();

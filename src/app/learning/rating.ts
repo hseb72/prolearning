@@ -3,6 +3,7 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import {
   MAX_FEEDBACK_TEXT,
   MAX_STARS,
+  MIN_STARS,
   type MyRating,
   type MyRatingResponse,
 } from '@shared/feedback';
@@ -13,7 +14,7 @@ import { LABELS } from '../labels';
 import { ToastService } from '../ui/toast';
 
 /**
- * Avis de l'apprenant sur un parcours terminé : 0 à 5 étoiles et un commentaire facultatif,
+ * Avis de l'apprenant sur un parcours terminé : 1 à 5 étoiles et un commentaire facultatif,
  * modifiable ou retirable. Les étoiles sont des boutons radio (flèches au clavier).
  */
 @Component({
@@ -36,10 +37,7 @@ import { ToastService } from '../ui/toast';
               <legend>{{ labels.starsLegend }}</legend>
               <div class="row">
                 @for (n of values; track n) {
-                  <label
-                    [class.on]="stars() !== null && n <= stars()! && n > 0"
-                    [class.zero]="n === 0"
-                  >
+                  <label [class.on]="stars() !== null && n <= stars()!">
                     <input
                       type="radio"
                       name="rating-stars"
@@ -47,7 +45,7 @@ import { ToastService } from '../ui/toast';
                       [checked]="stars() === n"
                       (change)="stars.set(n)"
                     />
-                    <span aria-hidden="true">{{ n === 0 ? '0' : '★' }}</span>
+                    <span aria-hidden="true">★</span>
                     <span class="visually-hidden">{{ labels.star(n) }}</span>
                   </label>
                 }
@@ -125,10 +123,6 @@ import { ToastService } from '../ui/toast';
       cursor: pointer;
       border-radius: 8px;
     }
-    .stars label.zero {
-      font-size: 15px;
-      font-weight: 600;
-    }
     .stars label.on {
       color: var(--accent);
     }
@@ -161,7 +155,10 @@ export class Rating {
   /** Parcours terminé sur cette page : recharge l'avis (le formulaire s'ouvre). */
   readonly finished = input(false);
   protected readonly labels = LABELS.feedback.rating;
-  protected readonly values = Array.from({ length: MAX_STARS + 1 }, (_, i) => i);
+  protected readonly values = Array.from(
+    { length: MAX_STARS - MIN_STARS + 1 },
+    (_, i) => i + MIN_STARS,
+  );
   protected readonly max = MAX_FEEDBACK_TEXT;
   protected readonly stars = signal<number | null>(null);
   protected readonly comment = signal('');
